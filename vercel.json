@@ -5,9 +5,9 @@
   "outputDirectory": "dist",
   "trailingSlash": true,
   "redirects": [
-    { "source": "/servicios/debts-negotiation-", "destination": "/services/debts-negotiation/", "permanent": true },
-    { "source": "/servicios/:slug", "destination": "/services/:slug/", "permanent": true },
-    { "source": "/servicios", "destination": "/services/", "permanent": true }
+    { "source": "/servicios/debts-negotiation-/", "destination": "/services/debts-negotiation/", "permanent": true },
+    { "source": "/servicios/:slug/", "destination": "/services/:slug/", "permanent": true },
+    { "source": "/servicios/", "destination": "/services/", "permanent": true }
   ],
   "headers": [
     {

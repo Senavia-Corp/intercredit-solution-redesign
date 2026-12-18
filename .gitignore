@@ -2,3 +2,4 @@ node_modules
 .claude
 ui-qa-out
 .vercel
+.env*

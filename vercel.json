@@ -4,9 +4,15 @@
   "buildCommand": "",
   "outputDirectory": "dist",
   "trailingSlash": true,
+  "redirects": [
+    { "source": "/servicios/debts-negotiation-", "destination": "/services/debts-negotiation/", "permanent": true },
+    { "source": "/servicios/:slug", "destination": "/services/:slug/", "permanent": true },
+    { "source": "/servicios", "destination": "/services/", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/(.*)",
+      "missing": [{ "type": "host", "value": "www.intercreditsolution.com" }],
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     }
   ]

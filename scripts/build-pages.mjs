@@ -535,7 +535,9 @@ const ASSET_VERSION = Date.now().toString(36);
 
 const FONT_ICONS = '@@ICON_FONT@@';
 
-const page = ({ title, description, current = '', robots = '', body }) => `<!DOCTYPE html>
+// `module`: a page script that must run before any third-party one. Deferred scripts run in document order,
+// so it goes first and UserWay is deferred after it (the manage page drops its token from the URL there).
+const page = ({ title, description, current = '', robots = '', module = '', body }) => `<!DOCTYPE html>
 <html class="scroll-smooth" lang="en"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
@@ -557,7 +559,7 @@ ${header(current)}
 ${body}
 </main>
 ${footer}
-${USERWAY}
+${module ? `<script type="module" src="${module}?v=${ASSET_VERSION}"></script>\n${USERWAY.replace('<script ', '<script defer ')}` : USERWAY}
 </body></html>
 `;
 
@@ -974,6 +976,66 @@ ${[['About Us', 'Meet the team behind InterCredit.', '/about-us/'], ['Client Rev
 </section>`,
 });
 
+// /booking/manage/ (spec §7.5, P3): the guest reschedules or cancels one consultation from the link in their emails.
+// A static English shell. dist/assets/booking-manage.js takes the token out of the URL, loads the booking, writes
+// every [data-copy] in the booking's language (the browser's until it loads) and shows one state at a time; the
+// elements it shows and hides carry no display class, so [hidden] always wins. Without JavaScript: the phone.
+// One bold element, the appointment on the ink card; noindex, and no booking block.
+const phoneLink = `<a class="inline-block py-3 -my-3 font-bold text-teal-600 hover:text-green-600 whitespace-nowrap transition-colors" href="${PHONE_HREF}">${PHONE}</a>`;
+const manageButton = {
+  primary: 'brand-gradient-btn inline-flex min-h-[48px] items-center justify-center gap-2 px-7 rounded-btn text-ink-950 font-bold text-sm tracking-wider uppercase shadow-md',
+  secondary: 'inline-flex min-h-[48px] items-center justify-center px-6 rounded-btn bg-white hover:bg-mist-100 text-text-primary border border-border-light shadow-sm font-bold text-sm transition-colors',
+  ink: 'inline-flex min-h-[48px] items-center justify-center px-6 rounded-btn bg-ink-950 hover:bg-ink-800 text-white font-bold text-sm transition-colors',
+};
+const manageNotice = 'p-4 sm:p-5 rounded-btn bg-white border-l-4 border-l-teal-500 border border-border-light shadow-sm space-y-1';
+const managePanel = 'rounded-card bg-white border border-border-light shadow-sm p-6 sm:p-8';
+const managePanelTitle = 'text-xl font-bold text-ink-950 focus:outline-none';
+const manageBooking = page({
+  title: 'Manage your consultation — InterCredit Solution',
+  description: 'Reschedule or cancel your consultation with InterCredit Solution.',
+  robots: 'noindex',
+  module: '/assets/booking-manage.js',
+  body: `<section class="w-full bg-porcelain-50 py-14 sm:py-20" data-manage>
+<div class="mx-auto max-w-2xl px-4 sm:px-6 space-y-6">
+<h1 class="text-3xl sm:text-4xl font-bold text-ink-950 leading-tight tracking-tight focus:outline-none" data-copy="title" data-mb-title tabindex="-1">Manage your consultation</h1>
+<noscript><div class="${manageNotice}"><p class="text-text-primary">To change or cancel your consultation, call ${phoneLink}.</p><p class="text-text-primary" lang="es">Para cambiar o cancelar su consulta, llame al ${phoneLink}.</p></div></noscript>
+<div aria-live="polite" role="status"><div class="${manageNotice}" data-mb-notice hidden><p class="font-semibold text-ink-950" data-mb-lead></p><p class="text-sm text-text-secondary" data-mb-next hidden></p></div></div>
+<div class="overflow-hidden rounded-card-lg bg-ink-950 text-white shadow-xl manage-card" data-mb-card hidden>
+<div aria-hidden="true" class="h-1 brand-gradient-line"></div>
+<div class="p-6 sm:p-8">
+<p class="text-sm text-white/70" data-mb-meta></p>
+<p class="mt-5 text-lg sm:text-xl font-semibold manage-cap" data-mb-day></p>
+<p class="mt-1 manage-time" data-mb-time></p>
+<p class="mt-3 text-sm text-white/70 manage-cap" data-mb-zone></p>
+<div class="mt-7" data-mb-meet hidden><a class="${manageButton.primary}" href="https://meet.google.com/" rel="noopener noreferrer" target="_blank"><span data-copy="joinMeet">Join Google Meet</span>${arrow}</a></div>
+</div>
+</div>
+<div data-mb-actions hidden><div class="flex flex-col sm:flex-row gap-3"><button class="${manageButton.primary}" data-copy="reschedule" data-mb-open="reschedule" type="button">Reschedule</button><button class="${manageButton.secondary}" data-copy="cancel" data-mb-open="cancel" type="button">Cancel consultation</button></div></div>
+<div data-mb-book hidden><a class="${manageButton.primary}" href="/contact-us/#book-consultation"><span data-copy="bookNew">Book a new consultation</span>${arrow}</a></div>
+<form class="${managePanel}" data-mb-cancel hidden>
+<h2 class="${managePanelTitle}" data-copy="cancelTitle" tabindex="-1">Cancel this consultation?</h2>
+<label class="block mt-5 text-sm font-semibold text-ink-950" data-copy="reasonLabel" for="mb-reason">Reason (optional)</label>
+<textarea class="mt-2 block w-full rounded-btn border border-border-light bg-porcelain-50 px-4 py-3 text-base text-text-primary" id="mb-reason" maxlength="500" name="reason" rows="3"></textarea>
+<p class="mt-3 text-sm font-semibold text-ink-950" data-mb-error hidden role="alert"></p>
+<div class="mt-5 flex flex-col sm:flex-row gap-3"><button class="${manageButton.ink}" data-copy="cancelConfirm" type="submit">Yes, cancel it</button><button class="${manageButton.secondary}" data-copy="keep" data-mb-back type="button">No, keep it</button></div>
+</form>
+<div class="${managePanel}" data-mb-reschedule hidden>
+<h2 class="${managePanelTitle}" data-copy="rescheduleTitle" tabindex="-1">Pick a new time</h2>
+<p class="mt-2 text-sm text-text-secondary" data-mb-slots-status role="status"></p>
+<div class="mt-5" data-mb-days></div>
+<div class="manage-confirm" data-mb-confirm hidden>
+<p class="font-semibold text-ink-950" data-mb-confirm-text></p>
+<p class="mt-3 text-sm font-semibold text-ink-950" data-mb-error hidden role="alert"></p>
+<div class="mt-4 flex flex-col sm:flex-row gap-3"><button class="${manageButton.primary}" data-copy="moveConfirm" data-mb-confirm-go type="button">Move my consultation</button><button class="${manageButton.secondary}" data-copy="pickAnother" data-mb-confirm-back type="button">Pick another time</button></div>
+</div>
+<button class="mt-5 inline-flex min-h-[44px] items-center text-sm font-bold text-teal-600 hover:text-green-600 underline underline-offset-4 transition-colors" data-copy="keepTime" data-mb-back type="button">Keep the current time</button>
+</div>
+<p class="text-sm text-text-secondary" data-copy="help" data-mb-help>Prefer to talk to someone? Call ${phoneLink}.</p>
+<p class="pt-6 border-t border-border-light text-xs text-text-muted leading-relaxed" data-copy="privacy">This page opens from the link in your confirmation email. Anyone with that link can change or cancel this consultation, so keep that email private.</p>
+</div>
+</section>`,
+});
+
 // ---------- Write ----------
 
 const pages = {
@@ -984,6 +1046,7 @@ const pages = {
   'privacy-policy/index.html': privacy,
   'terms-and-conditions/index.html': terms,
   '404.html': notFound,
+  'booking/manage/index.html': manageBooking,
   ...Object.fromEntries(services.map((service) => [`services/${service.slug}/index.html`, servicePage(service)])),
 };
 

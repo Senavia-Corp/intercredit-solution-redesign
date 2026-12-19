@@ -2,11 +2,11 @@
 
 | Criterio | Estado | Cómo |
 |---|---|---|
-| Contraste texto del menú `#4B5B62` / `#FBF9F4` | PASS (≈6,9:1) | cálculo |
-| Enlace actual `#0B1720` + subrayado de gradiente; en móvil `#1D766E` + barra lateral | PASS (≈5,3:1 el teal) | cálculo |
-| Barra superior `#0B1720` sobre el gradiente | PASS (≥7,5:1, ya medido en el sitio) | — |
+| Contraste texto del menú `#4B5B62` / `#FBF9F4` | PASS (6,72:1) | fórmula WCAG |
+| Enlace actual `#0B1720` + subrayado de gradiente; en móvil `#1D766E` + barra lateral | PASS (teal 5,16:1) | fórmula WCAG |
+| Barra superior `#0B1720` sobre el gradiente | PASS (7,53:1 en el azul, 7,76:1 en el verde) | fórmula WCAG |
 | CTA `#0B1720` sobre el gradiente | PASS | — |
-| Botón de llamada `#17645D` / `#EAF1F1` | PASS (≈6:1) | cálculo |
+| Botón de llamada `#17645D` / `#EAF1F1` | PASS (6,08:1) | fórmula WCAG |
 | Teclado: skip link primero, Services con ↓, Escape devuelve el foco | PASS | prueba 05 |
 | Foco visible (`outline` 2 px) | PASS | prueba 05 |
 | `aria-expanded` / `aria-controls` en Services y en el menú | PASS | pruebas 03, 04 |

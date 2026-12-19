@@ -106,6 +106,9 @@
       box-shadow: 0 12px 24px -16px rgba(11, 23, 32, .3);
       transform-origin: 50% 0; transition: transform var(--hdr-speed) var(--hdr-ease);
     }
+    .site-nav { display: none; align-items: center; gap: 4px; min-width: 0; }
+    .site-phone-xl { display: none; align-items: center; gap: 6px; min-height: 44px; white-space: nowrap; font-size: 13px; font-weight: 700; color: #4B5B62; transition: color 160ms ease; }
+    .site-phone-xl:hover { color: #1D766E; }
     .logo-badge img { width: 116px; height: auto; align-self: flex-start; }
     @media (min-width: 1280px) {
       .logo-badge { display: flex; }
@@ -115,16 +118,21 @@
       .site-header.is-compact { transform: translateY(calc(var(--hdr-compact) - var(--hdr-h))); }
       .site-header.is-compact .site-header-inner { transform: translateY(calc((var(--hdr-h) - var(--hdr-compact)) / 2)); }
       .site-header.is-compact .logo-badge { transform: translateY(calc(var(--hdr-h) - var(--hdr-compact))) scale(.7); }
-      /* Mirror image: Services at the left edge … About by the badge | Reviews by the badge … CTA at the right edge. */
-      .site-nav-left { grid-column: 1; justify-content: space-between; padding-right: 24px; margin-left: -12px; }
-      .site-right { grid-column: 3; gap: 24px; }
-      .site-nav-right { flex: 1; justify-content: space-between; padding-left: 24px; }
-      /* Phone as a 44px icon until there is room for the number. */
-      .site-phone { width: 44px; justify-content: center; }
-      .site-phone-number { display: none; }
+      /* Mirror image around the badge: phone pinned to the left edge, CTA to the right edge, and the two link groups
+         (Services · How It Works · About | Reviews · FAQ · Contact) close to the badge with the same spacing. */
+      .site-left { grid-column: 1; display: flex; align-items: center; min-width: 0; }
+      .site-phone-xl { display: inline-flex; }
+      .site-nav { display: flex; }
+      .site-nav-left { margin-left: auto; }
+      .site-right { grid-column: 3; gap: 0; justify-content: space-between; }
+      .site-nav-right { margin-right: auto; }
     }
-    @media (min-width: 1536px) { .site-phone { width: auto; } .site-phone-number { display: inline; } }
-    .site-nav { align-items: center; gap: 4px; min-width: 0; }
+    @media (min-width: 1280px) {
+      .site-nav { gap: 4px; }
+      .site-left .site-nav { padding-right: 12px; }
+      .site-right .site-nav { padding-left: 12px; }
+    }
+    @media (min-width: 1440px) { .site-nav { gap: 16px; } }
     .site-nav-link { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 12px; white-space: nowrap; font-size: 14px; font-weight: 600; color: #4B5B62; transition: color 160ms ease; }
     .site-nav-link:hover, .site-nav-link.is-current { color: #0B1720; }
     .site-nav-link.nav-item-link::after { left: 12px; right: 12px; width: auto; }

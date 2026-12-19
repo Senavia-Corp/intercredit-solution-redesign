@@ -307,7 +307,7 @@ const tests = {
         const oneLine = items.every((b) => Math.abs(mid(b) - mid(items[0])) < 1 && b.height <= 30);
         // Symmetric: the visible items sit centred in the bar (±2px).
         const centreOff = Math.abs((items[0].left + items.at(-1).right) / 2 - innerWidth / 2);
-        const parts = ['.site-brand', '.logo-badge', '.site-nav-left', '.site-nav-right', '.site-phone', '.site-cta', '.site-burger'].map((s) => [s, rect(document.querySelector(s))]).filter(([, b]) => b && b.width);
+        const parts = ['.site-brand', '.logo-badge', '.site-nav-left', '.site-nav-right', '.site-phone', '.site-phone-xl', '.site-cta', '.site-burger'].map((s) => [s, rect(document.querySelector(s))]).filter(([, b]) => b && b.width);
         const overlaps = [];
         for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) {
           const [a, A] = parts[i]; const [b, B] = parts[j];

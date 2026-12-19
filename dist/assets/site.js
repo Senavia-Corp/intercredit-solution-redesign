@@ -125,24 +125,41 @@
     });
   }
 
-  // Hero background video: started here so reduced-motion users never see it move.
+  // Hero video (one element: background from 1024px, a 16:9 clip under the header below it). Started here, not with
+  // the autoplay attribute, so it never moves for reduced motion or Save-Data / 2G visitors: they keep the poster and
+  // a working play button. It pauses while off screen and resumes only if the visitor had not paused it. Nothing here
+  // reloads or seeks, so scrolling, resizing, the menu and the header never restart it.
   const heroVideo = document.getElementById('hero-background-video');
   const heroVideoToggle = document.getElementById('hero-video-toggle');
   const heroVideoToggleIcon = document.getElementById('hero-video-toggle-icon');
   if (heroVideo && heroVideoToggle && heroVideoToggleIcon) {
+    const connection = navigator.connection || {};
+    const lightData = connection.saveData === true || /(^|-)2g$/.test(connection.effectiveType || '');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let wanted = !reducedMotion.matches && !lightData; // false once the visitor pauses, true once they press play
+    let onScreen = true;
     const syncHeroVideoState = () => {
       const playing = !heroVideo.paused;
       heroVideoToggleIcon.textContent = playing ? 'pause' : 'play_arrow';
-      heroVideoToggle.setAttribute('aria-label', playing ? 'Pause background video' : 'Play background video');
+      heroVideoToggle.setAttribute('aria-label', playing ? 'Pause the office video' : 'Play the office video');
     };
+    const playHero = () => heroVideo.play().catch(syncHeroVideoState);
     heroVideo.addEventListener('play', syncHeroVideoState);
     heroVideo.addEventListener('pause', syncHeroVideoState);
     syncHeroVideoState();
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) heroVideo.play().catch(() => {});
+    if (wanted) playHero();
     heroVideoToggle.addEventListener('click', () => {
-      if (heroVideo.paused) heroVideo.play().catch(() => {});
+      wanted = heroVideo.paused;
+      if (wanted) playHero();
       else heroVideo.pause();
     });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        onScreen = entry.isIntersecting;
+        if (!onScreen) { if (!heroVideo.paused) heroVideo.pause(); }
+        else if (wanted && heroVideo.paused) playHero();
+      }, { threshold: 0.15 }).observe(heroVideo);
+    }
   }
 
   const playIcon = '<span class="testimonial-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>';

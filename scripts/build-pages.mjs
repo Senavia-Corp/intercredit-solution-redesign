@@ -515,7 +515,7 @@ ${footerHeading('Company')}
 </div>
 <div class="lg:col-span-2 space-y-3">
 ${footerHeading('Resources &amp; Legal')}
-<ul>${footerLink('FAQ', '/#faq')}${footerLink('Privacy Policy', '/privacy-policy/')}${footerLink('Terms &amp; Conditions', '/terms-and-conditions/')}${footerLink('Client portal', '/admin/')}</ul>
+<ul>${footerLink('FAQ', '/#faq')}${footerLink('Privacy Policy', '/privacy-policy/')}${footerLink('Terms &amp; Conditions', '/terms-and-conditions/')}${footerLink('Team login', '/admin/')}</ul>
 </div>
 </div>
 <div class="pt-8 border-t border-border-dark flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-white/60">

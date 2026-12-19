@@ -55,7 +55,7 @@ for (const file of files.filter((path) => path.startsWith('dist') && path.endsWi
   if (lang.values !== 'en,es' || lang.checked !== 'en') failures.push(`${file}: booking-lang radios are "${lang.values}" with "${lang.checked}" checked (want en,es with en)`);
 }
 
-// The portal entry: one /admin redirect in vercel.json, and a «Client portal» link to /admin/ on every page.
+// The portal entry: one /admin redirect in vercel.json, and a «Team login» link to /admin/ on every page.
 // trailingSlash: true adds the slash before redirects run, so the source must end with `/` or it never matches.
 const PORTAL = 'https://booking.intercreditsolution.com/admin';
 const redirects = JSON.parse(readFileSync('vercel.json', 'utf8')).redirects ?? [];
@@ -66,9 +66,9 @@ for (const entry of redirects.filter((r) => r.source.startsWith('/admin') && r !
 for (const file of files.filter((path) => path.startsWith('dist') && path.endsWith('.html'))) {
   const page = readFileSync(file, 'utf8');
   const footer = page.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? '';
-  const portalLink = /<a\b[^>]*href="\/admin\/"[^>]*>\s*Client portal\s*<\/a>/;
-  if (!portalLink.test(footer)) failures.push(`${file}: no «Client portal» link to /admin/ inside the footer`);
-  if (portalLink.test(page.replace(footer, ''))) failures.push(`${file}: «Client portal» also appears outside the footer (mobile menu must not carry it)`);
+  const portalLink = /<a\b[^>]*href="\/admin\/"[^>]*>\s*Team login\s*<\/a>/;
+  if (!portalLink.test(footer)) failures.push(`${file}: no «Team login» link to /admin/ inside the footer`);
+  if (portalLink.test(page.replace(footer, ''))) failures.push(`${file}: «Team login» also appears outside the footer (mobile menu must not carry it)`);
 }
 
 const siteJs = readFileSync('dist/assets/site.js', 'utf8');

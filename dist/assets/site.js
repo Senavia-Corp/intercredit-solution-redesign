@@ -101,6 +101,7 @@
       mobileMenuToggle.setAttribute('aria-expanded', String(open));
       document.body.classList.toggle('overflow-hidden', open);
       background.forEach((element) => { element.inert = open; });
+      setBarAway('menu', open);
       if (open) mobileMenuClose.focus();
       else if (restoreFocus) mobileMenuToggle.focus();
     };
@@ -117,6 +118,10 @@
     const desktop = window.matchMedia('(min-width: 1280px)');
     desktop.addEventListener?.('change', (event) => {
       if (event.matches && isOpen()) setMobileNavigation(false, false);
+    });
+    // Coming back with the browser's Back button (page cache) never shows a menu left open.
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted && isOpen()) setMobileNavigation(false, false);
     });
   }
 
@@ -181,24 +186,91 @@
     });
   }
 
-  // Anchors land 12px under the sticky header: site.css starts --ic-header-h at 81/85px, this keeps it exact.
-  const siteHeader = document.querySelector('body > header');
+  // Header and phone bar while scrolling. One passive scroll listener, at most one update per frame.
+  //  · Every width: past 48px the header gets its «scrolled» look (shadow); it drops it again under 8px, so the
+  //    look does not flicker around one threshold.
+  //  · From 1280 (desktop menu): the header tucks into its 60px compact bar (site.css, transform only).
+  //  · Below 1280: it slides away after 10px of reading down and comes back after 10px of scrolling up. It stays
+  //    while the menu is open, while something in it has keyboard focus, and while a text field has focus (the
+  //    on-screen keyboard scrolls the page by itself).
+  //  · Phones: the bottom bar steps aside while the booking card is on screen, while a text field has focus and
+  //    while the menu is open. While away it is inert, and site.css hides it once it has slid out.
+  const siteHeader = document.querySelector('[data-site-header]');
+  const siteBar = document.querySelector('[data-site-bar]');
+  const menuPanel = document.getElementById('mobile-navigation');
+  const isTyping = () => !!document.activeElement?.matches?.('input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]), textarea, select, [contenteditable=""], [contenteditable="true"]');
+  const menuOpen = () => !!menuPanel && !menuPanel.classList.contains('hidden');
+  const barReasons = new Set();
+  const setBarAway = (reason, away) => {
+    if (!siteBar) return;
+    if (away) barReasons.add(reason); else barReasons.delete(reason);
+    const off = barReasons.size > 0;
+    siteBar.toggleAttribute('data-off', off);
+    siteBar.inert = off;
+  };
   if (siteHeader) {
-    const setHeaderHeight = () => document.documentElement.style.setProperty('--ic-header-h', siteHeader.offsetHeight + 'px');
-    setHeaderHeight();
-    if ('ResizeObserver' in window) new ResizeObserver(setHeaderHeight).observe(siteHeader);
-    else window.addEventListener('resize', setHeaderHeight);
+    const desktop = window.matchMedia('(min-width: 1280px)');
+    const utilityBar = document.querySelector('.utility-bar');
+    const SCROLLED_ON = 48;
+    const SCROLLED_OFF = 8;
+    const TRAVEL = 10;
+    let anchorY = Math.max(0, window.scrollY);
+    let scrolled = false;
+    let hidden = false;
+    let queued = false;
+    const apply = () => {
+      siteHeader.classList.toggle('is-scrolled', scrolled);
+      siteHeader.classList.toggle('is-compact', scrolled && desktop.matches);
+      siteHeader.classList.toggle('is-hidden', hidden);
+      siteHeader.dataset.state = hidden ? 'hidden' : scrolled ? (desktop.matches ? 'compact' : 'scrolled') : 'top';
+    };
+    const update = () => {
+      queued = false;
+      const y = Math.max(0, window.scrollY);
+      if (!scrolled && y > SCROLLED_ON) scrolled = true;
+      else if (scrolled && y < SCROLLED_OFF) scrolled = false;
+      // Until the header has left its place in the page it never hides (the top of the page is always whole).
+      // (offsetTop of a stuck sticky element moves with it, so measure from the bar above it.)
+      const nearTop = y <= (utilityBar ? utilityBar.offsetHeight : 0) + siteHeader.offsetHeight;
+      if (desktop.matches || nearTop || menuOpen() || siteHeader.contains(document.activeElement)) {
+        hidden = false;
+        anchorY = y;
+      } else if (isTyping()) {
+        anchorY = y;
+      } else if (y - anchorY > TRAVEL) {
+        hidden = true;
+        anchorY = y;
+      } else if (anchorY - y > TRAVEL) {
+        hidden = false;
+        anchorY = y;
+      } else if ((hidden && y > anchorY) || (!hidden && y < anchorY)) {
+        // Still travelling the same way: measure the next turn from the furthest point.
+        anchorY = y;
+      }
+      apply();
+    };
+    const queue = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', queue, { passive: true });
+    desktop.addEventListener?.('change', queue);
+    // Tabbing back into a hidden header brings it back.
+    siteHeader.addEventListener('focusin', () => { if (hidden) { hidden = false; apply(); } });
+    update();
+  }
+  if (siteBar) {
+    const phone = window.matchMedia('(max-width: 639px)');
+    document.addEventListener('focusin', () => setBarAway('typing', phone.matches && isTyping()));
+    document.addEventListener('focusout', () => setTimeout(() => setBarAway('typing', phone.matches && isTyping()), 0));
   }
 
   // Phones: the site's bottom bar steps aside while the booking card is on screen; the widget brings its own docked
-  // bar and the phone in its footer. While away the bar is inert, and site.css hides it once it has slid out.
+  // bar and the phone in its footer.
   const bookingCard = document.getElementById('book-consultation');
-  const siteBar = document.querySelector('[data-site-bar]');
   if (bookingCard && siteBar && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      siteBar.toggleAttribute('data-off', entry.isIntersecting);
-      siteBar.inert = entry.isIntersecting;
-    }).observe(bookingCard);
+    new IntersectionObserver(([entry]) => setBarAway('booking', entry.isIntersecting)).observe(bookingCard);
   }
 
   // Online booking: SENAVIA's booking engine, in its two-column layout (layout 'split', inline only). The widget is

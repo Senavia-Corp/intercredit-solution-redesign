@@ -45,8 +45,10 @@ barra inferior al final de página (11) y horizontal 844×390 (12).
 
 ## Preview y PR
 
-- Preview: **no desplegado**. El proyecto `intercredit-site` no tiene previews automáticos (el workflow solo
-  despliega `main` a mano) y cada despliegue necesita el OK de Sebastian.
+- Preview: Vercel lo crea solo en cada push, en el proyecto `intercredit-solution-redesign` del equipo de **Senavia**
+  (no en el `intercredit-site` de la clienta, que no tiene previews automáticos):
+  https://intercredit-solution-redesign-git-claude-pro-2a74e8-senaviacorp.vercel.app — sin revisar desde aquí (el
+  entorno no llega a ese dominio). Fuera del dominio real, el widget de citas sale en modo demo.
 - PR: ver la descripción del PR en GitHub.
 
 ## Recomendación

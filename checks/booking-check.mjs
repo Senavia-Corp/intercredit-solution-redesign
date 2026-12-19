@@ -64,7 +64,11 @@ for (const source of ['/admin', '/admin/:path*']) {
   else if (redirect.destination !== PORTAL || redirect.permanent !== false) failures.push(`vercel.json redirect ${source} must go to ${PORTAL} with permanent: false`);
 }
 for (const file of files.filter((path) => path.startsWith('dist') && path.endsWith('.html'))) {
-  if (!/<a\b[^>]*href="\/admin\/"[^>]*>\s*Client portal\s*<\/a>/.test(readFileSync(file, 'utf8'))) failures.push(`${file}: no «Client portal» link to /admin/`);
+  const page = readFileSync(file, 'utf8');
+  const footer = page.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? '';
+  const portalLink = /<a\b[^>]*href="\/admin\/"[^>]*>\s*Client portal\s*<\/a>/;
+  if (!portalLink.test(footer)) failures.push(`${file}: no «Client portal» link to /admin/ inside the footer`);
+  if (portalLink.test(page.replace(footer, ''))) failures.push(`${file}: «Client portal» also appears outside the footer (mobile menu must not carry it)`);
 }
 
 const siteJs = readFileSync('dist/assets/site.js', 'utf8');

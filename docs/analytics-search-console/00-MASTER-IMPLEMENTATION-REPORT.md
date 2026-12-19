@@ -3,14 +3,14 @@
 InterCredit Solution · 19-dic-2026 · Rama `claude/project-thread-7vvhf7` (sobre `feat/booking-propio`, PR #2).
 
 ## Recomendación: **CONDITIONAL GO**
-El código puede fusionarse y desplegarse con el sitio: es inofensivo sin GTM publicado y no carga nada de Google sin consentimiento. **No publicar GTM** hasta cumplir las 4 condiciones:
+El código puede fusionarse y desplegarse con el sitio: es inofensivo sin GTM publicado y no carga nada de Google sin consentimiento. **No publicar GTM** hasta cumplir las 3 condiciones que quedan:
 1. Párrafo de Google Analytics y cookies en la política de privacidad (FAIL hoy; texto legal).
-2. Decisión de Sebastian sobre el modelo de consentimiento (implementado: opt-in).
+2. ~~Modelo de consentimiento~~: opt-in aprobado por Sebastian el 19-dic.
 3. Sitio desplegado en producción (después del motor) y prueba con Vista previa de GTM + DebugView.
 4. Acceso de propietario en Search Console (para sitemap y vínculo con GA4).
 
 ## Resumen del checklist (16-FINAL-QA-CHECKLIST.md)
-PASS 14 · FAIL 1 · PENDING 4 · BLOCKED 1 · NOT APPLICABLE 1 (21 puntos).
+PASS 15 · FAIL 1 · PENDING 3 · BLOCKED 1 · NOT APPLICABLE 1 (21 puntos).
 
 ## Qué se hizo
 **Cuentas (01, 02)**
@@ -33,7 +33,6 @@ PASS 14 · FAIL 1 · PENDING 4 · BLOCKED 1 · NOT APPLICABLE 1 (21 puntos).
 ## Qué falta y quién
 | Pendiente | Quién |
 |---|---|
-| Modelo de consentimiento | Sebastian |
 | Texto de la política de privacidad | Sebastian + abogado |
 | Propietario en Search Console | Clienta |
 | Despliegue motor → sitio | Sebastian (OK explícito) |

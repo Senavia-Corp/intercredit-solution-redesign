@@ -3,7 +3,7 @@
 Nada de esto se ha desplegado ni publicado. Cada paso de producción necesita el OK explícito de Sebastian.
 
 ## Antes de desplegar
-1. Sebastian decide el modelo de consentimiento (recomendado: opt-in, ya implementado).
+1. ~~Modelo de consentimiento~~: opt-in, aprobado el 19-dic.
 2. Sebastian (y el abogado) aprueban el párrafo de Google Analytics y cookies para la política de privacidad; se añade en `scripts/content/privacy-policy.html` y se regenera dist.
 3. Fusionar PR #2 (feat/booking-propio) y esta PR sobre él; el motor va antes que el sitio (regla del proyecto).
 

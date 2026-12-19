@@ -1,6 +1,6 @@
 # 08 · Consentimiento y privacidad
 
-## Modelo implementado: opt-in (Consent Mode v2, modo básico)
+## Modelo implementado: opt-in (Consent Mode v2, modo básico). Aprobado por Sebastian el 19-dic-2026
 - Por defecto todo denegado salvo security_storage. **GTM no se descarga** hasta que el usuario pulsa «Allow analytics».
 - Banner fijo abajo («Allow analytics» / «Decline»), enlace a la política de privacidad, botón «Cookie settings» en el footer para cambiar de opinión.
 - La elección se guarda en `localStorage.ic_consent_v1` (no es una cookie).
@@ -9,7 +9,7 @@
 - Evidencia: `evidence/consent-banner-375.jpg`, `evidence/consent-banner-1440.jpg`.
 
 ### Alternativa (no implementada)
-Aviso con opt-out (habitual en EE. UU.: cargar GA4 por defecto y permitir rechazar). Mide más tráfico, pero es más débil ante leyes estatales y no cambia lo que dice la política de privacidad. **Decisión de Sebastian pendiente.**
+Aviso con opt-out (habitual en EE. UU.: cargar GA4 por defecto y permitir rechazar). Mide más tráfico, pero es más débil ante leyes estatales y no cambia lo que dice la política de privacidad. Descartada: Sebastian eligió opt-in el 19-dic-2026.
 
 ## Lo que no se envía nunca (§15 de la especificación)
 | Dato | Cómo se evita |
@@ -25,7 +25,7 @@ Aviso con opt-out (habitual en EE. UU.: cargar GA4 por defecto y permitir rechaz
 
 ## BLOCKERS para producción
 1. **La política de privacidad no menciona Google Analytics ni cookies.** Hay que añadir un párrafo (qué se mide, proveedor Google, cookies `_ga`, cómo retirar el consentimiento con «Cookie settings», retención). Es texto legal: lo aprueba Sebastian (y el abogado). Aquí no se cambió.
-2. Decisión del modelo de consentimiento (arriba).
+2. ~~Decisión del modelo de consentimiento~~: resuelta (opt-in).
 
 ## No verificado
 - Solapamiento real del banner con el botón de UserWay en móvil (las pruebas bloquean UserWay).

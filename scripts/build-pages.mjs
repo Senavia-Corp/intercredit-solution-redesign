@@ -236,25 +236,33 @@ ${items.map(([question, answer]) => `<details class="group rounded-card bg-porce
 </div>
 </section>`;
 
-// Online booking (OnceHub / ScheduleOnce). The embed script is loaded by site.js when the block nears the screen.
-const BOOKING_URL = 'https://go.oncehub.com/InterCreditSolution';
+// Online booking: SENAVIA's own booking engine. site.js imports its widget when the block nears the screen.
 const bookHref = (current) => (current === '/' || current === '/contact-us/' ? '#book-consultation' : '/contact-us/#book-consultation');
 const bookingSteps = [
   ['goal', 'Tell us your goal', 'Share what is happening, what you are concerned about, and what you would like to improve or understand.'],
   ['review', 'Review the situation', 'An InterCredit advisor reviews the relevant context and asks the questions needed to understand your case.'],
   ['options', 'Understand your options', 'You leave with a clearer understanding of the possible next steps and where InterCredit may be able to help.'],
 ];
-// One scheduler per page: the OnceHub embed is keyed by a fixed element id.
+// Length and language of the consultation: native radios, drawn as segmented controls in site.css.
+const bookingOption = (legend, name, choices) => `<fieldset class="booking-option"><legend>${legend}</legend><div class="booking-option-track">
+${choices.map(([value, label, checked, lang]) => `<label><input${checked ? ' checked' : ''} name="${name}" type="radio" value="${value}"/><span${lang ? ` lang="${lang}"` : ''}>${label}</span></label>`).join('\n')}
+</div></fieldset>`;
+// One widget per page: site.js mounts it into [data-booking-widget], replacing the phone fallback inside,
+// which is what shows without JavaScript or when the widget cannot load.
 const bookingCard = (id = '') => `<div data-reveal${id ? ` id="${id}"` : ''} class="rounded-card-lg bg-white border border-border-light shadow-xl overflow-hidden">
 <div class="h-1 brand-gradient-line"></div>
 <div class="p-4 sm:p-6 space-y-4">
 <div class="flex flex-wrap items-center justify-between gap-3"><h3 class="font-bold text-lg text-ink-950">Choose a time that works for you</h3>${googleBadge({ compact: true })}</div>
-<div class="min-h-[550px]">
-<!-- ScheduleOnce embed START -->
-<div id="SOIDIV_InterCreditSolution" data-so-page="InterCreditSolution" data-height="550" data-style="border: 1px solid #d8d8d8; min-width: 290px; max-width: 900px;" data-psz="00"></div>
-<!-- ScheduleOnce embed END -->
+<div class="booking-options">
+${bookingOption('Length', 'booking-length', [['15', '15 min'], ['30', '30 min', true], ['60', '60 min']])}
+${bookingOption('Language', 'booking-lang', [['en', 'English', true], ['es', 'Español', false, 'es']])}
 </div>
-<p class="text-xs text-text-muted">If the calendar does not load, <a class="font-bold text-teal-600 underline underline-offset-4 hover:text-green-600" href="${BOOKING_URL}" rel="noopener" target="_blank">open the booking page</a> or call us.</p>
+<div data-booking-widget class="min-h-[550px]">
+<div class="booking-fallback">
+<span class="booking-fallback-icon">${icon('call', 'text-[26px] text-teal-600')}</span>
+<p class="text-sm text-text-secondary">Prefer to talk first? <a class="inline-flex min-h-[44px] items-center font-bold text-teal-600 hover:text-green-600 transition-colors" href="${PHONE_HREF}">Call ${PHONE}</a></p>
+</div>
+</div>
 </div>
 </div>`;
 

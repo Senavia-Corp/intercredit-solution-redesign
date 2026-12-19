@@ -6,7 +6,7 @@ Fecha: 19-dic-2026. Todas sobre `dist/` (nunca `npm run dev`), Chromium de Playw
 | Prueba | Resultado |
 |---|---|
 | `npm run build` | PASS |
-| `npm run check` (motion-check, booking-check, booking-manage) | ver commit; se corre tras commitear porque compara dist con HEAD |
+| `npm run check` (motion-check, booking-check, booking-manage) | **PASS** (17/17 de booking-manage; motion y booking check OK) |
 | `npm run e2e:analytics` (checks/analytics.e2e.mjs) | **7/7 PASS** |
 
 ### Qué cubre analytics.e2e.mjs

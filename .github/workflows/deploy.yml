@@ -1,0 +1,21 @@
+# Manual production deploy of the static site. Vercel builds nothing: it serves the committed dist/.
+# Secrets live in the GitHub environment `intercredit` (the client's Vercel account):
+#   VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID (project `intercredit-site`).
+name: Deploy to production
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: intercredit
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy to Vercel (production)
+        run: npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"

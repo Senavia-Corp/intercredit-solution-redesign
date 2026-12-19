@@ -473,7 +473,7 @@ ${services.filter((service) => service.chapter === index).map((service) => `<li>
 </div>
 ${navLinks.map(([label, href]) => `<a class="py-4" href="${href}"${href === current ? ' aria-current="page"' : ''}>${label}</a>`).join('\n')}
 </div>
-<p class="mt-auto flex flex-wrap gap-x-6 pb-2 text-xs text-text-muted"><a class="inline-flex min-h-[44px] items-center hover:text-ink-950" href="/privacy-policy/">Privacy Policy</a><a class="inline-flex min-h-[44px] items-center hover:text-ink-950" href="/terms-and-conditions/">Terms &amp; Conditions</a></p>
+<p class="mt-auto flex flex-wrap gap-x-6 pb-2 text-xs text-text-muted"><a class="inline-flex min-h-[44px] items-center hover:text-ink-950" href="/privacy-policy/">Privacy Policy</a><a class="inline-flex min-h-[44px] items-center hover:text-ink-950" href="/terms-and-conditions/">Terms &amp; Conditions</a><a class="inline-flex min-h-[44px] items-center hover:text-ink-950" href="/admin/">Client portal</a></p>
 <a class="mb-3 flex min-h-[48px] items-center justify-center gap-2 rounded-btn border border-border-light bg-white text-sm font-bold text-ink-950" href="${PHONE_HREF}">${icon('call', 'text-[18px] text-teal-600')}<span>Call ${PHONE}</span></a>
 <a class="brand-gradient-btn shrink-0 inline-flex items-center justify-center px-5 py-4 rounded-btn text-ink-950 font-bold text-xs tracking-wider uppercase shadow-sm" href="${bookHref(current)}">Book a Consultation</a>
 </nav>

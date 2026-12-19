@@ -55,6 +55,18 @@ for (const file of files.filter((path) => path.startsWith('dist') && path.endsWi
   if (lang.values !== 'en,es' || lang.checked !== 'en') failures.push(`${file}: booking-lang radios are "${lang.values}" with "${lang.checked}" checked (want en,es with en)`);
 }
 
+// The portal entry: both /admin redirects in vercel.json, and a «Client portal» link to /admin/ on every page.
+const PORTAL = 'https://booking.intercreditsolution.com/admin';
+const redirects = JSON.parse(readFileSync('vercel.json', 'utf8')).redirects ?? [];
+for (const source of ['/admin', '/admin/:path*']) {
+  const redirect = redirects.find((entry) => entry.source === source);
+  if (!redirect) failures.push(`vercel.json has no redirect for ${source}`);
+  else if (redirect.destination !== PORTAL || redirect.permanent !== false) failures.push(`vercel.json redirect ${source} must go to ${PORTAL} with permanent: false`);
+}
+for (const file of files.filter((path) => path.startsWith('dist') && path.endsWith('.html'))) {
+  if (!/<a\b[^>]*href="\/admin\/"[^>]*>\s*Client portal\s*<\/a>/.test(readFileSync(file, 'utf8'))) failures.push(`${file}: no «Client portal» link to /admin/`);
+}
+
 const siteJs = readFileSync('dist/assets/site.js', 'utf8');
 try {
   new vm.Script(siteJs, { filename: 'dist/assets/site.js' });
@@ -68,4 +80,4 @@ if (failures.length) {
   console.error(`FAIL: booking block\n${failures.map((failure) => `  - ${failure}`).join('\n')}`);
   process.exit(1);
 }
-console.log('PASS: no OnceHub; every booking page has one widget container with the phone fallback and the 15/30/60 · EN/ES choices; site.js loads the engine widget behind BOOKING_LIVE.');
+console.log('PASS: no OnceHub; every booking page has one widget container with the phone fallback and the 15/30/60 · EN/ES choices; site.js loads the engine widget behind BOOKING_LIVE; /admin redirects to the portal and every page links it.');

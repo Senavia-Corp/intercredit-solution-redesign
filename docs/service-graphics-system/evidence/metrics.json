@@ -1,0 +1,16 @@
+{
+  "note": "Laboratorio, no campo: Chromium headless sobre dist servido en local, CPU ×4 más lenta y red limitada (≈9,6 Mbps, 60 ms), 3 pasadas por caso (mediana). Servidor local sin compresión: los bytes son sin gzip. Before = dist de HEAD (ced7a7b). Hosts externos (UserWay, YouTube, booking) bloqueados igual en ambos.",
+  "rows": [
+    ["LCP 390 px (mediana)", "512 ms · foto de fondo", "612 ms · párrafo del hero"],
+    ["LCP 1440 px (mediana)", "532 ms · foto de fondo", "640 ms · título del hero"],
+    ["CLS 390 px (9 s, toda la secuencia)", "0,0001", "0,0019"],
+    ["CLS 1440 px (9 s, toda la secuencia)", "0,0021", "0,0031"],
+    ["Tareas largas, exceso sobre 50 ms (≈TBT) 390 px", "119 ms", "229 ms"],
+    ["Tareas largas, exceso sobre 50 ms (≈TBT) 1440 px", "124 ms", "222 ms"],
+    ["Bytes transferidos de la página (sin gzip)", "417 KB", "414 KB"],
+    ["Peso propio de la ilustración", "—", "artwork.css 19,0 KB (5,0 KB gzip) · artwork.js 2,3 KB (1,0 KB gzip) · persona 17,1 KB (400w) o 31,8 KB (640w, pantallas 2×)"],
+    ["Foto de fondo del hero", "55,4 KB (service-hero-credit-repair.jpg)", "no se carga"],
+    ["HTML de la página (gzip)", "10,1 KB", "12,7 KB"],
+    ["Dependencias nuevas", "—", "ninguna (CSS + 60 líneas de JS)"]
+  ]
+}

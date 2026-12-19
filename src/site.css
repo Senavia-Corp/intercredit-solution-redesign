@@ -1,9 +1,12 @@
 @tailwind base;
 
 /* Site styles (moved verbatim from the former inline <style> in dist/index.html) */
-    /* Anchor targets clear the sticky header, and on desktop the logo badge that hangs below it. */
-    html { scroll-padding-top: 6rem; }
-    @media (min-width: 1280px) { html { scroll-padding-top: 8rem; } }
+    /* Anchor targets land 12px under the sticky header (80px + border; 84px + border from 1280). One value for the
+       whole document, so nothing adds a scroll-margin on top; site.js keeps --ic-header-h at the header's real height.
+       From 1280 the logo badge hangs over the top of the target: accepted (calendar spec §1.4). */
+    :root { --ic-header-h: 81px; }
+    @media (min-width: 1280px) { :root { --ic-header-h: 85px; } }
+    html { scroll-padding-top: calc(var(--ic-header-h) + 12px); }
     /* One keyboard focus treatment everywhere; lighter on the dark sections. */
     :focus-visible { outline: 2px solid #1D766E; outline-offset: 3px; }
     .bg-ink-950 :focus-visible, .bg-ink-900 :focus-visible { outline-color: #70d8c8; }
@@ -165,40 +168,52 @@
     #authority-proof .authority-photo {position:relative;margin:0;}
     /* Offset outline in the brand gradient, behind the photo. */
     #authority-proof .authority-photo-frame {position:absolute;inset:18px -14px -14px 18px;border-radius:28px;padding:2px;background:var(--ic-grad-primary);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:.7;pointer-events:none;}
-    /* Booking steps: icon tiles joined by a brand-gradient rail. */
-    .booking-steps {position:relative;display:grid;gap:28px;}
-    .booking-steps::before {content:"";position:absolute;left:31px;top:32px;bottom:32px;width:2px;border-radius:2px;background:linear-gradient(180deg,var(--ic-brand-blue),var(--ic-brand-green));opacity:.45;}
-    .booking-step {position:relative;display:flex;align-items:flex-start;gap:20px;}
-    .booking-step-icon {display:grid;place-items:center;flex:none;width:64px;height:64px;border-radius:18px;background:#fff;border:1px solid rgba(32,180,229,.25);box-shadow:0 12px 24px -16px rgba(11,23,32,.45);font-size:32px;}
+    /* Booking block (calendar spec §1.4): a condensed «What to expect» strip, the card at full width up to 1040px,
+       the disclaimer under it. Proportions measured in prototipos/calendario-citas (19-dic-2026). */
+    .booking-section {padding:40px 0 72px;}
+    @media (min-width:1024px) { .booking-section {padding:56px 0 96px;} }
+    .booking-wrap {max-width:1040px;margin-inline:auto;}
+    .booking-expect {display:grid;gap:12px;margin-bottom:20px;}
+    .booking-eyebrow {font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#1D766E;}
+    .booking-expect-title {margin-top:2px;font-size:clamp(20px,1.2rem + .6vw,26px);line-height:1.25;font-weight:700;color:#0B1720;text-wrap:balance;}
+    .booking-expect-row {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;}
+    .booking-strip {display:flex;flex-wrap:wrap;gap:8px 20px;counter-reset:booking-step;}
+    .booking-strip li {display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#10212A;counter-increment:booking-step;}
+    .booking-strip li::after {content:counter(booking-step);order:-1;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#EAF1F1;font-size:12px;font-weight:700;color:#1D766E;}
+    .booking-strip-icon {font-size:24px;}
+    .booking-expect-aside {display:flex;align-items:center;gap:16px;}
+    .booking-call {display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:700;color:#1D766E;text-decoration:underline;text-underline-offset:3px;}
+    .booking-call:hover {color:#10212A;}
+    /* The border is an inset shadow so it takes no width: the widget gets the card minus its own padding
+       (1040 → 1000, two columns from an 848px window). overflow: clip, never hidden: hidden would make the card a
+       scroll container and break the sticky docked bar. Below 640 the card runs edge to edge. */
+    .booking-card {background:#fff;border-radius:28px;overflow:clip;box-shadow:inset 0 0 0 1px rgb(16 37 49 / .1),0 20px 25px -5px rgb(0 0 0 / .1),0 8px 10px -6px rgb(0 0 0 / .1);}
+    .booking-mount-fallback {display:grid;min-height:760px;padding:16px;}
+    @media (max-width:639.98px) {
+      .booking-card {margin-inline:-16px;border-radius:0;box-shadow:inset 0 1px 0 rgb(16 37 49 / .1),inset 0 -1px 0 rgb(16 37 49 / .1),0 20px 25px -5px rgb(0 0 0 / .1),0 8px 10px -6px rgb(0 0 0 / .1);}
+      .booking-mount-fallback {min-height:900px;}
+    }
+    .booking-disclaimer {margin-top:12px;font-size:12px;line-height:1.5;font-weight:500;color:#5F6E75;}
     .booking-chips {display:flex;flex-wrap:wrap;gap:10px;}
     .booking-chips li {display:inline-flex;align-items:center;gap:10px;min-height:40px;padding:6px 14px 6px 10px;border-radius:9999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);font-size:12px;font-weight:700;color:rgba(255,255,255,.92);}
     .booking-chips .svc-icon {font-size:20px;}
-    /* Booking options: native radios drawn as segmented controls, selected in the site's teal-on-mist.
-       3fr/2fr keeps all five segments the same width across the card; stacked on phones. */
-    .booking-options {display:grid;gap:12px;}
-    @media (min-width:640px) { .booking-options {grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;} }
-    .booking-option {min-width:0;}
-    .booking-option legend {margin-bottom:6px;font-size:12px;font-weight:700;color:#4B5B62;}
-    .booking-option-track {display:flex;gap:4px;padding:4px;border-radius:12px;background:#FBF9F4;border:1px solid rgba(16,37,49,.1);}
-    .booking-option label {position:relative;display:flex;flex:1 1 0;min-width:0;}
-    /* The input stays in place over its segment (focusable, tappable); the span is what is seen. */
-    .booking-option input {position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;}
-    .booking-option label > span {display:flex;flex:1;align-items:center;justify-content:center;min-height:44px;padding:0 8px;border-radius:9px;border:1px solid transparent;font-size:14px;font-weight:600;color:#4B5B62;white-space:nowrap;transition:background-color 160ms ease, border-color 160ms ease, color 160ms ease;}
-    .booking-option input:hover + span {background:rgba(234,241,241,.7);color:#10212A;}
-    .booking-option input:checked + span {background:#EAF1F1;border-color:#1D766E;color:#0B1720;font-weight:700;}
-    .booking-option input:focus-visible + span {outline:2px solid #1D766E;outline-offset:2px;}
-    @media (forced-colors:active) { .booking-option input:checked + span {forced-color-adjust:none;background:Highlight;color:HighlightText;} }
-    /* What the widget box shows until the widget mounts over it, and instead of it without JavaScript or if it fails to load. */
-    .booking-fallback {display:grid;place-content:center;justify-items:center;gap:8px;min-height:inherit;padding:24px;border-radius:16px;background:#FBF9F4;text-align:center;}
+    /* What the widget box shows until the widget mounts over it, and instead of it without JavaScript or if it fails
+       to load. It fills the height .booking-mount-fallback reserves. */
+    .booking-fallback {display:grid;place-content:center;justify-items:center;gap:8px;padding:24px;border-radius:16px;background:#FBF9F4;text-align:center;}
     .booking-fallback-icon {display:grid;place-items:center;width:56px;height:56px;border-radius:9999px;background:#fff;border:1px solid rgba(16,37,49,.1);}
     /* BookingWidget (motor de citas): sus colores y fuentes son variables --bw-*, y por defecto valen los de CWS.
-       Aquí van los de InterCredit (tokens de tailwind.config.js). :root sube la especificidad para ganar al CSS del
-       widget, que se inyecta después. teal-600 lleva texto blanco a 5,6:1; text-secondary sobre blanco, 7,6:1. */
+       Aquí van los de InterCredit (tokens de tailwind.config.js; spec del calendario §4.1). :root sube la
+       especificidad para ganar al CSS del widget, que se inyecta después. teal-600 lleva texto blanco a 5,43:1;
+       text-secondary sobre blanco, 7,07:1. #DCE8E7 (1,25:1) solo decora: los controles llevan #5F6E75 (5,28:1). */
     :root .bw[data-mode='inline'], :root .bw-dialog {
       --bw-bg: #FFFFFF; --bw-surface: #FBF9F4; --bw-border: #DCE8E7; --bw-muted: #4B5B62; --bw-text: #10212A;
       --bw-accent: #1D766E; --bw-on-accent: #FFFFFF; --bw-danger: #B42318; --bw-radius: 12px;
       --bw-font: 'Manrope', sans-serif; --bw-display: 'Manrope', sans-serif; --bw-mono: 'Manrope', sans-serif;
+      --bw-control-border: #5F6E75; --bw-faint: #5F6E75; --bw-accent-soft: #EAF1F1;
+      --bw-primary-bg: var(--ic-grad-primary); --bw-on-primary: #0B1720; --bw-danger-soft: #FEF3F2; --bw-radius-control: 10px;
     }
+    /* La tarjeta ya es el marco: sin borde ni alto mínimo propios del widget en línea (no una tarjeta dentro de otra). */
+    :root .bw[data-mode='inline'] {border:0;min-height:0;}
     :root .bw-dialog { box-shadow: 0 32px 96px rgb(11 23 32 / .28); }
     :root .bw-dialog::backdrop { background: rgb(11 23 32 / .55); }
     /* /booking/manage/: the appointment time is the one large element. Spanish dates start lower case, so the
@@ -237,6 +252,12 @@
     .legal-prose {overflow-wrap:anywhere;}
     /* UserWay button: sit above the fixed mobile booking bar instead of on top of it. */
     @media (max-width:639px) { body .uwy .userway_buttons_wrapper {top:auto !important;bottom:86px !important;} }
+    /* …and above the booking widget's docked bar (64px) at any width while it shows (site.js sets bw-dock-on). */
+    body.bw-dock-on .uwy .userway_buttons_wrapper {top:auto !important;bottom:76px !important;}
+    /* The mobile call bar steps aside while the booking card is on screen (site.js sets data-off). visibility, after
+       the slide, takes it out of the tab order and the accessibility tree even where inert is missing. */
+    [data-site-bar] {transition:transform 200ms cubic-bezier(.2,0,0,1), visibility 0s linear 0s;}
+    [data-site-bar][data-off] {transform:translateY(100%);visibility:hidden;transition:transform 200ms cubic-bezier(.2,0,0,1), visibility 0s linear 200ms;}
     /* The mobile menu locks the page; the floating button would sit on top of its actions. */
     body.overflow-hidden .uwy .userway_buttons_wrapper {display:none !important;}
     /* Hero copy over video: a soft shadow keeps text readable on bright frames now that the overlay is lighter. */

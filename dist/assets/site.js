@@ -181,48 +181,67 @@
     });
   }
 
-  // Online booking: SENAVIA's booking engine. Its widget is imported only when the block is near the screen,
-  // and mounts over the phone fallback inside [data-booking-widget]; if it cannot load, the fallback stays.
-  // To revert to the phone only: BOOKING_LIVE = false (nothing is imported).
+  // Anchors land 12px under the sticky header: site.css starts --ic-header-h at 81/85px, this keeps it exact.
+  const siteHeader = document.querySelector('body > header');
+  if (siteHeader) {
+    const setHeaderHeight = () => document.documentElement.style.setProperty('--ic-header-h', siteHeader.offsetHeight + 'px');
+    setHeaderHeight();
+    if ('ResizeObserver' in window) new ResizeObserver(setHeaderHeight).observe(siteHeader);
+    else window.addEventListener('resize', setHeaderHeight);
+  }
+
+  // Phones: the site's bottom bar steps aside while the booking card is on screen; the widget brings its own docked
+  // bar and the phone in its footer. While away the bar is inert, and site.css hides it once it has slid out.
+  const bookingCard = document.getElementById('book-consultation');
+  const siteBar = document.querySelector('[data-site-bar]');
+  if (bookingCard && siteBar && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      siteBar.toggleAttribute('data-off', entry.isIntersecting);
+      siteBar.inert = entry.isIntersecting;
+    }).observe(bookingCard);
+  }
+
+  // Online booking: SENAVIA's booking engine, in its two-column layout (layout 'split', inline only). The widget is
+  // imported only when the card is near the screen and mounts over the phone fallback inside [data-booking-widget];
+  // if it cannot load, the fallback stays. Length and language change inside the widget, which keeps what was typed,
+  // so the page never mounts it again. To revert to the phone only: BOOKING_LIVE = false (nothing is imported).
   const BOOKING_LIVE = true;
   const WIDGET_URL = 'https://booking.intercreditsolution.com/widget/v1/booking-widget.js';
-  let bookingBox = document.querySelector('[data-booking-widget]');
+  const bookingBox = document.querySelector('[data-booking-widget]');
   if (bookingBox && BOOKING_LIVE) {
     // Only the real domain books for real. Previews show sample times, unless ?booking=live (the smoke test).
     const productionHost = ['intercreditsolution.com', 'www.intercreditsolution.com'].includes(location.hostname);
     const demo = !productionHost && new URLSearchParams(location.search).get('booking') !== 'live';
-    const choice = (name) => document.querySelector('input[name="' + name + '"]:checked')?.value;
-    const browserLang = (navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en';
-    const langInput = document.querySelector('input[name="booking-lang"][value="' + browserLang + '"]');
-    if (langInput) langInput.checked = true;
-    const pristine = bookingBox.cloneNode(true);
-    let widget = null;
-    let started = false;
-    const loadWidget = () => (widget = widget || import(WIDGET_URL).catch((error) => { widget = null; throw error; }));
-    const showWidget = () => {
-      started = true;
-      const box = bookingBox;
-      loadWidget()
-        .then(({ mount }) => mount(box, {
-          tenant: 'intercredit',
-          eventType: 'consultation-' + choice('booking-length'),
-          lang: choice('booking-lang'),
-          demo,
-          requirePhone: true,
-          fallbackUrl: 'tel:+17862205838',
-          fallbackLabel: 'Call (786) 220-5838',
-        }))
-        .catch((error) => console.warn(error?.name || 'Error'));
+    // The widget's docked bar carries [hidden] whenever it is not shown. body.bw-dock-on lifts the UserWay button
+    // above it (site.css). Read from the bar itself, so the page does not depend on the widget setting the class;
+    // if the widget sets it too, both agree.
+    const watchDock = () => {
+      const sync = () => document.body.classList.toggle('bw-dock-on', !!bookingBox.querySelector('.bw-dock:not([hidden])'));
+      new MutationObserver(sync).observe(bookingBox, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
+      sync();
     };
-    // A new length or language mounts a new widget in a new box: rendering again into the same node would keep
-    // the old widget's state (chosen day and time). The new box carries the fallback in case this mount fails.
-    document.querySelectorAll('input[name="booking-length"], input[name="booking-lang"]').forEach((input) => input.addEventListener('change', () => {
-      if (!started) return;
-      const fresh = pristine.cloneNode(true);
-      bookingBox.replaceWith(fresh);
-      bookingBox = fresh;
-      showWidget();
-    }));
+    const showWidget = () => import(WIDGET_URL)
+      .then(({ mount }) => mount(bookingBox, {
+        tenant: 'intercredit',
+        mode: 'inline',
+        layout: 'split',
+        eventTypes: ['consultation-15', 'consultation-30', 'consultation-60'],
+        eventType: 'consultation-30',
+        langs: ['en', 'es'],
+        lang: document.documentElement.lang,
+        defaultCountry: 'US',
+        requirePhone: true,
+        demo,
+        fallbackUrl: 'tel:+17862205838',
+        fallbackLabel: 'Call (786) 220-5838',
+      }))
+      .then(() => {
+        // The widget sizes itself from here on: the height reserved for the fallback would leave a gap under the
+        // shorter confirmation.
+        bookingBox.classList.remove('booking-mount-fallback');
+        watchDock();
+      })
+      .catch((error) => console.warn(error?.name || 'Error'));
     if ('IntersectionObserver' in window) {
       const nearby = new IntersectionObserver((entries) => {
         if (entries.some((entry) => entry.isIntersecting)) { nearby.disconnect(); showWidget(); }

@@ -1,7 +1,10 @@
-// Booking block: the site books through its own engine, not OnceHub (spec §7.5).
-// Fails with the reason when OnceHub is still referenced, when a page that books in place has no widget
-// container (or more than one), when the container lacks the phone fallback that shows without JavaScript,
-// when the length and language choices are missing, or when site.js lacks the loader.
+// Booking block: the site books through its own engine, not OnceHub (spec §7.5), in the widget's two-column
+// layout (calendar spec §1.4, §9.2). Fails with the reason when OnceHub is still referenced, when a page that books
+// in place has no widget container (or more than one), when the container lacks the phone fallback that shows
+// without JavaScript, when #book-consultation is not the card that holds the widget, when the page still carries
+// length or language radios (they live in the widget now), when the CROA disclaimer is missing, when the Terms lose
+// the #sms anchor the SMS checkbox links to, when site.css has more than one scroll-padding-top, or when site.js
+// lacks the loader or the split mount.
 import { readFileSync, readdirSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import vm from 'node:vm';
@@ -25,14 +28,19 @@ const widgetContainers = (html) => [...html.matchAll(/<div\b[^>]*\bdata-booking-
   return html.slice(open.index, match ? tag.lastIndex : html.length);
 });
 
-// The radios of one group: their values in order and the one checked in the markup.
-const radios = (html, name) => {
-  const inputs = [...html.matchAll(/<input\b[^>]*>/g)].map(([tag]) => tag).filter((tag) => tag.includes(`name="${name}"`));
-  return {
-    values: inputs.map((tag) => tag.match(/\bvalue="([^"]*)"/)?.[1]).join(','),
-    checked: inputs.filter((tag) => /\schecked\b/.test(tag)).map((tag) => tag.match(/\bvalue="([^"]*)"/)?.[1]).join(','),
-  };
+// The element that carries id="book-consultation", with everything inside it (same walk as widgetContainers).
+const anchorTarget = (html) => {
+  const open = html.match(/<(\w+)\b[^>]*\bid="book-consultation"[^>]*>/);
+  if (!open) return '';
+  const tag = new RegExp(`</?${open[1]}\\b[^>]*>`, 'g');
+  tag.lastIndex = open.index + open[0].length;
+  let depth = 1;
+  let match;
+  while (depth && (match = tag.exec(html))) depth += match[0][1] === '/' ? -1 : 1;
+  return html.slice(open.index, match ? tag.lastIndex : html.length);
 };
+// CROA: no promise of results next to the booking form (calendar spec §1.4).
+const DISCLAIMER = /depend on your individual situation/;
 
 const failures = [];
 const files = [...walk('dist'), ...walk('scripts')].filter((file) => TEXT_FILES.has(extname(file)));
@@ -49,11 +57,21 @@ for (const file of files.filter((path) => path.startsWith('dist') && path.endsWi
     if (!container.includes(`href="${PHONE_HREF}"`)) failures.push(`${file}: data-booking-widget without the ${PHONE_HREF} fallback`);
   });
   if (!containers.length) continue;
-  const length = radios(html, 'booking-length');
-  const lang = radios(html, 'booking-lang');
-  if (length.values !== '15,30,60' || length.checked !== '30') failures.push(`${file}: booking-length radios are "${length.values}" with "${length.checked}" checked (want 15,30,60 with 30)`);
-  if (lang.values !== 'en,es' || lang.checked !== 'en') failures.push(`${file}: booking-lang radios are "${lang.values}" with "${lang.checked}" checked (want en,es with en)`);
+  const card = anchorTarget(html);
+  if (!card.startsWith('<div') || !card.includes('data-booking-widget')) failures.push(`${file}: id="book-consultation" must be on the card that holds data-booking-widget (spec §1.4)`);
+  if (/\boverflow-hidden\b|\bscroll-m[tby]?-/.test(card.slice(0, card.indexOf('>') + 1))) failures.push(`${file}: the booking card must clip (overflow: clip, not hidden) and carry no scroll-margin (spec §1.4)`);
+  if (/name="booking-(length|lang)"/.test(html)) failures.push(`${file}: booking-length / booking-lang radios still on the page (length and language live in the widget)`);
+  if (!DISCLAIMER.test(html)) failures.push(`${file}: no «…depend on your individual situation» disclaimer near the booking card (CROA)`);
 }
+
+// The SMS checkbox links its [Terms] to /terms-and-conditions/#sms (§20, SMS text messaging).
+const terms = readFileSync('dist/terms-and-conditions/index.html', 'utf8');
+if (!/<h2\b[^>]*\bid="sms"[^>]*>\s*20\. SMS TEXT MESSAGING\s*<\/h2>/.test(terms)) failures.push('dist/terms-and-conditions/index.html: the §20 heading has no id="sms"');
+
+// One anchor offset for the whole document: header height + 12 (spec §1.4).
+const siteCss = readFileSync('src/site.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const paddings = siteCss.match(/scroll-padding-top\s*:/g) ?? [];
+if (paddings.length !== 1 || !/scroll-padding-top\s*:\s*calc\(var\(--ic-header-h\)\s*\+\s*12px\)/.test(siteCss)) failures.push(`src/site.css: want one scroll-padding-top: calc(var(--ic-header-h) + 12px), found ${paddings.length}`);
 
 // The portal entry: one /admin redirect in vercel.json, and a «Team login» link to /admin/ on every page.
 // trailingSlash: true adds the slash before redirects run, so the source must end with `/` or it never matches.
@@ -79,9 +97,11 @@ try {
 }
 if (!siteJs.includes('BOOKING_LIVE')) failures.push('dist/assets/site.js has no BOOKING_LIVE switch');
 if (!siteJs.includes(WIDGET_URL)) failures.push(`dist/assets/site.js does not load ${WIDGET_URL}`);
+if (!/layout: 'split'/.test(siteJs) || !/mode: 'inline'/.test(siteJs)) failures.push("dist/assets/site.js does not mount with mode: 'inline' and layout: 'split'");
+if (/replaceWith|booking-length|booking-lang/.test(siteJs)) failures.push('dist/assets/site.js still remounts the widget on a length or language change (the widget keeps what was typed)');
 
 if (failures.length) {
   console.error(`FAIL: booking block\n${failures.map((failure) => `  - ${failure}`).join('\n')}`);
   process.exit(1);
 }
-console.log('PASS: no OnceHub; every booking page has one widget container with the phone fallback and the 15/30/60 · EN/ES choices; site.js loads the engine widget behind BOOKING_LIVE; /admin redirects to the portal and every page links it.');
+console.log('PASS: no OnceHub; every booking page has one widget container with the phone fallback inside the #book-consultation card, no length/language radios and the CROA disclaimer; Terms §20 has id="sms"; one scroll-padding-top; site.js mounts the split widget behind BOOKING_LIVE without remounting; /admin redirects to the portal and every page links it.');

@@ -3,6 +3,7 @@
 // (current site copy, exported CMS, literal legal text, real photos). Run: npm run build:pages
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { artworks, decorativeIcon, serviceHeroArtwork } from './service-artwork.mjs';
 
 const PHONE = '(786) 220-5838';
 const PHONE_HREF = 'tel:+17862205838';
@@ -166,22 +167,24 @@ const textLink = (label, href) => `<a class="inline-flex items-center gap-1.5 fo
 const breadcrumb = (trail) => `<nav aria-label="Breadcrumb" class="text-xs text-white/60"><ol class="flex flex-wrap items-center gap-x-2">${trail.map(([label, href], index) => `<li class="flex items-center gap-2">${index ? '<span aria-hidden="true">/</span>' : ''}${href ? `<a class="inline-block py-3.5 -my-3.5 hover:text-white transition-colors" href="${href}">${label}</a>` : `<span aria-current="page" class="text-white/90">${label}</span>`}</li>`).join('')}</ol></nav>`;
 
 // Dark page hero. `aside` is the optional right-hand column; `background` an optional photo,
-// kept behind an ink wash so the text contrast never depends on the picture.
-const hero = ({ trail, label, title, lead, actions = '', aside = '', background = '' }) => `
-<section class="relative isolate overflow-hidden bg-ink-950 py-14 text-white sm:py-20">
-${background ? `<img alt="" class="absolute inset-0 -z-20 h-full w-full object-cover" fetchpriority="high" height="624" src="${background}" width="1920"/>
+// kept behind an ink wash so the text contrast never depends on the picture. `artwork`: a layered
+// hero artwork (scripts/service-artwork.mjs) that takes the right column at about 55%, with no photo
+// behind it; `meta` is a short line under the actions.
+const hero = ({ trail, label, title, lead, actions = '', aside = '', background = '', artwork = '', meta = '' }) => `
+<section class="relative isolate overflow-hidden bg-ink-950 ${artwork ? 'ic-hero py-12 text-white sm:py-16 lg:py-20' : 'py-14 text-white sm:py-20'}">
+${background && !artwork ? `<img alt="" class="absolute inset-0 -z-20 h-full w-full object-cover" fetchpriority="high" height="624" src="${background}" width="1920"/>
 <div aria-hidden="true" class="absolute inset-0 -z-10 bg-ink-950/80 lg:bg-transparent lg:bg-gradient-to-r lg:from-ink-950/90 lg:via-ink-950/65 lg:to-ink-950/30"></div>` : ''}
 <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-<div class="${aside ? 'lg:col-span-7' : 'lg:col-span-9'} flex flex-col items-start space-y-6">
+<div class="grid grid-cols-1 ${artwork ? 'lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] gap-10 lg:gap-10' : 'lg:grid-cols-12 gap-12 lg:gap-8'} items-center">
+<div class="${artwork ? '' : aside ? 'lg:col-span-7' : 'lg:col-span-9'} flex flex-col items-start space-y-6">
 ${breadcrumb(trail)}
 ${eyebrow(label, true)}
 <h1 class="text-4xl sm:text-5xl leading-[1.08] font-bold text-white tracking-tight">${title}</h1>
 <p class="max-w-xl text-lg leading-relaxed text-white/85">${lead}</p>
 ${actions ? `<div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-4 pt-2 w-full sm:w-auto">${actions}</div>
-<div>${googleBadge()}</div>` : ''}
+<div>${googleBadge()}</div>` : ''}${meta ? `\n${meta}` : ''}
 </div>
-${aside ? `<div class="lg:col-span-5">${aside}</div>` : ''}
+${artwork ? `<div class="min-w-0">${artwork}</div>` : aside ? `<div class="lg:col-span-5">${aside}</div>` : ''}
 </div>
 </div>
 </section>`;
@@ -540,7 +543,7 @@ const FONT_ICONS = '@@ICON_FONT@@';
 // `module`: a page script that is the only script after the shared ones: a module page loads NO third-party script
 // (no UserWay), because the manage page keeps a bearer token in memory. `callBar: 'phone-only'`: the sticky mobile
 // bar keeps the phone button and drops «Book Consultation» (the manage page already offers it where it applies).
-const page = ({ title, description, current = '', robots = '', module = '', callBar = '', body }) => `<!DOCTYPE html>
+const page = ({ title, description, current = '', robots = '', module = '', callBar = '', head = '', body }) => `<!DOCTYPE html>
 <html class="scroll-smooth" lang="en"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
@@ -554,7 +557,7 @@ const page = ({ title, description, current = '', robots = '', module = '', call
 <link rel="stylesheet" href="/assets/site.css?v=${ASSET_VERSION}"/>
 <link rel="stylesheet" href="/assets/motion.css"/>
 <script src="/assets/motion.js" defer></script>
-<script src="/assets/site.js?v=${ASSET_VERSION}" defer></script>
+<script src="/assets/site.js?v=${ASSET_VERSION}" defer></script>${head}
 </head>
 <body class="bg-porcelain-50 font-sans text-text-primary antialiased selection:bg-teal-500 selection:text-white">
 ${header(current)}
@@ -627,14 +630,21 @@ ${stages.map((stage, index) => (index === active
 </li>`)).join('\n')}
 </ol>`;
 
+// «At a glance» moved out of heroes that carry an artwork: «Solution area» repeats the eyebrow and
+// «Journey stage» the journey section below, so only the first step and the format stay, as one line. Inline SVG icons: the icon font
+// draws its ligature names as text until it loads, which re-wrapped this line and shifted the hero.
+const heroMeta = () => `<p class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-sm text-white/75"><span class="inline-flex items-center gap-2"><span class="text-[18px] text-green-400">${decorativeIcon('calendar')}</span><span><span class="font-semibold text-white">First step:</span> a 15, 30 or 60-minute consultation</span></span><span class="inline-flex items-center gap-2"><span class="text-[18px] text-green-400">${decorativeIcon('pin')}</span><span>In person &amp; remote</span></span></p>`;
+
 const servicePage = (service) => {
   const chapter = chapters[service.chapter];
+  const artwork = artworks[service.slug];
   const related = services.filter((other) => other !== service && other.chapter === service.chapter)
     .concat(services.filter((other) => other.chapter !== service.chapter)).slice(0, 3);
   return page({
     title: `${esc(service.name)} — InterCredit Solution`,
     description: esc(`${service.intro} Personalized guidance from InterCredit Solution in Miami. Start with a consultation.`),
     current: '/services/',
+    head: artwork ? `\n<link rel="stylesheet" href="/assets/artwork.css?v=${ASSET_VERSION}"/>\n<link rel="preload" as="image" href="${artwork.human.src}" imagesrcset="${artwork.human.srcset}" imagesizes="${artwork.human.sizes}" type="image/webp"/>\n<script src="/assets/artwork.js?v=${ASSET_VERSION}" defer></script>` : '',
     body: `${hero({
       trail: [['Home', '/'], ['Services', '/services/'], [esc(service.name)]],
       label: `CHAPTER ${chapter.n} • ${esc(chapter.name).toUpperCase()}`,
@@ -642,7 +652,9 @@ const servicePage = (service) => {
       lead: esc(service.intro),
       actions: `${primaryButton('Book a Consultation')}${callButton(true)}`,
       background: `/assets/service-hero-${service.slug}.jpg`,
-      aside: `<div class="rounded-card-lg border border-white/20 bg-white/95 p-6 text-text-primary shadow-2xl space-y-4">
+      artwork: artwork ? serviceHeroArtwork(artwork) : '',
+      meta: artwork ? heroMeta() : '',
+      aside: artwork ? '' : `<div class="rounded-card-lg border border-white/20 bg-white/95 p-6 text-text-primary shadow-2xl space-y-4">
 <div class="flex items-center gap-4">${svcTile(service.slug)}<p class="font-bold text-sm text-ink-950">At a glance</p></div>
 <dl class="divide-y divide-border-light text-sm">
 <div class="flex justify-between gap-4 py-3"><dt class="text-text-muted">Solution area</dt><dd class="font-semibold text-right">${esc(chapter.name)}</dd></div>

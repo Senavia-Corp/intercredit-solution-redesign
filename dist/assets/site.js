@@ -216,6 +216,12 @@
     // name» and no checkboxes). The preview has to look like the real form for the usability test (spec §9.5): the
     // same fields and the 2 checkboxes, with the texts of the engine's consent-texts.ts (version '2026-12-19').
     // Only the demo uses these; the real form always gets its texts from the engine.
+    // Per length and language, the names and minutes of the engine's seed (seed-intercredit-prod.sql), so the demo
+    // shows 15 · 30 · 60 and no «free» (spec §8). The engine merges these over DEMO_EVENT_TYPE in its split mode.
+    const DEMO_EVENT_TYPES = Object.fromEntries([15, 30, 60].map((min) => ['consultation-' + min, {
+      en: { name: min + '-Minute Consultation', durationMinutes: min },
+      es: { name: 'Consulta de ' + min + ' minutos', durationMinutes: min },
+    }]));
     const DEMO_EVENT_TYPE = {
       questions: [{ id: 'message', label: 'Note', type: 'textarea', required: false, maxLength: 1000 }],
       consent: {
@@ -261,6 +267,7 @@
         requirePhone: true,
         demo,
         demoEventType: DEMO_EVENT_TYPE,
+        demoEventTypes: DEMO_EVENT_TYPES,
         fallbackUrl: 'tel:+17862205838',
         fallbackLabel: 'Call (786) 220-5838',
       }))

@@ -12,12 +12,12 @@
 | 8 | Captions comunes bajo las dos piezas (raíl + punto de color) | Cuentan una sola historia; misma escala tipográfica. Bajo la foto: «On the Despierta América set» y una línea descriptiva sacada del `alt` existente. |
 | 9 | «Watch all four segments» en la misma fila que «Despierta América · 2019 · In Spanish» | Acorta la columna del vídeo y reduce el hueco frente a la caption de la foto. |
 | 10 | Credenciales en un **panel único** con divisores (opción C, «Unified Panel») | Quita las cuatro cajas; 4 columnas en escritorio, 2×2 desde 560 px, 1 columna con icono a la izquierda en móvil estrecho. |
-| 11 | Textos de las credenciales sin cambios | Incluido «CRIA & FCRA Alignment / Strict compliance…». Ver «pendiente legal» abajo. |
+| 11 | Textos de las credenciales sin cambios, salvo la errata legal | Ver «Cambio legal aprobado» abajo. |
 | 12 | Botón de play 76 px con halo; miniatura con zoom 2,5 % al pasar el ratón | Sutil; todo desactivado con `prefers-reduced-motion`. |
 | 13 | Animación: la existente de `motion.js` | Sin JS nuevo: se conservan los ganchos `.authority-media`, `.authority-evidence > div`, `.authority-icon`, y la foto entra con `data-reveal`. |
 | 14 | CSS en un solo bloque `#authority-proof` en `src/site.css` | Borra los dos bloques antiguos; no toca el header (inicio del archivo) ni el final del archivo (rama del héroe móvil). |
 
-## Pendiente legal (no se tocó)
-«**CRIA** & FCRA Alignment» parece una errata de **CROA** (Credit Repair Organizations Act); «CRIA» no corresponde a
-ninguna ley federal de crédito conocida. Además, «Strict compliance…» es una afirmación de cumplimiento. Se dejó tal
-cual por la regla de no cambiar textos legales sin autorización: lo decide Sebastian (y el abogado si hace falta).
+## Cambio legal aprobado (19-dic)
+«CRIA & FCRA Alignment» era una errata de **CROA** (Credit Repair Organizations Act) y «Strict compliance…» afirmaba
+cumplimiento. Con el OK de Sebastian quedó: **«CROA & FCRA Alignment»** · «Guided by federal consumer credit protection
+laws and professional ethics.» No presenta el cumplimiento como certificación.

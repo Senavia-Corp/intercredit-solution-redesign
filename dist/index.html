@@ -11,7 +11,7 @@
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&amp;icon_names=arrow_downward,arrow_forward,call,check_circle,chevron_left,chevron_right,close,expand_more,location_on,mail,menu,pause,play_arrow,schedule&amp;display=block" rel="stylesheet"/>
-<link rel="stylesheet" href="./assets/site.css?v=mxux4bx6"/>
+<link rel="stylesheet" href="./assets/site.css?v=mxuyax7y"/>
 <link rel="stylesheet" href="./assets/motion.css"/>
 <script src="./assets/motion.js" defer></script>
 </head>
@@ -584,82 +584,86 @@
       </p>
 </div>
 </section>
-<!-- 08 — AUTHORITY PROOF: UNIVISION MEDIA RESET -->
-<section id="authority-proof" class="w-full bg-ink-950 text-white py-20 lg:py-28 relative overflow-hidden">
-<!-- Soft brand glows -->
-<div aria-hidden="true" class="authority-glow authority-glow-blue"></div>
-<div aria-hidden="true" class="authority-glow authority-glow-green"></div>
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-16">
-<div class="max-w-2xl space-y-3">
-<span class="text-xs font-bold uppercase tracking-widest text-green-400">EXPERIENCE YOU CAN SEE</span>
-<h2 class="text-3xl sm:text-4xl font-bold text-white leading-tight">
-          Credit guidance should be backed by more than promises.
-        </h2>
-<p class="text-sm text-white/70 leading-relaxed">
+<!-- 08 — AUTHORITY PROOF: BRANDED EDITORIAL AUTHORITY (docs/authority-section-redesign) -->
+<section id="authority-proof" aria-labelledby="authority-title" class="ax w-full bg-ink-950 text-white relative overflow-hidden isolate">
+<!-- Background: base, ambient light, InterCredit wing mark, grain. Decorative only. -->
+<div aria-hidden="true" class="ax-bg">
+<span class="ax-light ax-light-cyan"></span>
+<span class="ax-light ax-light-green"></span>
+<span class="ax-mark ax-mark-main"></span>
+<span class="ax-mark ax-mark-echo"></span>
+<span class="ax-lines"></span>
+<span class="ax-grain"></span>
+</div>
+<div class="ax-shell max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+<div class="ax-head">
+<div class="ax-intro space-y-3">
+<span class="ax-eyebrow text-xs font-bold uppercase tracking-widest text-green-400">EXPERIENCE YOU CAN SEE</span>
+<h2 id="authority-title" class="ax-title font-bold text-white">
+<span class="ax-title-lead">Credit guidance should be</span>
+<span class="ax-title-accent font-serif-italic brand-gradient-text">backed by more than promises.</span>
+</h2>
+<p class="ax-lede text-white/75 leading-relaxed">
           InterCredit combines hands-on client work with public financial education and a personalized approach to credit and debt challenges.
         </p>
-<a class="inline-flex min-h-[44px] items-center gap-3 text-xs font-bold uppercase tracking-wider text-white/80 hover:text-white transition-colors" href="https://share.google/r0pDAFn96tn37utnz" rel="noopener" target="_blank"><img alt="" class="h-4 w-auto" height="50" loading="lazy" src="./assets/stars.svg" width="317"/><span>Client reviews on Google</span><span aria-hidden="true" class="material-symbols-outlined icon-nudge text-[16px]">arrow_forward</span></a>
 </div>
-<div class="authority-layout">
-<!-- Broadcast Media Frame with Univision Despierta America Still -->
-<div>
-<div class="authority-media rounded-card-lg overflow-hidden bg-ink-900 border border-border-dark shadow-2xl relative">
-<div class="relative">
-<div class="testimonial-player" style="border-radius:0" data-youtube="ojGcpgtuOIk" data-title="Consejos para salir de deudas y mejorar tu historial crediticio"><a aria-label="Play video: Consejos para salir de deudas y mejorar tu historial crediticio" href="https://www.youtube.com/watch?v=ojGcpgtuOIk"><img alt="" decoding="async" height="720" loading="lazy" src="https://i.ytimg.com/vi/ojGcpgtuOIk/maxresdefault.jpg" width="1280"/><span class="testimonial-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></a></div>
-<div class="pointer-events-none absolute top-4 left-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-ink-950/85 backdrop-blur-md text-white text-xs font-semibold">
-<span aria-hidden="true" class="svc-icon text-[16px]" style="--icon:url('/assets/icons/benefit-tv.svg')"></span>
-<span>FEATURED ON UNIVISION / DESPIERTA AMÉRICA</span>
+<a class="ax-reviews" href="https://share.google/r0pDAFn96tn37utnz" rel="noopener" target="_blank"><img alt="" class="h-4 w-auto" height="50" loading="lazy" src="./assets/stars.svg" width="317"/><span>Client reviews on Google</span><span aria-hidden="true" class="material-symbols-outlined icon-nudge text-[16px]">arrow_forward</span></a>
 </div>
+<div class="ax-media">
+<p class="ax-media-label"><span class="ax-univision"><img alt="Univision" height="421" loading="lazy" src="./assets/logo-univision.svg" width="2279"/></span><span>Featured on Despierta América</span></p>
+<!-- Video: the YouTube player loads only after a click (site.js). -->
+<article class="authority-media ax-video">
+<div class="ax-frame">
+<div class="testimonial-player" data-youtube="ojGcpgtuOIk" data-title="Consejos para salir de deudas y mejorar tu historial crediticio"><a aria-label="Play video: Consejos para salir de deudas y mejorar tu historial crediticio" href="https://www.youtube.com/watch?v=ojGcpgtuOIk"><img alt="" decoding="async" height="720" loading="lazy" src="https://i.ytimg.com/vi/ojGcpgtuOIk/maxresdefault.jpg" width="1280"/><span class="testimonial-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></a></div>
 </div>
-<div class="p-6 space-y-2">
-<h3 class="font-bold text-base text-white">
+<div class="ax-caption">
+<h3 class="ax-caption-title font-bold text-white">
                 Jessica Sotolongo has shared credit guidance with national Spanish-language audiences.
               </h3>
-<p class="text-xs text-white/70 leading-relaxed">
+<p class="text-white/75 leading-relaxed">
                 Univision has featured Jessica in segments covering credit myths, credit reports, rebuilding credit, and financial decisions for families and businesses.
               </p>
-<p class="text-xs text-white/60">Despierta América · 2019 · In Spanish</p>
-<a class="inline-flex items-center gap-1.5 font-bold text-xs uppercase tracking-wider text-green-400 hover:text-white transition-colors py-3.5 -my-2" href="/about-us/#media"><span>Watch all four segments</span><span aria-hidden="true" class="material-symbols-outlined icon-nudge text-[16px]">arrow_forward</span></a>
+<div class="ax-caption-foot">
+<p class="ax-meta text-white/65">Despierta América · 2019 · In Spanish</p>
+<a class="ax-link inline-flex items-center gap-1.5 font-bold text-xs uppercase tracking-wider text-green-400 hover:text-white transition-colors" href="/about-us/#media"><span>Watch all four segments</span><span aria-hidden="true" class="material-symbols-outlined icon-nudge text-[16px]">arrow_forward</span></a>
 </div>
 </div>
+</article>
+<!-- Univision set photo: shown whole (4:3), never cropped. -->
+<figure class="ax-photo" data-reveal>
+<div class="ax-frame">
+<img alt="Jessica Sotolongo on the Despierta América set with the host, in front of a screen reading “¡Independízate de tus deudas!”" decoding="async" height="1500" loading="lazy" sizes="(min-width: 1024px) 520px, 100vw" src="./assets/univision-feature.jpg" srcset="./assets/univision-feature-1200.jpg 1200w, ./assets/univision-feature.jpg 2000w" width="2000"/>
 </div>
-<!-- Horizontal Supporting Evidence Strip (No unverified claims) -->
-<!-- Univision set photo, framed by a brand-gradient edge -->
-<figure class="authority-photo">
-<span aria-hidden="true" class="authority-photo-frame"></span>
-<div class="relative h-full min-h-[320px] rounded-card-lg overflow-hidden border border-border-dark bg-ink-900 shadow-2xl">
-<img alt="Jessica Sotolongo on the Despierta América set with the host, in front of a screen reading “¡Independízate de tus deudas!”" class="absolute inset-0 w-full h-full object-cover" decoding="async" height="1500" loading="lazy" sizes="(min-width: 1024px) 45vw, 100vw" src="./assets/univision-feature.jpg" srcset="./assets/univision-feature-1200.jpg 1200w, ./assets/univision-feature.jpg 2000w" width="2000"/>
-<figcaption class="absolute inset-x-4 bottom-4 flex items-center justify-between gap-4 rounded-card-sm bg-white/95 px-4 py-3 shadow-lg backdrop-blur-md">
-<img alt="Univision" class="h-4 w-auto" height="421" loading="lazy" src="./assets/logo-univision.svg" width="2279"/>
-<span class="text-[11px] font-bold uppercase tracking-wider text-ink-950 text-right">On the Despierta América set</span>
+<figcaption class="ax-caption">
+<span class="ax-caption-title font-bold text-white">On the Despierta América set</span>
+<span class="text-white/75 leading-relaxed">Jessica Sotolongo in the studio with the host of Univision’s morning show.</span>
 </figcaption>
-</div>
 </figure>
 </div>
-<div class="authority-evidence">
-<div class="p-5 rounded-card bg-white/5 border border-border-dark space-y-1.5 hover:border-teal-500/40 transition-colors">
-<span class="authority-icon" aria-hidden="true"><span class="svc-icon" style="--icon:url('/assets/icons/authority-record.svg')"></span></span>
-<span class="text-[10px] font-bold text-teal-400 uppercase tracking-widest">RECORD</span>
-<h3 class="font-bold text-sm text-white">Advisory Track Record</h3>
-<p class="text-xs text-white/60">Years helping clients navigate complex credit and debt challenges.</p>
+<div class="authority-evidence ax-creds">
+<div class="ax-cred">
+<span class="authority-icon" aria-hidden="true"><span class="svc-icon" style="--icon:url('/assets/icons/authority-line-record.svg')"></span></span>
+<span class="ax-cred-tag">RECORD</span>
+<h3>Advisory Track Record</h3>
+<p>Years helping clients navigate complex credit and debt challenges.</p>
 </div>
-<div class="p-5 rounded-card bg-white/5 border border-border-dark space-y-1.5 hover:border-green-500/40 transition-colors">
-<span class="authority-icon" aria-hidden="true"><span class="svc-icon" style="--icon:url('/assets/icons/authority-education.svg')"></span></span>
-<span class="text-[10px] font-bold text-green-400 uppercase tracking-widest">EDUCATION</span>
-<h3 class="font-bold text-sm text-white">Public Financial Education</h3>
-<p class="text-xs text-white/60">Dedicated to transparent, broadcast-quality financial consumer advocacy.</p>
+<div class="ax-cred">
+<span class="authority-icon" aria-hidden="true"><span class="svc-icon" style="--icon:url('/assets/icons/authority-line-education.svg')"></span></span>
+<span class="ax-cred-tag">EDUCATION</span>
+<h3>Public Financial Education</h3>
+<p>Dedicated to transparent, broadcast-quality financial consumer advocacy.</p>
 </div>
-<div class="p-5 rounded-card bg-white/5 border border-border-dark space-y-1.5 hover:border-teal-500/40 transition-colors">
-<span class="authority-icon" aria-hidden="true"><span class="svc-icon" style="--icon:url('/assets/icons/authority-presence.svg')"></span></span>
-<span class="text-[10px] font-bold text-teal-400 uppercase tracking-widest">PRESENCE</span>
-<h3 class="font-bold text-sm text-white">Miami Headquarters</h3>
-<p class="text-xs text-white/60">South Florida office presence with nationwide remote client capacity.</p>
+<div class="ax-cred">
+<span class="authority-icon" aria-hidden="true"><span class="svc-icon" style="--icon:url('/assets/icons/authority-line-presence.svg')"></span></span>
+<span class="ax-cred-tag">PRESENCE</span>
+<h3>Miami Headquarters</h3>
+<p>South Florida office presence with nationwide remote client capacity.</p>
 </div>
-<div class="p-5 rounded-card bg-white/5 border border-border-dark space-y-1.5 hover:border-lime-400/40 transition-colors">
-<span class="authority-icon" aria-hidden="true"><span class="svc-icon" style="--icon:url('/assets/icons/authority-standards.svg')"></span></span>
-<span class="text-[10px] font-bold text-lime-400 uppercase tracking-widest">STANDARDS</span>
-<h3 class="font-bold text-sm text-white">CRIA &amp; FCRA Alignment</h3>
-<p class="text-xs text-white/60">Strict compliance with consumer credit protection statutes and ethics.</p>
+<div class="ax-cred">
+<span class="authority-icon" aria-hidden="true"><span class="svc-icon" style="--icon:url('/assets/icons/authority-line-standards.svg')"></span></span>
+<span class="ax-cred-tag">STANDARDS</span>
+<h3>CROA &amp; FCRA Alignment</h3>
+<p>Guided by federal consumer credit protection laws and professional ethics.</p>
 </div>
 </div>
 </div>
@@ -1349,6 +1353,6 @@
 <a class="w-12 h-12 rounded-btn bg-mist-100 flex items-center justify-center text-teal-700 flex-shrink-0" href="tel:+17862205838" aria-label="Call (786) 220-5838"><span aria-hidden="true" class="material-symbols-outlined text-[20px]">call</span></a>
 <a class="brand-gradient-btn flex-1 inline-flex min-h-[48px] items-center justify-center px-4 rounded-btn text-ink-950 font-bold text-xs uppercase tracking-wider text-center shadow-sm" href="#book-consultation">Book Consultation</a>
 </div>
-<script src="./assets/site.js?v=mxux4bx6" defer></script>
+<script src="./assets/site.js?v=mxuyax7y" defer></script>
 <script src="https://cdn.userway.org/widget.js" data-account="PIK3aqaQIW"></script>
 </body></html>

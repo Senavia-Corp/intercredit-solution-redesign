@@ -1,0 +1,33 @@
+# 02 · Plan de diseño
+
+## Alternativa elegida: C (logo integrado a la izquierda, navegación horizontal)
+
+| Alternativa | Veredicto |
+|---|---|
+| A. Insignia centrada más compacta | Sigue colgando sobre el hero (mín. ~30 px) y obliga a partir el menú en dos. Descartada. |
+| B. Logo centrado dentro de la barra | Sin solape, pero mantiene el menú partido y los huecos fijos; el logo apilado queda pequeño. |
+| **C. Logo integrado a la izquierda, menú centrado, teléfono + CTA a la derecha** | Sin solape, el mismo orden que en móvil (logo a la izquierda), reparto horizontal limpio, cabe desde 1280 px con holgura. **Elegida.** |
+
+Se conservan el logo oficial (`intercredit-logo.svg`), el gradiente azul `#20B4E5` → verde `#9EB342`, Manrope,
+el CTA «Book a Consultation» con el gradiente y todas las rutas.
+
+## Sistema
+
+| Elemento | <640 | 640–1279 | ≥1280 |
+|---|---|---|---|
+| Barra superior | 28 px, una línea: «15, 30 or 60-Min Consultations • Miami, FL» | 28 px: «15, 30 or 60-Minute Consultations • Miami, FL» | 30 px: texto completo + dirección (enlace a Google Maps) |
+| Header arriba | 56 px: logo 42 px + menú | 56 px: logo + teléfono + CTA + menú | 72 px: logo 60 px + 6 enlaces + teléfono + CTA |
+| Header con scroll | se oculta al bajar, vuelve al subir | igual | compacto: 60 px visibles, logo al 80 % |
+| Barra inferior | 57 px + safe area, botones 44 px | — | — |
+
+- El teléfono sale de la barra superior (ya está en el header desde 640 px, en la barra inferior y en el menú).
+  La dirección queda en la barra superior desde 1280 px, en el pie y en Contact.
+- Copy de la barra: se mantiene «15, 30 or 60» (el copy aprobado del sitio dice «or»), no «&».
+- Todo movimiento con `transform` (sin reflujo y sin CLS); 220 ms `cubic-bezier(.2,0,0,1)`; nada con
+  `prefers-reduced-motion`.
+- Umbrales: «scrolled» se enciende a 48 px y se apaga por debajo de 8 px (histéresis). En móvil el header se oculta
+  tras 10 px de bajada y vuelve tras 10 px de subida; no se oculta mientras está en su sitio, con el menú abierto,
+  con foco dentro del header ni con un campo de texto enfocado (teclado virtual).
+- Barra inferior: se aparta con la tarjeta de reservas a la vista (ya existía), con el menú abierto y con un campo
+  de texto enfocado. Mientras está apartada es `inert`.
+- Anclas: `--ic-header-h` = altura visible tras el scroll (57 px móvil, 61 px escritorio) + 12 px.

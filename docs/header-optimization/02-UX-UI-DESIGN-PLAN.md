@@ -49,3 +49,13 @@ antes del cambio.
 - Rejilla de tres columnas iguales: Services, How It Works y About a la izquierda; Reviews, FAQ y Contact a la
   derecha, en espejo; teléfono (solo icono hasta 1535 px) y CTA al extremo derecho. Dos `nav` («Primary» y
   «Secondary»), como en el sitio original.
+
+## Revisión 19-dic (3): menú simétrico alrededor del logo
+
+Pedido: «arregla el menú» (captura a 1920 px: menú asimétrico, «Contact» encima del teléfono, espacios desiguales).
+
+- Columna izquierda: teléfono pegado al borde izquierdo del contenedor; Services · How It Works · About pegados a la insignia.
+- Columna derecha: Reviews · FAQ · Contact pegados a la insignia; «Book a Consultation» pegado al borde derecho.
+- Mismo hueco entre enlaces (4 px a 1280–1439, 16 px desde 1440) y 28 px de cada lado entre los enlaces y la insignia.
+- Medido a 1920: insignia 882–1038 (centro 960), enlaces terminan en 854 y empiezan en 1066; teléfono empieza en 352 y el CTA termina en 1568 (352 desde el borde). Sin solapes de 1280 a 2560 px.
+- Capturas: screenshots/after/14-menu-*.png.

@@ -34,3 +34,12 @@ section#authority-proof.ax
   y `height` 2000×1500 + `aspect-ratio:4/3`.
 - Decoración solo con CSS + un SVG de 8 KB + un SVG de datos para el grano. Sin `filter: blur` (antes 2 de 130 px).
 - `site.css` minificado: de 58,8 KB a 66,4 KB (11,9 → 13,6 KB con gzip, +1,7 KB).
+
+## Ampliación: el mismo fondo en el footer (pedido de Sebastian, 19-dic)
+- Solo CSS en `src/site.css` (bloque `.footer-glow` / `.site-footer`): no cambia el markup ni `build-pages.mjs`, así que
+  vale para todas las páginas.
+- Las dos luces dejan `filter: blur(130px)` y pasan a `radial-gradient`; `::before` pinta el ala del logo al 6 % (5 % en
+  móvil) en la zona vacía de la derecha, entre las columnas de enlaces y la línea inferior; `::after` pone la trama de
+  columnas y el grano, con máscara radial. Todo con `z-index:-1` dentro de `isolation:isolate`, sin `pointer-events`.
+- Capturas: `screenshots/{before,after}/footer-{390,1440}.jpg`. Inicio y /contact-us a 390 y 1440: sin scroll
+  horizontal, ningún enlace tapado, 0 errores.

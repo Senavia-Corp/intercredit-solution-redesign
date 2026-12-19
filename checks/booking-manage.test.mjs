@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
-  COPY, addDays, durationMinutes, engineClient, fill, groupSlots, localDate, parts, pickLocale, spanText, stateOf, tokenFromHash,
+  COPY, addDays, durationMinutes, engineClient, fill, groupSlots, init, localDate, parts, pickLocale, spanText, stateOf, tokenFromHash,
 } from '../dist/assets/booking-manage.js';
 
 const BASE = 'https://engine.test/v1/tenants/intercredit';
@@ -106,6 +106,40 @@ test('engineClient: cancelar y reprogramar llevan Idempotency-Key; los huecos va
   assert.deepEqual(await engineClient(BASE, 'v1.tok', taken.fetchImpl).reschedule('x', 'UTC', 'k'), { ok: false, status: 409, code: 'slot_unavailable' });
   const down = fakeFetch(() => { throw new TypeError('Failed to fetch'); });
   assert.deepEqual(await engineClient(BASE, 'v1.tok', down.fetchImpl).cancel('', 'k'), { ok: false, status: 0 });
+});
+
+// The header's «Skip to main content» link (the first tab stop) changes the fragment to #main-content. A reload
+// there would land on «This link is no longer valid», because the token already left the address bar.
+test('init: solo un enlace nuevo (#t=…) recarga la página; el salto a #main-content no', () => {
+  const names = ['location', 'history', 'addEventListener', 'document'];
+  const saved = Object.fromEntries(names.map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
+  const listeners = {};
+  const replaced = [];
+  let reloads = 0;
+  const location = { hash: '#t=v1.tok', pathname: '/booking/manage/', search: '', reload: () => { reloads += 1; } };
+  Object.assign(globalThis, {
+    location,
+    history: { replaceState: (state, unused, url) => { replaced.push(url); location.hash = ''; } },
+    addEventListener: (type, listener) => { listeners[type] = listener; },
+    document: { querySelector: () => null }, // no [data-manage]: init stops after the address bar and the listener
+  });
+  try {
+    init();
+    assert.deepEqual(replaced, ['/booking/manage/'], 'the token leaves the address bar');
+    for (const hash of ['#main-content', '', '#t=']) {
+      location.hash = hash;
+      listeners.hashchange();
+      assert.equal(reloads, 0, `no reload on "${hash}"`);
+    }
+    location.hash = '#t=v1.other';
+    listeners.hashchange();
+    assert.equal(reloads, 1, 'a manage link pasted into the tab starts over with it');
+  } finally {
+    for (const name of names) {
+      if (saved[name]) Object.defineProperty(globalThis, name, saved[name]);
+      else delete globalThis[name];
+    }
+  }
 });
 
 test('COPY: en y es tienen las mismas claves', () => {

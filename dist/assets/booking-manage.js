@@ -241,8 +241,11 @@ export function init() {
   // The token leaves the address bar before anything else runs.
   const token = tokenFromHash(location.hash);
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-  // Another link pasted into this tab changes only the fragment: start over with it.
-  addEventListener('hashchange', () => location.reload());
+  // Another link pasted into this tab changes only the fragment: start over with it. Only a fragment with a token
+  // does: the header's «Skip to main content» (#main-content) must not reload into «This link is no longer valid».
+  addEventListener('hashchange', () => {
+    if (tokenFromHash(location.hash)) location.reload();
+  });
   const root = document.querySelector('[data-manage]');
   if (!root) return;
 

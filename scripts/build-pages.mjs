@@ -236,25 +236,33 @@ ${items.map(([question, answer]) => `<details class="group rounded-card bg-porce
 </div>
 </section>`;
 
-// Online booking (OnceHub / ScheduleOnce). The embed script is loaded by site.js when the block nears the screen.
-const BOOKING_URL = 'https://go.oncehub.com/InterCreditSolution';
+// Online booking: SENAVIA's own booking engine. site.js imports its widget when the block nears the screen.
 const bookHref = (current) => (current === '/' || current === '/contact-us/' ? '#book-consultation' : '/contact-us/#book-consultation');
 const bookingSteps = [
   ['goal', 'Tell us your goal', 'Share what is happening, what you are concerned about, and what you would like to improve or understand.'],
   ['review', 'Review the situation', 'An InterCredit advisor reviews the relevant context and asks the questions needed to understand your case.'],
   ['options', 'Understand your options', 'You leave with a clearer understanding of the possible next steps and where InterCredit may be able to help.'],
 ];
-// One scheduler per page: the OnceHub embed is keyed by a fixed element id.
+// Length and language of the consultation: native radios, drawn as segmented controls in site.css.
+const bookingOption = (legend, name, choices) => `<fieldset class="booking-option"><legend>${legend}</legend><div class="booking-option-track">
+${choices.map(([value, label, checked, lang]) => `<label><input${checked ? ' checked' : ''} name="${name}" type="radio" value="${value}"/><span${lang ? ` lang="${lang}"` : ''}>${label}</span></label>`).join('\n')}
+</div></fieldset>`;
+// One widget per page: site.js mounts it into [data-booking-widget], replacing the phone fallback inside,
+// which is what shows without JavaScript or when the widget cannot load.
 const bookingCard = (id = '') => `<div data-reveal${id ? ` id="${id}"` : ''} class="rounded-card-lg bg-white border border-border-light shadow-xl overflow-hidden">
 <div class="h-1 brand-gradient-line"></div>
 <div class="p-4 sm:p-6 space-y-4">
 <div class="flex flex-wrap items-center justify-between gap-3"><h3 class="font-bold text-lg text-ink-950">Choose a time that works for you</h3>${googleBadge({ compact: true })}</div>
-<div class="min-h-[550px]">
-<!-- ScheduleOnce embed START -->
-<div id="SOIDIV_InterCreditSolution" data-so-page="InterCreditSolution" data-height="550" data-style="border: 1px solid #d8d8d8; min-width: 290px; max-width: 900px;" data-psz="00"></div>
-<!-- ScheduleOnce embed END -->
+<div class="booking-options">
+${bookingOption('Length', 'booking-length', [['15', '15 min'], ['30', '30 min', true], ['60', '60 min']])}
+${bookingOption('Language', 'booking-lang', [['en', 'English', true], ['es', 'Español', false, 'es']])}
 </div>
-<p class="text-xs text-text-muted">If the calendar does not load, <a class="font-bold text-teal-600 underline underline-offset-4 hover:text-green-600" href="${BOOKING_URL}" rel="noopener" target="_blank">open the booking page</a> or call us.</p>
+<div data-booking-widget class="min-h-[550px]">
+<div class="booking-fallback">
+<span class="booking-fallback-icon">${icon('call', 'text-[26px] text-teal-600')}</span>
+<p class="text-sm text-text-secondary">Prefer to talk first? <a class="inline-flex min-h-[44px] items-center font-bold text-teal-600 hover:text-green-600 transition-colors" href="${PHONE_HREF}">Call ${PHONE}</a></p>
+</div>
+</div>
 </div>
 </div>`;
 
@@ -476,6 +484,9 @@ const footerHeading = (label) => `<h2 class="font-bold text-xs uppercase trackin
 <span aria-hidden="true" class="block h-0.5 w-8 rounded-full brand-gradient-line"></span>`;
 const footerContact = (name, content) => `<li class="flex items-start gap-3"><span class="footer-contact-icon">${icon(name, 'text-[18px]')}</span><div class="min-w-0 flex min-h-[40px] flex-wrap items-center gap-x-2">${content}</div></li>`;
 
+// The sticky mobile call bar's «Book Consultation» link; `callBar: 'phone-only'` pages drop it.
+const CALL_BAR_BOOK = '<a class="brand-gradient-btn flex-1 inline-flex min-h-[48px] items-center justify-center px-4 rounded-btn text-ink-950 font-bold text-xs uppercase tracking-wider text-center shadow-sm" href="/contact-us/#book-consultation">Book Consultation</a>';
+
 const footer = `
 <footer class="site-footer relative w-full overflow-hidden bg-ink-900 text-white/80 pb-12 text-xs">
 <div aria-hidden="true" class="h-1 brand-gradient-line"></div>
@@ -504,7 +515,7 @@ ${footerHeading('Company')}
 </div>
 <div class="lg:col-span-2 space-y-3">
 ${footerHeading('Resources &amp; Legal')}
-<ul>${footerLink('FAQ', '/#faq')}${footerLink('Privacy Policy', '/privacy-policy/')}${footerLink('Terms &amp; Conditions', '/terms-and-conditions/')}</ul>
+<ul>${footerLink('FAQ', '/#faq')}${footerLink('Privacy Policy', '/privacy-policy/')}${footerLink('Terms &amp; Conditions', '/terms-and-conditions/')}${footerLink('Team login', '/admin/')}</ul>
 </div>
 </div>
 <div class="pt-8 border-t border-border-dark flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-white/60">
@@ -515,10 +526,10 @@ ${footerHeading('Resources &amp; Legal')}
 </footer>
 <div class="fixed bottom-0 inset-x-0 z-50 p-3 bg-white/95 backdrop-blur-md border-t border-border-light sm:hidden flex items-center justify-between gap-3 shadow-lg">
 <a class="w-12 h-12 rounded-btn bg-mist-100 flex items-center justify-center text-teal-700 flex-shrink-0" href="${PHONE_HREF}" aria-label="Call ${PHONE}">${icon('call', 'text-[20px]')}</a>
-<a class="brand-gradient-btn flex-1 inline-flex min-h-[48px] items-center justify-center px-4 rounded-btn text-ink-950 font-bold text-xs uppercase tracking-wider text-center shadow-sm" href="/contact-us/#book-consultation">Book Consultation</a>
+${CALL_BAR_BOOK}
 </div>`;
 
-// UserWay accessibility widget (client account). Loaded on every page, including the homepage.
+// UserWay accessibility widget (client account). Loaded on every page, including the homepage, except module pages.
 const USERWAY = '<script src="https://cdn.userway.org/widget.js" data-account="PIK3aqaQIW"></script>';
 
 // Cache-buster for site.css / site.js: browsers keep unversioned assets, so a returning visitor would run
@@ -527,7 +538,10 @@ const ASSET_VERSION = Date.now().toString(36);
 
 const FONT_ICONS = '@@ICON_FONT@@';
 
-const page = ({ title, description, current = '', robots = '', body }) => `<!DOCTYPE html>
+// `module`: a page script that is the only script after the shared ones: a module page loads NO third-party script
+// (no UserWay), because the manage page keeps a bearer token in memory. `callBar: 'phone-only'`: the sticky mobile
+// bar keeps the phone button and drops «Book Consultation» (the manage page already offers it where it applies).
+const page = ({ title, description, current = '', robots = '', module = '', callBar = '', body }) => `<!DOCTYPE html>
 <html class="scroll-smooth" lang="en"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
@@ -548,8 +562,8 @@ ${header(current)}
 <main id="main-content">
 ${body}
 </main>
-${footer}
-${USERWAY}
+${callBar === 'phone-only' ? footer.replace(CALL_BAR_BOOK, '') : footer}
+${module ? `<script type="module" src="${module}?v=${ASSET_VERSION}"></script>` : USERWAY}
 </body></html>
 `;
 
@@ -966,6 +980,68 @@ ${[['About Us', 'Meet the team behind InterCredit.', '/about-us/'], ['Client Rev
 </section>`,
 });
 
+// /booking/manage/ (spec §7.5, P3): the guest reschedules or cancels one consultation from the link in their emails.
+// A static English shell. dist/assets/booking-manage.js takes the token out of the URL, loads the booking, writes
+// every [data-copy] in the booking's language (the browser's until it loads) and shows one state at a time; the
+// elements it shows and hides carry no display class, so [hidden] always wins. Without JavaScript: the phone.
+// One bold element, the appointment on the ink card; noindex, and no booking block.
+const phoneLink = `<a class="inline-block py-3 -my-3 font-bold text-teal-600 hover:text-green-600 whitespace-nowrap transition-colors" href="${PHONE_HREF}">${PHONE}</a>`;
+const manageButton = {
+  primary: 'brand-gradient-btn inline-flex min-h-[48px] items-center justify-center gap-2 px-7 rounded-btn text-ink-950 font-bold text-sm tracking-wider uppercase shadow-md',
+  secondary: 'inline-flex min-h-[48px] items-center justify-center px-6 rounded-btn bg-white hover:bg-mist-100 text-text-primary border border-border-light shadow-sm font-bold text-sm transition-colors',
+  ink: 'inline-flex min-h-[48px] items-center justify-center px-6 rounded-btn bg-ink-950 hover:bg-ink-800 text-white font-bold text-sm transition-colors',
+};
+const manageNotice = 'p-4 sm:p-5 rounded-btn bg-white border-l-4 border-l-teal-500 border border-border-light shadow-sm space-y-1';
+const managePanel = 'rounded-card bg-white border border-border-light shadow-sm p-6 sm:p-8';
+const managePanelTitle = 'text-xl font-bold text-ink-950 focus:outline-none';
+const manageBooking = page({
+  title: 'Manage your consultation — InterCredit Solution',
+  description: 'Reschedule or cancel your consultation with InterCredit Solution.',
+  robots: 'noindex',
+  module: '/assets/booking-manage.js',
+  callBar: 'phone-only',
+  body: `<section class="w-full bg-porcelain-50 py-14 sm:py-20" data-manage>
+<div class="mx-auto max-w-2xl px-4 sm:px-6 space-y-6">
+<h1 class="text-3xl sm:text-4xl font-bold text-ink-950 leading-tight tracking-tight focus:outline-none" data-copy="title" data-mb-title tabindex="-1">Manage your consultation</h1>
+<noscript><div class="${manageNotice}"><p class="text-text-primary">To change or cancel your consultation, call ${phoneLink}.</p><p class="text-text-primary" lang="es">Para cambiar o cancelar su consulta, llame al ${phoneLink}.</p></div></noscript>
+<div aria-live="polite" role="status"><div class="${manageNotice}" data-mb-notice hidden><p class="font-semibold text-ink-950" data-mb-lead></p><p class="text-sm text-text-secondary" data-mb-next hidden></p></div></div>
+<div data-mb-retry hidden><button class="${manageButton.primary}" data-copy="retry" data-mb-retry-btn type="button">Try again</button></div>
+<div class="overflow-hidden rounded-card-lg bg-ink-950 text-white shadow-xl manage-card" data-mb-card hidden>
+<div aria-hidden="true" class="h-1 brand-gradient-line"></div>
+<div class="p-6 sm:p-8">
+<p class="text-sm text-white/70" data-mb-meta></p>
+<p class="mt-5 text-lg sm:text-xl font-semibold manage-cap" data-mb-day></p>
+<p class="mt-1 manage-time" data-mb-time></p>
+<p class="mt-3 text-sm text-white/70 manage-cap" data-mb-zone></p>
+<div class="mt-7" data-mb-meet hidden><a class="${manageButton.primary}" href="https://meet.google.com/" rel="noopener noreferrer" target="_blank"><span data-copy="joinMeet">Join Google Meet</span>${arrow}</a></div>
+</div>
+</div>
+<div data-mb-actions hidden><div class="flex flex-col sm:flex-row gap-3"><button class="${manageButton.primary}" data-copy="reschedule" data-mb-open="reschedule" type="button">Reschedule</button><button class="${manageButton.secondary}" data-copy="cancel" data-mb-open="cancel" type="button">Cancel consultation</button></div></div>
+<div data-mb-book hidden><a class="${manageButton.primary}" href="/contact-us/#book-consultation"><span data-copy="bookNew">Book a new consultation</span>${arrow}</a></div>
+<form class="${managePanel}" data-mb-cancel hidden>
+<h2 class="${managePanelTitle}" data-copy="cancelTitle" tabindex="-1">Cancel this consultation?</h2>
+<label class="block mt-5 text-sm font-semibold text-ink-950" data-copy="reasonLabel" for="mb-reason">Reason (optional)</label>
+<textarea class="mt-2 block w-full rounded-btn border border-border-light bg-porcelain-50 px-4 py-3 text-base text-text-primary" id="mb-reason" maxlength="500" name="reason" rows="3"></textarea>
+<p class="mt-3 text-sm font-semibold text-ink-950" data-mb-error hidden role="alert"></p>
+<div class="mt-5 flex flex-col sm:flex-row gap-3"><button class="${manageButton.ink}" data-copy="cancelConfirm" type="submit">Yes, cancel it</button><button class="${manageButton.secondary}" data-copy="keep" data-mb-back type="button">No, keep it</button></div>
+</form>
+<div class="${managePanel}" data-mb-reschedule hidden>
+<h2 class="${managePanelTitle}" data-copy="rescheduleTitle" tabindex="-1">Pick a new time</h2>
+<p class="mt-2 text-sm text-text-secondary" data-mb-slots-status role="status"></p>
+<div class="mt-5" data-mb-days></div>
+<div class="manage-confirm" data-mb-confirm hidden>
+<p class="font-semibold text-ink-950" data-mb-confirm-text id="mb-confirm-text"></p>
+<p class="mt-3 text-sm font-semibold text-ink-950" data-mb-error hidden role="alert"></p>
+<div class="mt-4 flex flex-col sm:flex-row gap-3"><button class="${manageButton.primary}" aria-describedby="mb-confirm-text" data-copy="moveConfirm" data-mb-confirm-go type="button">Move my consultation</button><button class="${manageButton.secondary}" data-copy="pickAnother" data-mb-confirm-back type="button">Pick another time</button></div>
+</div>
+<button class="mt-5 inline-flex min-h-[44px] items-center text-sm font-bold text-teal-600 hover:text-green-600 underline underline-offset-4 transition-colors" data-copy="keepTime" data-mb-back type="button">Keep the current time</button>
+</div>
+<p class="text-sm text-text-secondary" data-copy="help" data-mb-help>Prefer to talk to someone? Call ${phoneLink}.</p>
+<p class="pt-6 border-t border-border-light text-xs text-text-muted leading-relaxed" data-copy="privacy">This page opens from the link in your confirmation email. Anyone with that link can change or cancel this consultation, so keep that email private.</p>
+</div>
+</section>`,
+});
+
 // ---------- Write ----------
 
 const pages = {
@@ -976,6 +1052,7 @@ const pages = {
   'privacy-policy/index.html': privacy,
   'terms-and-conditions/index.html': terms,
   '404.html': notFound,
+  'booking/manage/index.html': manageBooking,
   ...Object.fromEntries(services.map((service) => [`services/${service.slug}/index.html`, servicePage(service)])),
 };
 

@@ -181,23 +181,54 @@
     });
   }
 
-  // Online booking: the third-party calendar script loads only when its block is near the screen.
-  const scheduler = document.getElementById('SOIDIV_InterCreditSolution');
-  if (scheduler) {
-    let requested = false;
-    const loadScheduler = () => {
-      if (requested) return;
-      requested = true;
-      const script = document.createElement('script');
-      script.src = 'https://cdn.oncehub.com/mergedjs/so.js';
-      document.body.appendChild(script);
+  // Online booking: SENAVIA's booking engine. Its widget is imported only when the block is near the screen,
+  // and mounts over the phone fallback inside [data-booking-widget]; if it cannot load, the fallback stays.
+  // To revert to the phone only: BOOKING_LIVE = false (nothing is imported).
+  const BOOKING_LIVE = true;
+  const WIDGET_URL = 'https://booking.intercreditsolution.com/widget/v1/booking-widget.js';
+  let bookingBox = document.querySelector('[data-booking-widget]');
+  if (bookingBox && BOOKING_LIVE) {
+    // Only the real domain books for real. Previews show sample times, unless ?booking=live (the smoke test).
+    const productionHost = ['intercreditsolution.com', 'www.intercreditsolution.com'].includes(location.hostname);
+    const demo = !productionHost && new URLSearchParams(location.search).get('booking') !== 'live';
+    const choice = (name) => document.querySelector('input[name="' + name + '"]:checked')?.value;
+    const browserLang = (navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en';
+    const langInput = document.querySelector('input[name="booking-lang"][value="' + browserLang + '"]');
+    if (langInput) langInput.checked = true;
+    const pristine = bookingBox.cloneNode(true);
+    let widget = null;
+    let started = false;
+    const loadWidget = () => (widget = widget || import(WIDGET_URL).catch((error) => { widget = null; throw error; }));
+    const showWidget = () => {
+      started = true;
+      const box = bookingBox;
+      loadWidget()
+        .then(({ mount }) => mount(box, {
+          tenant: 'intercredit',
+          eventType: 'consultation-' + choice('booking-length'),
+          lang: choice('booking-lang'),
+          demo,
+          requirePhone: true,
+          fallbackUrl: 'tel:+17862205838',
+          fallbackLabel: 'Call (786) 220-5838',
+        }))
+        .catch((error) => console.warn(error?.name || 'Error'));
     };
+    // A new length or language mounts a new widget in a new box: rendering again into the same node would keep
+    // the old widget's state (chosen day and time). The new box carries the fallback in case this mount fails.
+    document.querySelectorAll('input[name="booking-length"], input[name="booking-lang"]').forEach((input) => input.addEventListener('change', () => {
+      if (!started) return;
+      const fresh = pristine.cloneNode(true);
+      bookingBox.replaceWith(fresh);
+      bookingBox = fresh;
+      showWidget();
+    }));
     if ('IntersectionObserver' in window) {
       const nearby = new IntersectionObserver((entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) { loadScheduler(); nearby.disconnect(); }
+        if (entries.some((entry) => entry.isIntersecting)) { nearby.disconnect(); showWidget(); }
       }, { rootMargin: '800px 0px' });
-      nearby.observe(scheduler);
-    } else loadScheduler();
+      nearby.observe(bookingBox);
+    } else showWidget();
   }
 
   // Carousels are native scroll-snap rows; the arrows only scroll them.

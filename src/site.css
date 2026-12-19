@@ -191,6 +191,16 @@
     /* What the widget box shows until the widget mounts over it, and instead of it without JavaScript or if it fails to load. */
     .booking-fallback {display:grid;place-content:center;justify-items:center;gap:8px;min-height:inherit;padding:24px;border-radius:16px;background:#FBF9F4;text-align:center;}
     .booking-fallback-icon {display:grid;place-items:center;width:56px;height:56px;border-radius:9999px;background:#fff;border:1px solid rgba(16,37,49,.1);}
+    /* BookingWidget (motor de citas): sus colores y fuentes son variables --bw-*, y por defecto valen los de CWS.
+       Aquí van los de InterCredit (tokens de tailwind.config.js). :root sube la especificidad para ganar al CSS del
+       widget, que se inyecta después. teal-600 lleva texto blanco a 5,6:1; text-secondary sobre blanco, 7,6:1. */
+    :root .bw[data-mode='inline'], :root .bw-dialog {
+      --bw-bg: #FFFFFF; --bw-surface: #FBF9F4; --bw-border: #DCE8E7; --bw-muted: #4B5B62; --bw-text: #10212A;
+      --bw-accent: #1D766E; --bw-on-accent: #FFFFFF; --bw-danger: #B42318; --bw-radius: 12px;
+      --bw-font: 'Manrope', sans-serif; --bw-display: 'Manrope', sans-serif; --bw-mono: 'Manrope', sans-serif;
+    }
+    :root .bw-dialog { box-shadow: 0 32px 96px rgb(11 23 32 / .28); }
+    :root .bw-dialog::backdrop { background: rgb(11 23 32 / .55); }
     /* /booking/manage/: the appointment time is the one large element. Spanish dates start lower case, so the
        day and zone lines get their capital here. The day list and time chips are built by booking-manage.js. */
     .manage-time {font-size:clamp(3rem,12vw,4.75rem);font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;}

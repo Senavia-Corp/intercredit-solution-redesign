@@ -1,6 +1,19 @@
-# 11 — Plan de expansión (no implementado)
+# 11 — Expansión a los demás servicios
 
-**Detenido hasta la aprobación creativa de SENAVIA CORP.** Cada servicio sería un objeto más en
+**Implementado el 19-dic-2026** tras la aprobación del diseño por SENAVIA («aprobado el diseño. hacer 1 para
+cada pagina de servicio»). Lo construido está en `artworks` de `scripts/service-artwork.mjs` (función
+`compose`, dos plantillas en espejo: visual abajo a la izquierda o a la derecha). Fotos y licencias: 04.
+La tabla de abajo es el plan original; diferencias con lo construido:
+
+- Fotos: tres personas recortadas (Update Personal Information, Corporate, Fraud Alert) y cinco fotos de
+  objetos dentro del círculo (`shape: 'round'`). Las sugeridas `pantalla-credit-check-manos-teclado` y
+  `manos-movil-y-tarjeta-credito` no se usaron porque su licencia está sin confirmar.
+- Bloque nuevo `events` (lista de actividad con etiqueta de estado, sin fechas ni datos) para Monitoring y Fraud.
+- En la plantilla derecha el riel del panel pasa a la derecha, para que la tarjeta lateral tape el riel y no el contenido.
+- En móvil, los paneles con pasos (Debt, Corporate, Foreign Investors) muestran solo los pasos y el tablero es más bajo (40×35,5).
+- Una foto redonda opaca entra a los 300 ms (con el panel) y no a los 4 s: si no, pasaba a ser el LCP a los ~4,8 s en escritorio.
+
+Plan original: Cada servicio sería un objeto más en
 `artworks` (`scripts/service-artwork.mjs`); los componentes, la paleta, la secuencia y la estrategia
 responsive no cambian. Fotos: primero el banco; ninguna con licencia sin confirmar.
 

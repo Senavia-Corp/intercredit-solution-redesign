@@ -51,3 +51,17 @@ Capturas en `evidence/` (before y after en los 11 anchos).
 - Producción y datos de campo (CrUX).
 - Combinación con el header compacto del PR #3 y el hero móvil de la portada (otras ramas).
 - La UI de revisión (`ui-qa`) y la auditoría de accesibilidad automática no se pasaron: solo a petición.
+
+## Los otros 8 servicios (19-dic-2026)
+
+Sobre `dist` servido en local, Chromium (Playwright), estado final (`data-state="static"`) y la secuencia
+en tiempo real en dos páginas (1,2 / 3 / 5,2 / 8,5 s). Capturas en `evidence/services/`.
+
+- 320, 375, 390, 400, 430, 768, 1024, 1280, 1440, 1920 y 2560 px: ninguna capa fuera del viewport, sin
+  scroll horizontal y ningún texto truncado (títulos, filas, pasos, tarjetas) en las 8 páginas.
+- Laboratorio (CPU ×4, ~9,6 Mbps, 60 ms; 3 corridas):
+  - Fraud Alert (persona): LCP 588–632 ms (390) y 672–824 ms (1440); CLS ≤ 0,0031.
+  - Debt Negotiation (foto redonda), tras adelantar la foto: LCP 568–668 ms (390) y 1080–1256 ms (1440), con la foto como LCP en escritorio; CLS ≤ 0,0023.
+- `artwork.css` pasa de ~19 a 20,8 KB sin comprimir (un solo archivo para los 9 servicios).
+
+No verificado: dispositivos reales, Safari y Firefox, lector de pantalla y producción.

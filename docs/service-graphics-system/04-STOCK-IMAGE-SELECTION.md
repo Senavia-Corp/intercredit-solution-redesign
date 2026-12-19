@@ -44,3 +44,23 @@ Las 9 imágenes de licencia sin confirmar (nombres de Freepik) y los `_Preview` 
 
 Comprobado sobre fondo oscuro, claro, verde y fotográfico (página de revisión, selector «Fondo»).
 Defectos que quedan: el borde superior derecho del pelo es algo liso; a tamaño real no se aprecia.
+
+## Los otros 8 servicios (aprobado el 19-dic-2026)
+
+Solo imágenes del banco con origen conocido: Unsplash, Pexels o generadas con IA por la clienta. Ninguna de
+las 9 «stock» sin procedencia. Ninguna persona se presenta como cliente, equipo ni autor de un testimonio.
+
+| Servicio | Archivo del banco | Origen | Tratamiento | Peso (grande / pequeño) |
+|---|---|---|---|---|
+| Update Personal Information | `con-personas/reunion-tres-personas-oficina.jpg` (hombre de la izquierda) | Unsplash | Recorte, persona sale del disco | 46,4 / 23,7 KB |
+| Add Existing Credit Cards | `sin-personas/documentos-y-tarjeta-verde-sobre-madera.jpg` | Pexels | Cuadrado (625,185) lado 1150, en círculo | 37,2 / 16,1 KB |
+| Debt Negotiation | `sin-personas/apreton-de-manos-sobre-documentos.jpg` | Unsplash | Cuadrado (425,25) lado 1150, en círculo | 16,0 / 8,2 KB |
+| Collection Accounts in Court | `sin-personas/manos-firmando-informe-marmol.jpg` | IA | Cuadrado (560,180) lado 760, en círculo | 17,9 / 9,7 KB |
+| Corporate Credit Counseling | `con-personas/asesor-y-pareja-mesa-vista-bahia.jpg` (asesor con tableta) | IA | Recorte, persona sale del disco | 45,3 / 21,9 KB |
+| Credit Monitoring & Report | `sin-personas/bodegon-escritorio-oscuro-movil-tarjeta.jpg` | IA | Cuadrado (250,150) lado 780, en círculo | 16,5 / 8,8 KB |
+| Fraud Alert Protection | `con-personas/dos-hombres-reunion-portatil.jpg` (hombre de camisa verde) | IA | Recorte; la taza se tapó clonando la camisa | 54,1 / 27,9 KB |
+| Establishing Credit for Foreign Investors | `sin-personas/contrato-tarjeta-platino.jpg` | Pexels | Cuadrado (575,385) lado 1150, en círculo | 10,2 / 5,8 KB |
+
+Recortes: `source/cutout-service-person.py` (BiRefNet general-lite, mancha principal, descontaminación del
+borde, cuerpo redondo bajo el centro del disco y solo cabeza y cuello por encima). Másteres PNG en `source/`.
+Las fotos en círculo son JPEG del banco recortadas a cuadrado y exportadas a WebP 560 y 360 px.

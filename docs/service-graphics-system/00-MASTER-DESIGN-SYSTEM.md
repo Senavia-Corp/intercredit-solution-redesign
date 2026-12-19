@@ -1,7 +1,7 @@
 # INTERCREDIT — ANIMATED FINANCIAL EXPERIENCES
 
 Sistema de composiciones gráficas animadas para los heroes de servicio de www.intercreditsolution.com.
-**Estado: PHASE 01 — READY FOR CREATIVE APPROVAL** (solo Credit Repair & Consulting; 19-dic-2026).
+**Estado:** fase 01 (Credit Repair & Consulting) aprobada el 19-dic-2026 y extendida ese mismo día a los 9 servicios (ver 11).
 
 ## Qué es
 

@@ -328,6 +328,22 @@
     radial-gradient(40% 50% at 62% 92%, rgba(158, 179, 66, .12), rgba(158, 179, 66, 0) 70%),
     linear-gradient(180deg, #0B1720 0%, #0E1F2A 100%);
 }
+
+/* ---------- Added with the eight remaining services ---------- */
+/* Events: a feed of sample activity with a status tag (no dates, no data). */
+.ic-events { list-style: none; margin: 0; padding: 0; display: grid; gap: .55em; }
+.ic-event { display: grid; grid-template-columns: 2.4em minmax(0, 1fr) auto; align-items: center; gap: .9em; }
+.ic-event:nth-child(even) .ic-row-icon { background: var(--art-teal-soft); color: var(--art-teal); }
+.ic-tag { display: inline-flex; align-items: center; gap: .45em; padding: .35em .75em; border-radius: 99em; font-size: .9em; font-weight: 800; letter-spacing: .03em; white-space: nowrap; }
+.ic-tag .ic-ico { width: 1.05em; height: 1.05em; stroke-width: 2.6; }
+.ic-tag-done { background: var(--art-teal-soft); color: var(--art-teal); }
+.ic-tag-new { background: var(--art-cyan-soft); color: #0F7397; }
+.ic-tag-new .ic-pulse { width: .6em; height: .6em; }
+/* Round photo in the circle (objects and hands instead of a person cutout). */
+.ic-human-round .ic-human-disc { top: 0; }
+.ic-human-round .ic-human-photo { aspect-ratio: 1; object-fit: cover; border-radius: 50%; outline: .5em solid rgba(255, 255, 255, .16); outline-offset: -.5em; }
+/* Mirrored composition: the rail moves to the right so the side card covers the rail, not the content. */
+.ic-panel[data-side="right"] { flex-direction: row-reverse; }
 </style>
 <style>
 :root{--ink:#0B1720;--muted:#5F6E75;--line:rgba(16,37,49,.12);--teal:#1D766E;}

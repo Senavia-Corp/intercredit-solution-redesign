@@ -36,6 +36,13 @@ const paths = {
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/>',
   dot: '<circle cx="12" cy="12" r="3"/>',
+  card: '<rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="M3 9.5h18M6.5 15h4"/>',
+  bell: '<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5S9.6 5.8 12 3.5Z"/>',
+  building: '<path d="M5 20.5V5a1.5 1.5 0 0 1 1.5-1.5h7A1.5 1.5 0 0 1 15 5v15.5M15 9.5h3a1.5 1.5 0 0 1 1.5 1.5v9.5M3.5 20.5h17"/><path d="M8.5 7.5h3M8.5 11h3M8.5 14.5h3"/>',
+  folder: '<path d="M3.5 7A1.5 1.5 0 0 1 5 5.5h4l2 2.5h8a1.5 1.5 0 0 1 1.5 1.5v8.5A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18Z"/>',
+  home: '<path d="M4 11 12 4.5 20 11"/><path d="M6.5 9.5v10h11v-10"/><path d="M10.5 19.5v-5h3v5"/>',
+  mail: '<rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="m4 7 8 6 8-6"/>',
 };
 export const decorativeIcon = (name, cls = '') => `<svg class="ic-ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths[name] || paths.dot}</svg>`;
 
@@ -95,6 +102,13 @@ ${block.note ? `<p class="ic-block-note">${esc(block.note)}</p>` : ''}
 <span class="ic-steps-line" style="--at:${(block.at || 0) + 300}ms" data-motion="draw-x"></span>
 </div>`;
   }
+  if (block.type === 'events') {
+    return `<div class="ic-block ic-block-events" ${layerAttrs(block)}>
+<p class="ic-block-title">${decorativeIcon(block.icon || 'bell', 'ic-ico-sm')}<span>${esc(block.title)}</span></p>
+<ul class="ic-events">${block.events.map((event, index) => `<li class="ic-event"${event.compact === false ? ' data-compact="hide"' : ''} style="--at:${(block.at || 0) + 260 + index * 160}ms" data-motion="rise-sm">
+<span class="ic-row-icon">${decorativeIcon(event.icon)}</span><span class="ic-row-label">${esc(event.label)}</span><span class="ic-tag ic-tag-${event.state || 'done'}" style="--at:${(block.at || 0) + 700 + index * 160}ms" data-motion="pop">${event.state === 'new' ? '<span class="ic-pulse"></span>' : decorativeIcon('check')}<span>${esc(event.tag)}</span></span></li>`).join('')}</ul>
+</div>`;
+  }
   if (block.type === 'skeleton') {
     return `<div class="ic-block ic-block-skeleton" ${layerAttrs(block)}>${block.title ? `<p class="ic-block-title">${decorativeIcon(block.icon || 'report', 'ic-ico-sm')}<span>${esc(block.title)}</span></p>` : ''}
 ${block.lines.map((width, index) => `<span class="ic-skel" style="--w:${width}%;--at:${(block.at || 0) + 120 + index * 90}ms" data-motion="grow"></span>`).join('')}
@@ -103,7 +117,7 @@ ${block.lines.map((width, index) => `<span class="ic-skel" style="--w:${width}%;
   return '';
 };
 
-export const mainInterfacePanel = (panel) => `<div class="ic-panel" data-layout="${panel.layout || 'stack'}" ${layerAttrs(panel)}>
+export const mainInterfacePanel = (panel) => `<div class="ic-panel" data-layout="${panel.layout || 'stack'}"${panel.side === 'right' ? ' data-side="right"' : ''} ${layerAttrs(panel)}>
 <div class="ic-panel-rail" aria-hidden="true"><span class="ic-panel-mark"></span>${panel.rail.map((name, index) => `<span class="ic-rail-icon${index === panel.railActive ? ' is-active' : ''}">${decorativeIcon(name)}</span>`).join('')}</div>
 <div class="ic-panel-body">
 <div class="ic-panel-head"><p class="ic-panel-title">${esc(panel.title)}</p>${panel.tag ? `<span class="ic-panel-tag">${esc(panel.tag)}</span>` : ''}</div>
@@ -122,9 +136,10 @@ ${card.note ? `<p class="ic-card-note">${esc(card.note)}</p>` : ''}
 // ---------- HumanCutout ----------
 // The photo is a transparent WebP whose width equals the circle's diameter; the body is already
 // clipped round below the circle's centre, so the head can rise out of the top of the circle.
-export const humanCutout = (human) => `<div class="ic-human" ${layerAttrs(human)}>
+// shape 'round': a square photo (objects, hands, documents) shown inside the circle instead of a cutout.
+export const humanCutout = (human) => `<div class="ic-human${human.shape === 'round' ? ' ic-human-round' : ''}" ${layerAttrs(human)}>
 <span class="ic-human-disc" style="--at:${human.at}ms" data-motion="disc"></span>
-<img class="ic-human-photo" style="--at:${human.at + 160}ms" data-motion="rise-photo" alt="" decoding="async" loading="${human.eager ? 'eager' : 'lazy'}" src="${human.src}" srcset="${human.srcset}" sizes="${human.sizes}" width="${human.width}" height="${human.height}"/>
+<img class="ic-human-photo" style="--at:${human.at + 160}ms" data-motion="${human.shape === 'round' ? 'fade' : 'rise-photo'}" alt="" decoding="async" loading="${human.eager ? 'eager' : 'lazy'}" src="${human.src}" srcset="${human.srcset}" sizes="${human.sizes}" width="${human.width}" height="${human.height}"/>
 </div>`;
 
 // ---------- AmbientShape ----------
@@ -229,6 +244,197 @@ export const artworks = {
     ],
   },
 };
+
+// ---------- The other eight services (approved 19 Dec 2026 after phase 01) ----------
+// Same artboard, palette, layers and sequence as Credit Repair. Two mirrored templates keep the
+// geometry tested: side 'left' (visual bottom-left, as Credit Repair) and side 'right' (mirrored).
+// The compact composition is the same for both. `visual` is either a person cutout or a square
+// photo shown in the circle (shape 'round').
+const W = 64;
+const flip = (place, side) => (side === 'right' ? { ...place, x: W - place.x - place.w } : place);
+const cutout = (slug) => ({
+  src: `/assets/artwork/${slug}-person-640.webp`,
+  srcset: `/assets/artwork/${slug}-person-400.webp 400w, /assets/artwork/${slug}-person-640.webp 640w`,
+  sizes: person.sizes, width: 640, height: 765,
+});
+const roundPhoto = (slug) => ({
+  shape: 'round',
+  src: `/assets/artwork/${slug}-photo-560.webp`,
+  srcset: `/assets/artwork/${slug}-photo-360.webp 360w, /assets/artwork/${slug}-photo-560.webp 560w`,
+  sizes: person.sizes, width: 560, height: 560,
+});
+const compose = ({ id, name, description, side, panel, sideCard, planCard, visual }) => {
+  const f = (place) => flip(place, side);
+  const round = visual.shape === 'round';
+  // Compact: a strategy panel shows only its steps, so it is shorter and everything below moves up.
+  const lift = panel.layout === 'strategy' ? 6.5 : 0;
+  const up = (place) => ({ ...place, y: place.y - lift });
+  if (lift) panel = { ...panel, blocks: panel.blocks.map((block) => (block.type === 'skeleton' ? { ...block, compact: false } : block)) };
+  return {
+    id, name, description,
+    ...(lift ? { compactRatio: `40 / ${42 - lift}` } : {}),
+    ambient: [
+      { type: 'glow', tone: 'cyan', place: f({ x: 20, y: -6, w: 48, h: 46 }), compact: { x: 2, y: -4, w: 38, h: 34 }, at: 0, motion: 'fade-slow' },
+      { type: 'glow', tone: 'green', place: f({ x: -8, y: 22, w: 36, h: 32 }), compact: { x: -8, y: 18, w: 30, h: 28 }, at: 300, motion: 'fade-slow' },
+      { type: 'ring', id, place: f({ x: 30, y: 1, w: 36, h: 36 }), compact: false, at: 6500, motion: 'fade-ring' },
+      { type: 'wing', place: f({ x: 2, y: 2, w: 7, h: 7 }), compact: false, at: 6700, motion: 'fade' },
+      { type: 'dots', place: f({ x: 54, y: -1, w: 9, h: 4 }), compact: false, at: 6800, motion: 'fade' },
+    ],
+    panel: { place: f({ x: 11, y: 4, w: 51, h: 37 }), compact: { x: 1, y: 1, w: 38, h: 23 - lift }, at: 0, motion: 'panel', side, ...panel },
+    cards: [
+      { id: 'side', variant: 'plain', z: 4, place: f({ x: 0, y: 8, w: 17 }), compact: false, at: 1000, motion: side === 'right' ? 'slide-left' : 'slide-right', ...sideCard },
+      { id: 'plan', variant: 'accent', z: 6, place: f({ x: 36, y: 33, w: 27 }), compact: up({ x: 14.5, y: 25.5, w: 25.5 }), at: 5000, motion: 'rise', ...planCard },
+    ],
+    human: {
+      ...visual,
+      place: round ? f({ x: -1.5, y: 28.4, w: 21.5 }) : f({ x: -1.5, y: 24.2, w: 21.5 }),
+      compact: up(round ? { x: 0, y: 25.1, w: 16 } : { x: 0, y: 22, w: 16 }),
+      // A solid round photo is the largest paint in the hero: it arrives with the panel so it does not
+      // become a late LCP. A cutout (transparent, irregular) keeps its place at 4 s.
+      at: round ? 300 : 4000, motion: 'none', z: 5,
+    },
+    connectors: [side === 'right'
+      ? { place: { x: 0.5, y: 19, w: 4, h: 15 }, compact: false, box: [40, 150], d: 'M38 1 C 0 1, 0 149, 34 149', at: 3400 }
+      : { place: { x: 59.5, y: 19, w: 4, h: 15 }, compact: false, box: [40, 150], d: 'M2 1 C 40 1, 40 149, 6 149', at: 3400 }],
+    badges: [{ place: f({ x: 60.6, y: 31.4, w: 3.2, h: 3.2 }), compact: up({ x: 36.4, y: 24.2, w: 2.8, h: 2.8 }), icon: 'check', at: 6300 }],
+  };
+};
+const bar = (done = true, fill = done ? 1 : 0.6) => ({ type: 'bar', done, fill });
+const rows = (list, start = 2500) => list.map(([icon, label, done = true], index) => ({
+  icon, label, indicator: bar(done), indicatorAt: start + index * 250, ...(index === 3 ? { compact: false } : {}),
+}));
+const events = (list) => list.map(([icon, label, tag, state = 'done'], index) => ({ icon, label, tag, state, ...(index === 3 ? { compact: false } : {}) }));
+const skeleton = (area, title, icon, lines, at) => ({ type: 'skeleton', area, title, icon, lines, at, motion: 'fade', compact: false });
+const steps = (list) => ({ type: 'steps', at: 900, motion: 'fade', steps: list.map(([icon, label, state = 'done']) => ({ icon, label, state })) });
+const items = (labels) => labels.map((label, index) => (typeof label === 'string' ? { label } : label));
+
+Object.assign(artworks, {
+  'update-personal-information-in-credit-bureaus': compose({
+    id: 'update-personal-information-in-credit-bureaus', name: 'Profile Details Check', side: 'left',
+    description: 'Illustration: a sample review of the personal information on a credit file, the three credit bureaus to update and the steps of an update request, beside a professional reviewing the details.',
+    visual: cutout('update-personal-information-in-credit-bureaus'),
+    panel: {
+      layout: 'overview', title: 'Personal Information', tag: 'Sample review', rail: ['user', 'home', 'report', 'calendar'], railActive: 0,
+      blocks: [
+        { type: 'factors', area: 'factors', title: 'Details on File', icon: 'user', at: 900, motion: 'fade',
+          rows: rows([['user', 'Full Name'], ['home', 'Current Address'], ['mail', 'Contact Details'], ['pin', 'Previous Addresses', false]]) },
+        skeleton('history', 'Employment', 'building', [78, 58], 1500),
+        skeleton('summary', 'Report Header', 'report', [86, 64, 72], 1700),
+      ],
+    },
+    sideCard: { icon: 'report', title: 'Bureaus to Update', items: items(['Equifax', 'Experian', { label: 'TransUnion', state: 'open' }]) },
+    planCard: { icon: 'plan', title: 'Your Update Request', items: items(['Verify your details', 'Prepare the request', { label: 'Send to each bureau', state: 'next' }]) },
+  }),
+  'add-existing-credit-cards-to-credit-history': compose({
+    id: 'add-existing-credit-cards-to-credit-history', name: 'Cards in Your History', side: 'right',
+    description: 'Illustration: a sample credit history with existing cards and their reporting being reviewed, and the next steps, beside a photo of a credit card on paperwork.',
+    visual: roundPhoto('add-existing-credit-cards-to-credit-history'),
+    panel: {
+      layout: 'overview', title: 'Credit History', tag: 'Sample review', rail: ['card', 'history', 'report', 'calendar'], railActive: 0,
+      blocks: [
+        { type: 'factors', area: 'factors', title: 'Your Cards', icon: 'card', at: 900, motion: 'fade',
+          rows: rows([['card', 'Card on File'], ['accounts', 'Account Details'], ['history', 'Payment Record'], ['search', 'Reporting Status', false]]) },
+        { type: 'history', area: 'history', title: 'Monthly Activity', pattern: 'xxxxxxxxxxxo', dotsAt: 2600, at: 1500, motion: 'fade', compact: false },
+        skeleton('summary', 'Account Summary', 'accounts', [86, 64, 74], 1700),
+      ],
+    },
+    sideCard: { icon: 'card', title: 'Cards to Review', items: items(['Card details', 'Account owner', { label: 'Reporting', state: 'open' }]) },
+    planCard: { icon: 'plan', title: 'Next Steps', items: items(['Confirm your cards', 'Check how they report', { label: 'Follow up on your file', state: 'next' }]) },
+  }),
+  'debts-negotiation': compose({
+    id: 'debts-negotiation', name: 'Negotiation Roadmap', side: 'left',
+    description: 'Illustration: a sample debt overview with the steps of a negotiation, the accounts to discuss and how we talk to creditors, beside a photo of a handshake over documents.',
+    visual: roundPhoto('debts-negotiation'),
+    panel: {
+      layout: 'strategy', title: 'Debt Overview', tag: 'Sample plan', rail: ['accounts', 'chat', 'route', 'calendar'], railActive: 1,
+      blocks: [
+        steps([['report', 'Review'], ['chat', 'Contact'], ['insight', 'Discuss'], ['route', 'Options', 'current']]),
+        { type: 'skeleton', title: 'Accounts', icon: 'accounts', lines: [88, 64, 76], at: 1500, motion: 'fade', compact: false },
+        { type: 'skeleton', title: 'Creditor Notes', icon: 'chat', lines: [70, 92, 54], at: 1700, motion: 'fade' },
+      ],
+    },
+    sideCard: { icon: 'accounts', title: 'Accounts to Discuss', items: items(['Credit cards', 'Medical bills', { label: 'Personal loans', state: 'open' }]) },
+    planCard: { icon: 'chat', title: 'We Talk to Creditors', items: items(['Explain your situation', 'Review payment options', { label: 'Choose your path', state: 'next' }]) },
+  }),
+  'negotiation-of-collection-accounts-in-court': compose({
+    id: 'negotiation-of-collection-accounts-in-court', name: 'Case Coordination', side: 'right',
+    description: 'Illustration: a sample collection account under review with its documents and the steps we take with the collector, beside a photo of hands reviewing paperwork.',
+    visual: roundPhoto('negotiation-of-collection-accounts-in-court'),
+    panel: {
+      layout: 'overview', title: 'Collection Account', tag: 'Sample case', rail: ['folder', 'report', 'chat', 'calendar'], railActive: 0,
+      blocks: [
+        { type: 'factors', area: 'factors', title: 'Case Review', icon: 'folder', at: 900, motion: 'fade',
+          rows: rows([['accounts', 'Account Details'], ['report', 'Documents'], ['folder', 'Court Notices'], ['route', 'Next Steps', false]]) },
+        skeleton('history', 'Collector Info', 'building', [80, 56], 1500),
+        skeleton('summary', 'Case Notes', 'chat', [86, 64, 72], 1700),
+      ],
+    },
+    sideCard: { icon: 'folder', title: 'Documents Ready', items: items(['Statements', 'Notices', { label: 'Your notes', state: 'open' }]) },
+    planCard: { icon: 'chat', title: 'We Handle the Conversation', items: items(['Review the case', 'Contact the collector', { label: 'Keep you informed', state: 'next' }]) },
+  }),
+  'corporate-credit-counseling': compose({
+    id: 'corporate-credit-counseling', name: 'Business Credit Strategy', side: 'right',
+    description: 'Illustration: a sample business credit strategy from review to plan, with the business profile and the steps of the plan, beside a professional explaining it.',
+    visual: cutout('corporate-credit-counseling'),
+    panel: {
+      layout: 'strategy', title: 'Business Credit Strategy', tag: 'Sample plan', rail: ['building', 'route', 'chat', 'calendar'], railActive: 1,
+      blocks: [
+        steps([['report', 'Review'], ['search', 'Identify'], ['insight', 'Understand'], ['route', 'Plan', 'current']]),
+        { type: 'skeleton', title: 'Vendor Terms', icon: 'building', lines: [88, 64, 76], at: 1500, motion: 'fade', compact: false },
+        { type: 'skeleton', title: 'Advisor Notes', icon: 'chat', lines: [70, 92, 54], at: 1700, motion: 'fade' },
+      ],
+    },
+    sideCard: { icon: 'building', title: 'Business Profile', items: items(['Company details', 'Trade lines', { label: 'Vendor accounts', state: 'open' }]) },
+    planCard: { icon: 'plan', title: 'Your Business Plan', items: items(['Review your profile', 'Discuss creditor terms', { label: 'Set your strategy', state: 'next' }]) },
+  }),
+  'credit-monitoring-report': compose({
+    id: 'credit-monitoring-report', name: 'Monitoring Timeline', side: 'left',
+    description: 'Illustration: a sample feed of credit activity being watched, what we watch for and how we keep you informed, beside a photo of a phone on a desk.',
+    visual: roundPhoto('credit-monitoring-report'),
+    panel: {
+      layout: 'overview', title: 'Credit Activity', tag: 'Sample', rail: ['history', 'bell', 'report', 'calendar'], railActive: 0,
+      blocks: [
+        { type: 'events', area: 'factors', title: 'Recent Activity', icon: 'history', at: 900, motion: 'fade',
+          events: events([['search', 'New Inquiry', 'To review', 'new'], ['home', 'Address Update', 'Seen'], ['accounts', 'Account Update', 'Seen'], ['report', 'Monthly Report', 'Ready']]) },
+        { type: 'history', area: 'history', title: 'Monthly Check-ins', pattern: 'xxxxxxxxxxxo', dotsAt: 2600, at: 1500, motion: 'fade', compact: false },
+        skeleton('summary', 'Report Summary', 'report', [86, 64, 74], 1700),
+      ],
+    },
+    sideCard: { icon: 'search', title: 'Watching For', items: items(['New inquiries', 'New accounts', { label: 'Address changes', state: 'open' }]) },
+    planCard: { icon: 'bell', title: 'We Keep You Informed', items: items(['A change is noticed', 'We let you know', { label: 'Review it together', state: 'next' }]) },
+  }),
+  'fraud-alert-system': compose({
+    id: 'fraud-alert-system', name: 'Alert & Respond', side: 'right',
+    description: 'Illustration: a sample security alert feed with one unusual inquiry flagged and the steps after an alert, beside a person checking the information.',
+    visual: cutout('fraud-alert-system'),
+    panel: {
+      layout: 'overview', title: 'Security Alerts', tag: 'Sample', rail: ['shield', 'bell', 'user', 'calendar'], railActive: 1,
+      blocks: [
+        { type: 'events', area: 'factors', title: 'Activity Watch', icon: 'shield', at: 900, motion: 'fade',
+          events: events([['search', 'Unusual Inquiry', 'New', 'new'], ['user', 'Personal Info', 'Checked'], ['accounts', 'Accounts', 'Checked'], ['mail', 'Contact Changes', 'Checked']]) },
+        skeleton('history', 'Alert Settings', 'bell', [80, 56], 1500),
+        skeleton('summary', 'Report Summary', 'report', [86, 64, 72], 1700),
+      ],
+    },
+    sideCard: { icon: 'bell', title: 'Unusual Inquiry', note: 'Is this yours? We help you check it.' },
+    planCard: { icon: 'shield', title: 'You Are Notified', items: items(['Alert received', 'Verify the activity', { label: 'Protect your information', state: 'next' }]) },
+  }),
+  'establishing-credit-for-foreign-investors': compose({
+    id: 'establishing-credit-for-foreign-investors', name: 'Build Credit in the U.S.', side: 'left',
+    description: 'Illustration: a sample path to start a U.S. credit history, the documents to gather and the first steps, beside a photo of a credit card agreement.',
+    visual: roundPhoto('establishing-credit-for-foreign-investors'),
+    panel: {
+      layout: 'strategy', title: 'Your U.S. Credit Path', tag: 'Sample plan', rail: ['globe', 'route', 'report', 'calendar'], railActive: 1,
+      blocks: [
+        steps([['folder', 'Documents'], ['user', 'Identity'], ['card', 'Accounts', 'current'], ['history', 'History', 'next']]),
+        { type: 'skeleton', title: "Documents You'll Need", icon: 'report', lines: [88, 64, 76], at: 1500, motion: 'fade', compact: false },
+        { type: 'skeleton', title: 'Advisor Notes', icon: 'chat', lines: [70, 92, 54], at: 1700, motion: 'fade' },
+      ],
+    },
+    sideCard: { icon: 'globe', title: 'Getting Started', items: items(['Passport & visa', 'U.S. address', { label: 'ITIN or SSN', state: 'open' }]) },
+    planCard: { icon: 'route', title: 'Build Your Foundation', items: items(['Gather your documents', 'Explore first accounts', { label: 'Use credit responsibly', state: 'next' }]) },
+  }),
+});
 
 // Concepts kept for the creative review (preview page only; not published).
 export const concepts = {

@@ -595,5 +595,15 @@
       #main-content > .hero-mf .hero-mf-lead {font-size:15px;}
       #main-content > .hero-mf .hero-mf-actions {flex-direction:column;align-items:stretch;width:100%;}
     }
+    /* Analytics consent (dist/assets/analytics.js): bottom-left card above the mobile call bar; [hidden] until needed. */
+    .consent-banner {position:fixed;left:16px;right:16px;bottom:calc(81px + env(safe-area-inset-bottom));z-index:60;max-width:420px;padding:16px 18px;border-radius:16px;background:#fff;color:#102531;border:1px solid rgba(16,37,49,.12);box-shadow:0 24px 48px -20px rgba(11,23,32,.35);font-size:14px;line-height:1.55;}
+    .consent-banner[hidden] {display:none;}
+    .consent-banner a {color:#0B7DA6;text-decoration:underline;text-underline-offset:3px;}
+    .consent-actions {display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+    .consent-btn {min-height:44px;padding:0 18px;border-radius:10px;border:1px solid rgba(16,37,49,.2);background:#fff;color:#102531;font-weight:700;font-size:13px;}
+    .consent-btn-primary {background:var(--ic-grad-primary);border-color:transparent;}
+    .consent-btn:focus-visible {outline:2px solid #0B7DA6;outline-offset:2px;}
+    @media (min-width:640px) { .consent-banner {right:auto;bottom:24px;} }
+
 @tailwind components;
 @tailwind utilities;

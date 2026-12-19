@@ -519,7 +519,7 @@ ${footerHeading('Company')}
 </div>
 <div class="lg:col-span-2 space-y-3">
 ${footerHeading('Resources &amp; Legal')}
-<ul>${footerLink('FAQ', '/#faq')}${footerLink('Privacy Policy', '/privacy-policy/')}${footerLink('Terms &amp; Conditions', '/terms-and-conditions/')}${footerLink('Team login', '/admin/')}</ul>
+<ul>${footerLink('FAQ', '/#faq')}${footerLink('Privacy Policy', '/privacy-policy/')}${footerLink('Terms &amp; Conditions', '/terms-and-conditions/')}<li><button class="footer-link inline-flex min-h-[44px] items-center text-sm text-white/75 hover:text-white transition-colors" data-consent-open type="button">Cookie settings</button></li>${footerLink('Team login', '/admin/')}</ul>
 </div>
 </div>
 <div class="pt-8 border-t border-border-dark flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-white/60">
@@ -535,6 +535,58 @@ ${CALL_BAR_BOOK}
 
 // UserWay accessibility widget (client account). Loaded on every page, including the homepage, except module pages.
 const USERWAY = '<script src="https://cdn.userway.org/widget.js" data-account="PIK3aqaQIW"></script>';
+
+// ---------- Analytics: GA4 through Google Tag Manager (docs/analytics-search-console/) ----------
+// One container, GTM-MPLLV5F6 (account «Intercredit Solution»); its Google tag sends to GA4 G-1G52C47BTK. Not installed:
+// GTM-PSCDNZ88, the Google-tag container GA4 created for that stream (installing both would double every page_view).
+// The snippet runs first in <head>: Consent Mode defaults (advertising always denied, analytics denied until the visitor
+// accepts), the page context, and a loader that fetches gtm.js only after consent, only on the production host (or a
+// preview with ?ic_analytics=preview, kept for the tab in sessionStorage). No <noscript> iframe: without JavaScript there
+// is no consent, so nothing loads. Pages that carry a module (the manage page keeps a bearer token) get none of this.
+const SITE_ORIGIN = 'https://www.intercreditsolution.com';
+const GTM_ID = 'GTM-MPLLV5F6';
+const pageTypeOf = (path) => {
+  if (path === 'index.html') return 'home';
+  if (path === '404.html') return 'not_found';
+  if (path === 'services/index.html') return 'services_index';
+  if (path.startsWith('services/')) return 'service';
+  return { 'about-us/index.html': 'about', 'contact-us/index.html': 'contact', 'reviews/index.html': 'reviews',
+    'privacy-policy/index.html': 'legal', 'terms-and-conditions/index.html': 'legal' }[path] || 'other';
+};
+const urlPathOf = (path) => (path === 'index.html' ? '/' : `/${path.replace(/index\.html$/, '')}`);
+const analyticsHead = (path) => `<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+(function(){var s=null;try{s=localStorage.getItem('ic_consent_v1')}catch(e){}
+var prod=location.hostname==='www.intercreditsolution.com',dbg=false;
+try{if(/[?&]ic_analytics=preview\\b/.test(location.search))sessionStorage.setItem('ic_analytics','preview');dbg=sessionStorage.getItem('ic_analytics')==='preview'}catch(e){}
+gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:s==='granted'?'granted':'denied',functionality_storage:'denied',personalization_storage:'denied',security_storage:'granted'});
+gtag('set','ads_data_redaction',true);
+dataLayer.push({page_type:'${pageTypeOf(path)}',language:document.documentElement.lang||'en',site_env:prod?'production':'preview'});
+var ia=window.icAnalytics={id:'${GTM_ID}',enabled:prod||dbg,loaded:false,load:function(){if(ia.loaded||!ia.enabled)return;ia.loaded=true;
+dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});var j=document.createElement('script');j.async=true;
+j.src='https://www.googletagmanager.com/gtm.js?id='+ia.id;document.head.appendChild(j)}};
+if(s==='granted')ia.load();})();
+</script>`;
+const CONSENT_BANNER = `<!-- consent:start -->
+<div class="consent-banner" data-consent-banner hidden role="region" aria-label="Cookie preferences">
+<p>We use Google Analytics cookies to understand how visitors use this site, only if you allow it. We do not use advertising cookies. <a href="/privacy-policy/">Privacy Policy</a></p>
+<div class="consent-actions"><button class="consent-btn consent-btn-primary" data-consent-accept type="button">Allow analytics</button><button class="consent-btn" data-consent-decline type="button">Decline</button></div>
+</div>
+<!-- consent:end -->`;
+// Indexable pages get a canonical URL on www (the host every other variant redirects to) and go in the sitemap.
+const withAnalytics = (path, html) => {
+  const indexable = !/<meta content="noindex[^"]*" name="robots"\/>/.test(html);
+  const canonical = indexable ? `\n<link href="${SITE_ORIGIN}${urlPathOf(path)}" rel="canonical"/>\n<meta content="${SITE_ORIGIN}${urlPathOf(path)}" property="og:url"/>` : '';
+  let out = html.replace(/\n<link href="https:\/\/www\.intercreditsolution\.com[^"]*" rel="canonical"\/>\n<meta content="[^"]*" property="og:url"\/>/, '');
+  out = out.replace(/<script>\nwindow\.dataLayer=[\s\S]*?<\/script>\n/, '').replace(/\n<!-- consent:start -->[\s\S]*?<!-- consent:end -->/, '')
+    .replace(/\n<script src="\/assets\/analytics\.js[^"]*" defer><\/script>/, '');
+  out = out.replace(/(<meta content="width=device-width, initial-scale=1\.0" name="viewport"\/>)/, `$1${canonical}`);
+  // Module pages load no analytics, so their footer has no «Cookie settings» button to open a banner that is not there.
+  if (out.includes('type="module"')) return out.replace(/<li><button [^>]*data-consent-open[^>]*>Cookie settings<\/button><\/li>/, '');
+  out = out.replace(/(<meta charset="utf-8"\/>\n)/, `$1${analyticsHead(path)}\n`);
+  out = out.replace(/(<script src="\.?\/assets\/site\.js[^"]*" defer><\/script>)/, `$1\n<script src="/assets/analytics.js?v=${ASSET_VERSION}" defer></script>`);
+  return out.replace('</body>', `${CONSENT_BANNER}\n</body>`);
+};
 
 // Cache-buster for site.css / site.js: browsers keep unversioned assets, so a returning visitor would run
 // new markup with old behaviour. ponytail: build timestamp; switch to content hashes if builds must be reproducible.
@@ -1094,13 +1146,31 @@ for (const html of [home, ...Object.values(pages)]) {
 }
 const iconFont = `https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&amp;icon_names=${[...used].sort().join(',')}&amp;display=block`;
 home = home.replace(/https:\/\/fonts\.googleapis\.com\/css2\?family=Material\+Symbols\+Outlined[^"]*/, iconFont);
-writeFileSync(homePath, home);
+writeFileSync(homePath, withAnalytics('index.html', home));
 
 for (const [path, html] of Object.entries(pages)) {
   const target = new URL(path, dist);
   mkdirSync(dirname(target.pathname), { recursive: true });
   // Pages that carry the scheduler book in place instead of sending visitors to Contact.
   const local = html.includes('id="book-consultation"') ? html.replaceAll('href="/contact-us/#book-consultation"', 'href="#book-consultation"') : html;
-  writeFileSync(target, local.replace(FONT_ICONS, iconFont));
+  writeFileSync(target, withAnalytics(path, local.replace(FONT_ICONS, iconFont)));
 }
+
+// robots.txt and sitemap.xml: every indexable page, on www. No lastmod (a build date would claim changes that did not
+// happen). The manage page and /admin/ (a redirect to the booking engine's admin) are not for search.
+const indexablePaths = ['index.html', ...Object.keys(pages)].filter((path) => {
+  const html = path === 'index.html' ? home : pages[path];
+  return !/<meta content="noindex[^"]*" name="robots"\/>/.test(html);
+});
+writeFileSync(new URL('sitemap.xml', dist), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${indexablePaths.map((path) => `<url><loc>${SITE_ORIGIN}${urlPathOf(path)}</loc></url>`).join('\n')}
+</urlset>
+`);
+writeFileSync(new URL('robots.txt', dist), `User-agent: *
+Disallow: /booking/manage/
+Disallow: /admin/
+
+Sitemap: ${SITE_ORIGIN}/sitemap.xml
+`);
 console.log(`Built ${Object.keys(pages).length} pages, ${used.size} icons.`);

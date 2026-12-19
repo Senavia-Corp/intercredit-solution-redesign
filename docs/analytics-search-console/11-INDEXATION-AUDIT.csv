@@ -1,0 +1,21 @@
+url,page_type,indexable,in_sitemap,canonical,priority_inspection,gsc_status,notes
+https://www.intercreditsolution.com/,home,yes,yes,self,alta,PENDING (sin desplegar),
+https://www.intercreditsolution.com/about-us/,about,yes,yes,self,media,PENDING (sin desplegar),
+https://www.intercreditsolution.com/contact-us/,contact,yes,yes,self,media,PENDING (sin desplegar),
+https://www.intercreditsolution.com/reviews/,reviews,yes,yes,self,media,PENDING (sin desplegar),
+https://www.intercreditsolution.com/services/,services_index,yes,yes,self,alta,PENDING (sin desplegar),
+https://www.intercreditsolution.com/privacy-policy/,legal,yes,yes,self,baja,PENDING (sin desplegar),
+https://www.intercreditsolution.com/terms-and-conditions/,legal,yes,yes,self,baja,PENDING (sin desplegar),
+https://www.intercreditsolution.com/services/credit-repair/,service,yes,yes,self,alta,PENDING (sin desplegar),
+https://www.intercreditsolution.com/services/update-personal-information-in-credit-bureaus/,service,yes,yes,self,media,PENDING (sin desplegar),
+https://www.intercreditsolution.com/services/add-existing-credit-cards-to-credit-history/,service,yes,yes,self,media,PENDING (sin desplegar),
+https://www.intercreditsolution.com/services/debts-negotiation/,service,yes,yes,self,alta,PENDING (sin desplegar),
+https://www.intercreditsolution.com/services/negotiation-of-collection-accounts-in-court/,service,yes,yes,self,media,PENDING (sin desplegar),
+https://www.intercreditsolution.com/services/corporate-credit-counseling/,service,yes,yes,self,media,PENDING (sin desplegar),
+https://www.intercreditsolution.com/services/credit-monitoring-report/,service,yes,yes,self,media,PENDING (sin desplegar),
+https://www.intercreditsolution.com/services/fraud-alert-system/,service,yes,yes,self,media,PENDING (sin desplegar),
+https://www.intercreditsolution.com/services/establishing-credit-for-foreign-investors/,service,yes,yes,self,media,PENDING (sin desplegar),
+https://www.intercreditsolution.com/booking/manage/,booking_manage,no (Disallow robots),no,—,nunca,NOT APPLICABLE,token en el fragmento; sin analítica
+https://www.intercreditsolution.com/admin/,redirect,no (Disallow robots),no,—,nunca,NOT APPLICABLE,redirige al admin del motor
+https://www.intercreditsolution.com/404.html,not_found,no (noindex),no,—,nunca,NOT APPLICABLE,
+https://intercreditsolution.com/*,redirect,no,no,—,nunca,PASS,301 a www conservando ruta (comprobado)

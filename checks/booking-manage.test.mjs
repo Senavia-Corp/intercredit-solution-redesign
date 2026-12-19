@@ -156,6 +156,13 @@ test('COPY: reintento y página abierta sin enlace', () => {
   const page = readFileSync(new URL('../dist/assets/booking-manage.js', import.meta.url), 'utf8');
   assert.match(page, /if \(!api\) return noLink\(\)/);
   assert.match(page, /showOnly\(retryBtn\)/);
+  // B2: retry branches give focus back to the button they disabled.
+  assert.match(page, /cancelError\.hidden = false;\n\s*submit\.focus\(\);/);
+  assert.match(page, /confirmError\.hidden = false;\n\s*go\.focus\(\);/);
+  // B3: the sr-only separator sits inside the label span, not between flex items of the summary.
+  assert.match(page, /label\.append\(sep\);\n\s*summary\.append\(label, count, chevron\)/);
+  // B4: ES2020-safe (no ??=).
+  assert.doesNotMatch(page, /\?\?=/);
 });
 
 // Review M2/F2: what each answer of cancel / reschedule means.
@@ -267,7 +274,14 @@ test('página: noindex, sin bloque de reserva, sin scripts de terceros y respald
   assert.match(bar, /href="tel:\+17862205838"/);
   assert.doesNotMatch(bar, /Book Consultation/);
   // Retry button and the confirm button's description.
-  assert.match(html, /<button[^>]*data-mb-retry hidden[^>]*>/);
+  // B1: the element JS toggles carries `hidden` and no display utility (a .inline-flex beats the base [hidden] rule).
+  const retry = html.match(/<(\w+)([^>]*)\sdata-mb-retry(?=[\s>])([^>]*)>/);
+  assert.ok(retry, 'a data-mb-retry element');
+  const retryAttrs = `${retry[2]} ${retry[3]}`;
+  assert.match(retryAttrs, /(^|\s)hidden(\s|$)/, 'the toggled element carries hidden in the markup');
+  const retryClass = retryAttrs.match(/class="([^"]*)"/)?.[1] ?? '';
+  assert.doesNotMatch(retryClass, /(^|\s)(inline-flex|flex|block|inline-block|inline|grid|inline-grid|table|contents)(\s|$)/, 'no display utility on the hidden element');
+  assert.match(html, /<button[^>]*data-mb-retry-btn[^>]*>/, 'the styled button lives inside the wrapper');
   assert.match(html, /id="mb-confirm-text"/);
   assert.match(html, /aria-describedby="mb-confirm-text"[^>]*data-mb-confirm-go|data-mb-confirm-go[^>]*aria-describedby="mb-confirm-text"/);
   const noscript = html.match(/<noscript>([\s\S]*?)<\/noscript>/);

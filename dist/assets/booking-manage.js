@@ -297,7 +297,9 @@ export function init() {
   const confirmBox = $('[data-mb-confirm]');
   const confirmError = $('[data-mb-error]', confirmBox);
   const go = $('[data-mb-confirm-go]');
+  // data-mb-retry is a plain wrapper that carries `hidden`: a display utility on the button itself would beat [hidden].
   const retryBtn = $('[data-mb-retry]');
+  const retryGo = $('[data-mb-retry-btn]', retryBtn);
   const nav = navigator.language || '';
   const api = token ? engineClient(API, token) : null;
 
@@ -308,7 +310,7 @@ export function init() {
   const t = () => COPY[lang];
   // One key per intended action, reused on a retry of the same action; a final answer ends it.
   const keys = {};
-  const keyFor = (k) => (keys[k] ??= newKey());
+  const keyFor = (k) => (keys[k] || (keys[k] = newKey()));
   const done = (k) => { delete keys[k]; };
 
   // Text with the phone number turned into a tel: link.
@@ -437,6 +439,7 @@ export function init() {
     else {
       setText(cancelError, t().cancelFailed);
       cancelError.hidden = false;
+      submit.focus();
       return;
     }
     title.focus();
@@ -475,9 +478,10 @@ export function init() {
       chevron.setAttribute('aria-hidden', 'true');
       chevron.textContent = 'expand_more';
       const sep = document.createElement('span');
-      sep.className = 'sr-only'; // «Tue, Dec 22, 3 open times»: the accessible name needs a break between label and count
+      sep.className = 'sr-only'; // «Tue, Dec 22, 3 open times»: inside the label, so the flex summary does not add a space before the comma
       sep.textContent = ', ';
-      summary.append(label, sep, count, chevron);
+      label.append(sep);
+      summary.append(label, count, chevron);
       const times = document.createElement('div');
       times.className = 'manage-times';
       for (const s of g.slots) {
@@ -537,6 +541,7 @@ export function init() {
     else {
       setText(confirmError, t().moveFailed);
       confirmError.hidden = false;
+      go.focus();
       return;
     }
     title.focus();
@@ -544,7 +549,7 @@ export function init() {
 
   retryBtn.addEventListener('click', async () => {
     await load();
-    (retryBtn.hidden ? title : retryBtn).focus();
+    (retryBtn.hidden ? title : retryGo).focus();
   });
 
   setLang(lang);

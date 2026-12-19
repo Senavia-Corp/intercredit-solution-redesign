@@ -1005,7 +1005,7 @@ const manageBooking = page({
 <h1 class="text-3xl sm:text-4xl font-bold text-ink-950 leading-tight tracking-tight focus:outline-none" data-copy="title" data-mb-title tabindex="-1">Manage your consultation</h1>
 <noscript><div class="${manageNotice}"><p class="text-text-primary">To change or cancel your consultation, call ${phoneLink}.</p><p class="text-text-primary" lang="es">Para cambiar o cancelar su consulta, llame al ${phoneLink}.</p></div></noscript>
 <div aria-live="polite" role="status"><div class="${manageNotice}" data-mb-notice hidden><p class="font-semibold text-ink-950" data-mb-lead></p><p class="text-sm text-text-secondary" data-mb-next hidden></p></div></div>
-<div><button class="${manageButton.primary}" data-copy="retry" data-mb-retry hidden type="button">Try again</button></div>
+<div data-mb-retry hidden><button class="${manageButton.primary}" data-copy="retry" data-mb-retry-btn type="button">Try again</button></div>
 <div class="overflow-hidden rounded-card-lg bg-ink-950 text-white shadow-xl manage-card" data-mb-card hidden>
 <div aria-hidden="true" class="h-1 brand-gradient-line"></div>
 <div class="p-6 sm:p-8">

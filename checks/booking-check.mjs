@@ -55,14 +55,14 @@ for (const file of files.filter((path) => path.startsWith('dist') && path.endsWi
   if (lang.values !== 'en,es' || lang.checked !== 'en') failures.push(`${file}: booking-lang radios are "${lang.values}" with "${lang.checked}" checked (want en,es with en)`);
 }
 
-// The portal entry: both /admin redirects in vercel.json, and a «Client portal» link to /admin/ on every page.
+// The portal entry: one /admin redirect in vercel.json, and a «Client portal» link to /admin/ on every page.
+// trailingSlash: true adds the slash before redirects run, so the source must end with `/` or it never matches.
 const PORTAL = 'https://booking.intercreditsolution.com/admin';
 const redirects = JSON.parse(readFileSync('vercel.json', 'utf8')).redirects ?? [];
-for (const source of ['/admin', '/admin/:path*']) {
-  const redirect = redirects.find((entry) => entry.source === source);
-  if (!redirect) failures.push(`vercel.json has no redirect for ${source}`);
-  else if (redirect.destination !== PORTAL || redirect.permanent !== false) failures.push(`vercel.json redirect ${source} must go to ${PORTAL} with permanent: false`);
-}
+const adminRedirect = redirects.find((entry) => entry.source.startsWith('/admin/') && entry.source.endsWith('/'));
+if (!adminRedirect) failures.push('vercel.json has no /admin redirect whose source starts with /admin/ and ends with / (trailingSlash: true)');
+else if (adminRedirect.destination !== PORTAL || adminRedirect.permanent !== false) failures.push(`vercel.json redirect ${adminRedirect.source} must go to ${PORTAL} with permanent: false`);
+for (const entry of redirects.filter((r) => r.source.startsWith('/admin') && r !== adminRedirect)) failures.push(`vercel.json redirect ${entry.source} can never match under trailingSlash: true`);
 for (const file of files.filter((path) => path.startsWith('dist') && path.endsWith('.html'))) {
   const page = readFileSync(file, 'utf8');
   const footer = page.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? '';

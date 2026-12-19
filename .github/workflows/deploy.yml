@@ -17,6 +17,7 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment: intercredit
     env:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
@@ -24,5 +25,10 @@ jobs:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the site (no dependencies to install)
+        run: npm run check
       - name: Deploy to Vercel (production)
         run: npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"

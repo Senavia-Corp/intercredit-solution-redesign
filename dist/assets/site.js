@@ -198,7 +198,7 @@
     const pristine = bookingBox.cloneNode(true);
     let widget = null;
     let started = false;
-    const loadWidget = () => (widget ??= import(WIDGET_URL).catch((error) => { widget = null; throw error; }));
+    const loadWidget = () => (widget = widget || import(WIDGET_URL).catch((error) => { widget = null; throw error; }));
     const showWidget = () => {
       started = true;
       const box = bookingBox;

@@ -484,6 +484,9 @@ const footerHeading = (label) => `<h2 class="font-bold text-xs uppercase trackin
 <span aria-hidden="true" class="block h-0.5 w-8 rounded-full brand-gradient-line"></span>`;
 const footerContact = (name, content) => `<li class="flex items-start gap-3"><span class="footer-contact-icon">${icon(name, 'text-[18px]')}</span><div class="min-w-0 flex min-h-[40px] flex-wrap items-center gap-x-2">${content}</div></li>`;
 
+// The sticky mobile call bar's «Book Consultation» link; `callBar: 'phone-only'` pages drop it.
+const CALL_BAR_BOOK = '<a class="brand-gradient-btn flex-1 inline-flex min-h-[48px] items-center justify-center px-4 rounded-btn text-ink-950 font-bold text-xs uppercase tracking-wider text-center shadow-sm" href="/contact-us/#book-consultation">Book Consultation</a>';
+
 const footer = `
 <footer class="site-footer relative w-full overflow-hidden bg-ink-900 text-white/80 pb-12 text-xs">
 <div aria-hidden="true" class="h-1 brand-gradient-line"></div>
@@ -523,10 +526,10 @@ ${footerHeading('Resources &amp; Legal')}
 </footer>
 <div class="fixed bottom-0 inset-x-0 z-50 p-3 bg-white/95 backdrop-blur-md border-t border-border-light sm:hidden flex items-center justify-between gap-3 shadow-lg">
 <a class="w-12 h-12 rounded-btn bg-mist-100 flex items-center justify-center text-teal-700 flex-shrink-0" href="${PHONE_HREF}" aria-label="Call ${PHONE}">${icon('call', 'text-[20px]')}</a>
-<a class="brand-gradient-btn flex-1 inline-flex min-h-[48px] items-center justify-center px-4 rounded-btn text-ink-950 font-bold text-xs uppercase tracking-wider text-center shadow-sm" href="/contact-us/#book-consultation">Book Consultation</a>
+${CALL_BAR_BOOK}
 </div>`;
 
-// UserWay accessibility widget (client account). Loaded on every page, including the homepage.
+// UserWay accessibility widget (client account). Loaded on every page, including the homepage, except module pages.
 const USERWAY = '<script src="https://cdn.userway.org/widget.js" data-account="PIK3aqaQIW"></script>';
 
 // Cache-buster for site.css / site.js: browsers keep unversioned assets, so a returning visitor would run
@@ -535,9 +538,10 @@ const ASSET_VERSION = Date.now().toString(36);
 
 const FONT_ICONS = '@@ICON_FONT@@';
 
-// `module`: a page script that must run before any third-party one. Deferred scripts run in document order,
-// so it goes first and UserWay is deferred after it (the manage page drops its token from the URL there).
-const page = ({ title, description, current = '', robots = '', module = '', body }) => `<!DOCTYPE html>
+// `module`: a page script that is the only script after the shared ones: a module page loads NO third-party script
+// (no UserWay), because the manage page keeps a bearer token in memory. `callBar: 'phone-only'`: the sticky mobile
+// bar keeps the phone button and drops «Book Consultation» (the manage page already offers it where it applies).
+const page = ({ title, description, current = '', robots = '', module = '', callBar = '', body }) => `<!DOCTYPE html>
 <html class="scroll-smooth" lang="en"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
@@ -558,8 +562,8 @@ ${header(current)}
 <main id="main-content">
 ${body}
 </main>
-${footer}
-${module ? `<script type="module" src="${module}?v=${ASSET_VERSION}"></script>\n${USERWAY.replace('<script ', '<script defer ')}` : USERWAY}
+${callBar === 'phone-only' ? footer.replace(CALL_BAR_BOOK, '') : footer}
+${module ? `<script type="module" src="${module}?v=${ASSET_VERSION}"></script>` : USERWAY}
 </body></html>
 `;
 
@@ -995,11 +999,13 @@ const manageBooking = page({
   description: 'Reschedule or cancel your consultation with InterCredit Solution.',
   robots: 'noindex',
   module: '/assets/booking-manage.js',
+  callBar: 'phone-only',
   body: `<section class="w-full bg-porcelain-50 py-14 sm:py-20" data-manage>
 <div class="mx-auto max-w-2xl px-4 sm:px-6 space-y-6">
 <h1 class="text-3xl sm:text-4xl font-bold text-ink-950 leading-tight tracking-tight focus:outline-none" data-copy="title" data-mb-title tabindex="-1">Manage your consultation</h1>
 <noscript><div class="${manageNotice}"><p class="text-text-primary">To change or cancel your consultation, call ${phoneLink}.</p><p class="text-text-primary" lang="es">Para cambiar o cancelar su consulta, llame al ${phoneLink}.</p></div></noscript>
 <div aria-live="polite" role="status"><div class="${manageNotice}" data-mb-notice hidden><p class="font-semibold text-ink-950" data-mb-lead></p><p class="text-sm text-text-secondary" data-mb-next hidden></p></div></div>
+<div><button class="${manageButton.primary}" data-copy="retry" data-mb-retry hidden type="button">Try again</button></div>
 <div class="overflow-hidden rounded-card-lg bg-ink-950 text-white shadow-xl manage-card" data-mb-card hidden>
 <div aria-hidden="true" class="h-1 brand-gradient-line"></div>
 <div class="p-6 sm:p-8">
@@ -1024,9 +1030,9 @@ const manageBooking = page({
 <p class="mt-2 text-sm text-text-secondary" data-mb-slots-status role="status"></p>
 <div class="mt-5" data-mb-days></div>
 <div class="manage-confirm" data-mb-confirm hidden>
-<p class="font-semibold text-ink-950" data-mb-confirm-text></p>
+<p class="font-semibold text-ink-950" data-mb-confirm-text id="mb-confirm-text"></p>
 <p class="mt-3 text-sm font-semibold text-ink-950" data-mb-error hidden role="alert"></p>
-<div class="mt-4 flex flex-col sm:flex-row gap-3"><button class="${manageButton.primary}" data-copy="moveConfirm" data-mb-confirm-go type="button">Move my consultation</button><button class="${manageButton.secondary}" data-copy="pickAnother" data-mb-confirm-back type="button">Pick another time</button></div>
+<div class="mt-4 flex flex-col sm:flex-row gap-3"><button class="${manageButton.primary}" aria-describedby="mb-confirm-text" data-copy="moveConfirm" data-mb-confirm-go type="button">Move my consultation</button><button class="${manageButton.secondary}" data-copy="pickAnother" data-mb-confirm-back type="button">Pick another time</button></div>
 </div>
 <button class="mt-5 inline-flex min-h-[44px] items-center text-sm font-bold text-teal-600 hover:text-green-600 underline underline-offset-4 transition-colors" data-copy="keepTime" data-mb-back type="button">Keep the current time</button>
 </div>

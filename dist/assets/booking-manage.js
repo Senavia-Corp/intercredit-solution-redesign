@@ -8,10 +8,12 @@
  * - POST {base}/bookings/me/cancel          { reason? }          + Idempotency-Key (uuid)
  * - POST {base}/bookings/me/reschedule      { start, timeZone }  + Idempotency-Key (uuid)
  * - GET  {base}/event-types/{slug}/slots?start&end&timeZone (dates in the guest's zone, ≤ 42 days)
- * 401 = link not valid (the engine never says why), 409 = no longer changeable online, or the time was taken.
+ * 401 = link not valid (the engine never says why). 409 = no longer changeable online (`action_not_allowed`), the
+ * time was taken (`slot_unavailable`), or the same Idempotency-Key is still being processed (`idempotency_in_progress`).
  *
- * The page runs this module before any third-party script (build-pages.mjs defers UserWay after it), and init()
- * takes the token out of the address bar before it does anything else.
+ * The page loads no third-party script at all (build-pages.mjs leaves UserWay off module pages): the token sits in
+ * this document's memory while the guest manages the booking, and nothing else may run next to it. init() also takes
+ * the token out of the address bar before it does anything else.
  */
 const ENGINE = 'https://booking.intercreditsolution.com';
 const API = `${ENGINE}/v1/tenants/intercredit`;
@@ -32,7 +34,9 @@ export const COPY = {
     invalid: 'This link is no longer valid.',
     invalidNext: `Use the link in your most recent email, or call us at ${PHONE}.`,
     error: 'We couldn’t load your consultation right now.',
-    errorNext: `Please try again in a few minutes, or call us at ${PHONE}.`,
+    errorNext: `Use the button below to try again, or call us at ${PHONE}.`,
+    retry: 'Try again',
+    noLink: `Open this page from the link in your confirmation email, or call us at ${PHONE}.`,
     active: 'You can reschedule or cancel up to {span} before your consultation.',
     locked: `Changes within {span} of your consultation are made by phone: ${PHONE}.`,
     past: 'This consultation has already taken place.',
@@ -76,7 +80,9 @@ export const COPY = {
     invalid: 'Este enlace ya no es válido.',
     invalidNext: `Use el enlace de su correo más reciente o llámenos al ${PHONE}.`,
     error: 'No pudimos cargar su consulta en este momento.',
-    errorNext: `Inténtelo de nuevo en unos minutos o llámenos al ${PHONE}.`,
+    errorNext: `Use el botón de abajo para intentarlo de nuevo o llámenos al ${PHONE}.`,
+    retry: 'Intentar de nuevo',
+    noLink: `Abra esta página con el enlace de su correo de confirmación o llámenos al ${PHONE}.`,
     active: 'Puede reprogramar o cancelar hasta {span} antes de su consulta.',
     locked: `Los cambios con menos de {span} de antelación se hacen por teléfono: ${PHONE}.`,
     past: 'Esta consulta ya se realizó.',
@@ -190,6 +196,30 @@ export function groupSlots(slots, timeZone, skipStart, locale = 'en') {
   return [...days].sort(([a], [b]) => a.localeCompare(b)).map(([date, list]) => ({ date, label: label.format(new Date(list[0].start)), slots: list }));
 }
 
+/**
+ * What a cancel or reschedule answer means for the page:
+ * ok; invalid (401); retry (keep the key: the same action may still be running, the network failed, or a 5xx);
+ * slot_taken (409 slot_unavailable); refresh (any other 409 or a 422: the booking changed, so read it again).
+ */
+export function outcomeOf(r) {
+  if (r.ok) return 'ok';
+  if (r.status === 401) return 'invalid';
+  if (r.status === 409 && r.code === 'idempotency_in_progress') return 'retry';
+  if (r.status === 409 && r.code === 'slot_unavailable') return 'slot_taken';
+  if (r.status === 409 || r.status === 422) return 'refresh';
+  return 'retry';
+}
+
+/** A fresh Idempotency-Key (the engine validates the UUID format); crypto.randomUUID is missing before Safari 15.4. */
+export function newKey(c = globalThis.crypto) {
+  if (typeof c?.randomUUID === 'function') return c.randomUUID();
+  const b = c.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
 const isTime = (iso) => typeof iso === 'string' && Number.isFinite(Date.parse(iso));
 const isZone = (timeZone) => {
   try {
@@ -267,6 +297,7 @@ export function init() {
   const confirmBox = $('[data-mb-confirm]');
   const confirmError = $('[data-mb-error]', confirmBox);
   const go = $('[data-mb-confirm-go]');
+  const retryBtn = $('[data-mb-retry]');
   const nav = navigator.language || '';
   const api = token ? engineClient(API, token) : null;
 
@@ -277,7 +308,7 @@ export function init() {
   const t = () => COPY[lang];
   // One key per intended action, reused on a retry of the same action; a final answer ends it.
   const keys = {};
-  const keyFor = (k) => (keys[k] ??= crypto.randomUUID());
+  const keyFor = (k) => (keys[k] ??= newKey());
   const done = (k) => { delete keys[k]; };
 
   // Text with the phone number turned into a tel: link.
@@ -306,16 +337,23 @@ export function init() {
     // The help line repeats the phone; hide it while the notice already shows it.
     help.hidden = `${first}${second}`.includes(PHONE);
   }
-  const showOnly = (...shown) => [card, actions, book, cancelForm, resched].forEach((el) => { el.hidden = !shown.includes(el); });
+  const showOnly = (...shown) => [card, actions, book, cancelForm, resched, retryBtn].forEach((el) => { el.hidden = !shown.includes(el); });
   function invalid() {
     view = null;
     showOnly();
     notice(t().invalid, t().invalidNext);
   }
+  // The token is still in memory, so the guest can ask again without the email.
   function failed() {
     view = null;
-    showOnly();
+    showOnly(retryBtn);
     notice(t().error, t().errorNext);
+  }
+  // No token in this document: the page was opened without the link (or reloaded after it left the address bar).
+  function noLink() {
+    view = null;
+    showOnly();
+    notice(t().noLink);
   }
 
   function render(v) {
@@ -340,8 +378,18 @@ export function init() {
   // The engine says it can no longer be changed online: same as inside the cut-off.
   const lockOut = () => render({ ...view, actions: { ...view.actions, canCancel: false, canReschedule: false }, state: 'locked' });
 
+  // The booking changed under the page (cut-off passed, already cancelled, …): show what the engine says now.
+  async function refresh(failure) {
+    const fresh = await api.me();
+    if (fresh.kind === 'invalid') return invalid();
+    if (fresh.kind !== 'booking') return lockOut();
+    render(fresh);
+    if (fresh.state === 'active') notice(failure); // nothing changed after all: say it didn't go through
+  }
+
   async function load() {
-    if (!api) return invalid();
+    if (!api) return noLink();
+    showOnly();
     notice(t().loading);
     const v = await api.me();
     if (v.kind === 'invalid') return invalid();
@@ -379,12 +427,13 @@ export function init() {
     const r = await api.cancel($('textarea', cancelForm).value, keyFor('cancel'));
     submit.disabled = false;
     submit.textContent = t().cancelConfirm;
-    if (r.ok || r.status === 409 || r.status === 401) done('cancel');
-    if (r.ok) {
+    const outcome = outcomeOf(r);
+    if (outcome !== 'retry') done('cancel');
+    if (outcome === 'ok') {
       render({ ...view, booking: { ...view.booking, status: 'cancelled' }, state: 'cancelled' });
       notice(t().cancelDone, t().cancelledNext);
-    } else if (r.status === 409) lockOut();
-    else if (r.status === 401) invalid();
+    } else if (outcome === 'invalid') invalid();
+    else if (outcome !== 'retry') await refresh(t().cancelFailed);
     else {
       setText(cancelError, t().cancelFailed);
       cancelError.hidden = false;
@@ -425,7 +474,10 @@ export function init() {
       chevron.className = 'material-symbols-outlined manage-day-chevron'; // expand_more is in the site's icon subset (header menus)
       chevron.setAttribute('aria-hidden', 'true');
       chevron.textContent = 'expand_more';
-      summary.append(label, count, chevron);
+      const sep = document.createElement('span');
+      sep.className = 'sr-only'; // «Tue, Dec 22, 3 open times»: the accessible name needs a break between label and count
+      sep.textContent = ', ';
+      summary.append(label, sep, count, chevron);
       const times = document.createElement('div');
       times.className = 'manage-times';
       for (const s of g.slots) {
@@ -468,25 +520,31 @@ export function init() {
     const r = await api.reschedule(picked.start, view.booking.timeZone, keyFor(k));
     go.disabled = false;
     go.textContent = t().moveConfirm;
-    if (r.ok || r.status === 409 || r.status === 401) done(k);
-    if (r.ok) {
+    const outcome = outcomeOf(r);
+    if (outcome !== 'retry') done(k);
+    if (outcome === 'ok') {
       // Fresh actions: the new time may already be inside the cut-off.
       const fresh = await api.me();
       const b = r.data?.booking ?? view.booking;
       render(fresh.kind === 'booking' ? fresh : { ...view, booking: b, state: stateOf(b, view.actions, new Date()) });
       notice(t().moved);
-    } else if (r.status === 409 && r.code === 'slot_unavailable') {
+    } else if (outcome === 'slot_taken') {
       void loadSlots(t().slotTaken);
       $('h2', resched).focus();
       return;
-    } else if (r.status === 409) lockOut();
-    else if (r.status === 401) invalid();
+    } else if (outcome === 'invalid') invalid();
+    else if (outcome === 'refresh') await refresh(t().moveFailed);
     else {
       setText(confirmError, t().moveFailed);
       confirmError.hidden = false;
       return;
     }
     title.focus();
+  });
+
+  retryBtn.addEventListener('click', async () => {
+    await load();
+    (retryBtn.hidden ? title : retryBtn).focus();
   });
 
   setLang(lang);

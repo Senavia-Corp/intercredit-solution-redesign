@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
-  COPY, addDays, durationMinutes, engineClient, fill, groupSlots, init, localDate, parts, pickLocale, spanText, stateOf, tokenFromHash,
+  COPY, addDays, durationMinutes, engineClient, fill, groupSlots, init, localDate, newKey, outcomeOf, parts, pickLocale, spanText, stateOf, tokenFromHash,
 } from '../dist/assets/booking-manage.js';
 
 const BASE = 'https://engine.test/v1/tenants/intercredit';
@@ -142,6 +142,48 @@ test('init: solo un enlace nuevo (#t=…) recarga la página; el salto a #main-c
   }
 });
 
+// Review M1/UX-1: a failed load offers a retry; a page opened without the link says so (it is not a dead link).
+test('COPY: reintento y página abierta sin enlace', () => {
+  assert.equal(COPY.en.retry, 'Try again');
+  assert.equal(COPY.es.retry, 'Intentar de nuevo');
+  assert.equal(COPY.en.noLink, 'Open this page from the link in your confirmation email, or call us at (786) 220-5838.');
+  assert.equal(COPY.es.noLink, 'Abra esta página con el enlace de su correo de confirmación o llámenos al (786) 220-5838.');
+  for (const lang of ['en', 'es']) {
+    assert.notEqual(COPY[lang].noLink, COPY[lang].invalid);
+    assert.doesNotMatch(COPY[lang].errorNext, /minutos|minutes/, 'errorNext points at the button, not at waiting');
+  }
+  assert.equal(COPY.en.invalid, 'This link is no longer valid.');
+  const page = readFileSync(new URL('../dist/assets/booking-manage.js', import.meta.url), 'utf8');
+  assert.match(page, /if \(!api\) return noLink\(\)/);
+  assert.match(page, /showOnly\(retryBtn\)/);
+});
+
+// Review M2/F2: what each answer of cancel / reschedule means.
+test('outcomeOf: idempotency_in_progress conserva la clave; 422 y el resto de 409 releen la reserva', () => {
+  assert.equal(outcomeOf({ ok: true, data: {} }), 'ok');
+  assert.equal(outcomeOf({ ok: false, status: 401 }), 'invalid');
+  assert.equal(outcomeOf({ ok: false, status: 409, code: 'idempotency_in_progress' }), 'retry');
+  assert.equal(outcomeOf({ ok: false, status: 409, code: 'slot_unavailable' }), 'slot_taken');
+  assert.equal(outcomeOf({ ok: false, status: 409, code: 'action_not_allowed' }), 'refresh');
+  assert.equal(outcomeOf({ ok: false, status: 409 }), 'refresh');
+  assert.equal(outcomeOf({ ok: false, status: 422, code: 'validation_error' }), 'refresh');
+  assert.equal(outcomeOf({ ok: false, status: 500 }), 'retry');
+  assert.equal(outcomeOf({ ok: false, status: 0 }), 'retry');
+  const page = readFileSync(new URL('../dist/assets/booking-manage.js', import.meta.url), 'utf8');
+  assert.equal(page.match(/if \(outcome !== 'retry'\) done\(/g)?.length, 2, 'cancel and reschedule drop the key unless the outcome is retry');
+});
+
+// Review M3: crypto.randomUUID is missing before Safari 15.4.
+test('newKey: UUID v4 con randomUUID y sin él', () => {
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  assert.match(newKey(), uuid);
+  assert.equal(newKey({ randomUUID: () => 'from-randomUUID' }), 'from-randomUUID');
+  const without = { getRandomValues: (a) => { a.fill(0xff); return a; } };
+  assert.equal(newKey(without), 'ffffffff-ffff-4fff-bfff-ffffffffffff');
+  assert.match(newKey({ getRandomValues: (a) => globalThis.crypto.getRandomValues(a) }), uuid);
+  assert.notEqual(newKey({ getRandomValues: (a) => globalThis.crypto.getRandomValues(a) }), newKey({ getRandomValues: (a) => globalThis.crypto.getRandomValues(a) }));
+});
+
 test('COPY: en y es tienen las mismas claves', () => {
   assert.deepEqual(Object.keys(COPY.es).sort(), Object.keys(COPY.en).sort());
   for (const lang of ['en', 'es']) {
@@ -210,17 +252,24 @@ test('localDate, addDays y durationMinutes', () => {
   assert.equal(durationMinutes(booking()), 30);
 });
 
-test('página: noindex, sin bloque de reserva, módulo antes de cualquier script de terceros y respaldo sin JS', () => {
+test('página: noindex, sin bloque de reserva, sin scripts de terceros y respaldo sin JS', () => {
   const html = readFileSync(new URL('../dist/booking/manage/index.html', import.meta.url), 'utf8');
   assert.match(html, /<meta content="noindex" name="robots"\/>/);
   assert.doesNotMatch(html, /data-booking-widget|id="book-consultation"/);
   const moduleAt = html.search(/<script type="module" src="\/assets\/booking-manage\.js(\?v=[a-z0-9]+)?"><\/script>/);
   assert.ok(moduleAt > 0, 'the page loads booking-manage.js as a module');
-  // Deferred scripts run in document order: the module drops the token from the address bar before UserWay runs.
-  const userway = html.match(/<script[^>]*cdn\.userway\.org[^>]*>/);
-  assert.ok(userway, 'UserWay is still on the page');
-  assert.match(userway[0], /\sdefer\b/);
-  assert.ok(userway.index > moduleAt, 'UserWay comes after the module');
+  // The page keeps a bearer token in memory: no third-party script may run next to it.
+  assert.doesNotMatch(html, /cdn\.userway\.org/);
+  const external = [...html.matchAll(/<script[^>]*\ssrc="(https?:)?\/\/[^"]+"/g)];
+  assert.deepEqual(external.map((m) => m[0]), [], 'no script from another origin');
+  // The sticky mobile call bar keeps the phone and drops «Book Consultation».
+  const bar = html.match(/<div class="fixed bottom-0[\s\S]*?<\/div>/)[0];
+  assert.match(bar, /href="tel:\+17862205838"/);
+  assert.doesNotMatch(bar, /Book Consultation/);
+  // Retry button and the confirm button's description.
+  assert.match(html, /<button[^>]*data-mb-retry hidden[^>]*>/);
+  assert.match(html, /id="mb-confirm-text"/);
+  assert.match(html, /aria-describedby="mb-confirm-text"[^>]*data-mb-confirm-go|data-mb-confirm-go[^>]*aria-describedby="mb-confirm-text"/);
   const noscript = html.match(/<noscript>([\s\S]*?)<\/noscript>/);
   assert.ok(noscript, 'a <noscript> fallback');
   assert.match(noscript[1], /href="tel:\+17862205838"/);

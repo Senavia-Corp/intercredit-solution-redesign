@@ -422,10 +422,11 @@ ${services.filter((service) => service.chapter === index).map((service) => `<li>
 const header = (current) => `
 <a class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-btn focus:bg-white focus:px-4 focus:py-3 focus:font-bold focus:text-ink-950 focus:shadow-xl" href="#main-content">Skip to main content</a>
 <aside class="utility-bar" aria-label="Consultations and office">
-<div class="utility-bar-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-<p class="utility-bar-lead"><span aria-hidden="true" class="utility-bar-dot"></span><span class="ub-long">15, 30 or 60-Minute Consultations • Personalized Credit &amp; Financial Guidance • Miami-Based</span><span class="ub-mid">15, 30 or 60-Minute Consultations • Miami, FL</span><span class="ub-short">15, 30 or 60-Min Consultations • Miami, FL</span></p>
-<a class="ub-address" href="${DIRECTIONS_HREF}" rel="noopener" target="_blank">${icon('location_on', 'text-[14px]')}<span>13590 SW 134th Ave, Suite 203, Miami, FL</span></a>
-</div>
+<ul class="ub-list max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+<li class="ub-item"><span aria-hidden="true" class="ub-ico">${icon('schedule')}</span><span class="ub-t-long">15, 30 or 60-Minute Consultations</span><span class="ub-t-short">15, 30 or 60-Min Consultations</span></li>
+<li class="ub-item ub-guidance"><span aria-hidden="true" class="ub-ico">${icon('verified_user')}</span><span>Personalized Credit &amp; Financial Guidance</span></li>
+<li class="ub-item"><a class="ub-link" href="${DIRECTIONS_HREF}" rel="noopener" target="_blank"><span aria-hidden="true" class="ub-ico">${icon('location_on')}</span><span class="ub-t-long ub-address">13590 SW 134th Ave, Suite 203, Miami, FL</span><span class="ub-t-short ub-city">Miami, FL</span></a></li>
+</ul>
 </aside>
 <header class="site-header" data-site-header>
 <div class="site-header-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

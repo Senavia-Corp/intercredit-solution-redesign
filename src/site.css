@@ -57,21 +57,29 @@
        phone bottom bar 56px + safe area. Everything that moves uses transform only (no layout shift, no CLS). */
     :root { --hdr-h: 56px; --hdr-compact: 56px; --hdr-ease: cubic-bezier(.2,0,0,1); --hdr-speed: 220ms; --bar-h: 57px; }
     @media (min-width: 1280px) { :root { --hdr-h: 72px; --hdr-compact: 60px; } }
+    /* One line at every width, items centred with equal gaps and thin dividers. Icons are white on an ink disc:
+       the contrast holds across the whole gradient (decorative, the text carries the meaning). */
     .utility-bar { position: relative; z-index: 50; background: var(--ic-grad-primary); color: #0B1720; font-size: 12px; line-height: 1; }
     .utility-bar :focus-visible { outline-color: #0B1720; outline-offset: 2px; }
-    .utility-bar-inner { display: flex; align-items: center; justify-content: center; gap: 16px; height: 28px; white-space: nowrap; }
-    .utility-bar-lead { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 600; letter-spacing: .01em; }
-    .utility-bar-lead > span:not(.utility-bar-dot) { overflow: hidden; text-overflow: ellipsis; }
-    .utility-bar-dot { flex: none; width: 5px; height: 5px; border-radius: 9999px; background: #0B1720; }
-    .ub-address { display: none; align-items: center; gap: 4px; min-height: 30px; font-weight: 500; text-underline-offset: 3px; }
-    .ub-address:hover { text-decoration: underline; }
-    .ub-long, .ub-mid { display: none; }
-    @media (max-width: 359px) { .utility-bar { font-size: 11px; } .utility-bar-lead { letter-spacing: 0; gap: 6px; } }
-    @media (min-width: 640px) { .ub-short { display: none; } .ub-mid { display: inline; } }
+    .ub-list { display: flex; align-items: center; justify-content: center; height: 28px; white-space: nowrap; }
+    .ub-item { display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: 600; letter-spacing: .01em; }
+    .ub-item + .ub-item::before { content: ""; flex: none; width: 1px; height: 12px; margin: 0 6px 0 12px; background: rgba(11, 23, 32, .3); }
+    .ub-ico { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 9999px; background: #0B1720; color: #fff; box-shadow: 0 1px 2px rgba(11, 23, 32, .25); }
+    .ub-ico .material-symbols-outlined { font-size: 12px; line-height: 1; font-variation-settings: 'FILL' 1, 'wght' 500; }
+    .ub-link { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; text-underline-offset: 3px; }
+    .ub-link:hover > span:last-child, .ub-link:hover .ub-address { text-decoration: underline; }
+    .ub-t-long, .ub-guidance { display: none; }
+    @media (max-width: 359px) { .utility-bar { font-size: 11px; } .ub-item { letter-spacing: 0; gap: 5px; } .ub-link { gap: 5px; } .ub-item + .ub-item::before { margin: 0 4px 0 9px; } .ub-ico { width: 16px; height: 16px; } }
+    @media (min-width: 640px) {
+      .ub-list { gap: 0; }
+      .ub-item + .ub-item::before { margin: 0 10px 0 16px; }
+      .ub-item .ub-t-long:not(.ub-address) { display: inline; } .ub-item > .ub-t-short { display: none; }
+    }
+    @media (min-width: 1024px) { .ub-guidance { display: flex; } }
     @media (min-width: 1280px) {
-      .utility-bar-inner { height: 30px; justify-content: space-between; }
-      .ub-address { display: inline-flex; }
-      .ub-mid { display: none; } .ub-long { display: inline; }
+      .ub-list { height: 30px; }
+      .ub-item + .ub-item::before { margin: 0 16px 0 22px; }
+      .ub-address { display: inline; } .ub-city { display: none; }
     }
     /* Sticky header. Below 1280 it slides away while reading down and comes back on any scroll up (site.js);
        from 1280 it stays and tucks into a 60px bar: the box keeps its height and moves up 12px, so nothing below it

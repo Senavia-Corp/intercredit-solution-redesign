@@ -293,7 +293,12 @@ const tests = {
       await page.goto(BASE + '/contact-us/');
       const r = await page.evaluate(() => {
         const rect = (el) => el && el.getClientRects().length ? el.getBoundingClientRect() : null;
-        const lead = [...document.querySelectorAll('.utility-bar-lead > span:not(.utility-bar-dot)')].find((s) => s.getClientRects().length);
+        const list = document.querySelector('.ub-list');
+        const items = [...list.children].filter((li) => li.getClientRects().length).map((li) => li.getBoundingClientRect());
+        const mid = (b) => b.top + b.height / 2;
+        const oneLine = items.every((b) => Math.abs(mid(b) - mid(items[0])) < 1 && b.height <= 30);
+        // Symmetric: the visible items sit centred in the bar (±2px).
+        const centreOff = Math.abs((items[0].left + items.at(-1).right) / 2 - innerWidth / 2);
         const parts = ['.site-brand', '.site-nav', '.site-phone', '.site-cta', '.site-burger'].map((s) => [s, rect(document.querySelector(s))]).filter(([, b]) => b && b.width);
         const overlaps = [];
         for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) {
@@ -302,10 +307,11 @@ const tests = {
         }
         const header = rect(document.querySelector('[data-site-header]'));
         const outside = parts.filter(([, b]) => b.top < header.top - 0.5 || b.bottom > header.bottom + 0.5 || b.right > innerWidth).map(([s]) => s);
-        return { utility: rect(document.querySelector('.utility-bar')).height, leadClipped: lead.scrollWidth > lead.clientWidth + 1, lines: lead.getClientRects().length, overlaps, outside };
+        return { utility: rect(document.querySelector('.utility-bar')).height, leadClipped: list.scrollWidth > list.clientWidth + 1 || !oneLine, centreOff, overlaps, outside };
       });
       if (r.utility > 30) bad.push(`${width}: utility ${r.utility}px`);
-      if (r.leadClipped) bad.push(`${width}: utility text cut`);
+      if (r.leadClipped) bad.push(`${width}: utility text cut or wrapped`);
+      if (r.centreOff > 2) bad.push(`${width}: utility bar off centre by ${r.centreOff.toFixed(1)}px`);
       if (r.overlaps.length) bad.push(`${width}: ${r.overlaps}`);
       if (r.outside.length) bad.push(`${width}: outside header ${r.outside}`);
       await context.close();

@@ -15,7 +15,7 @@ el CTA «Book a Consultation» con el gradiente y todas las rutas.
 
 | Elemento | <640 | 640–1279 | ≥1280 |
 |---|---|---|---|
-| Barra superior | 28 px, una línea: «15, 30 or 60-Min Consultations • Miami, FL» | 28 px: «15, 30 or 60-Minute Consultations • Miami, FL» | 30 px: texto completo + dirección (enlace a Google Maps) |
+| Barra superior | 28 px, una línea: [reloj] «15, 30 or 60-Min Consultations» │ [pin] «Miami, FL» | 28 px: «15, 30 or 60-Minute Consultations» │ «Miami, FL»; desde 1024 añade [escudo] «Personalized Credit & Financial Guidance» | 30 px: los 3 elementos con la dirección completa (enlace a Google Maps) |
 | Header arriba | 56 px: logo 42 px + menú | 56 px: logo + teléfono + CTA + menú | 72 px: logo 60 px + 6 enlaces + teléfono + CTA |
 | Header con scroll | se oculta al bajar, vuelve al subir | igual | compacto: 60 px visibles, logo al 80 % |
 | Barra inferior | 57 px + safe area, botones 44 px | — | — |
@@ -31,3 +31,9 @@ el CTA «Book a Consultation» con el gradiente y todas las rutas.
 - Barra inferior: se aparta con la tarjeta de reservas a la vista (ya existía), con el menú abierto y con un campo
   de texto enfocado. Mientras está apartada es `inert`.
 - Anclas: `--ic-header-h` = altura visible tras el scroll (57 px móvil, 61 px escritorio) + 12 px.
+
+## Revisión 19-dic (petición de Sebastian): barra superior con iconos blancos
+
+Cada elemento lleva su icono en blanco sobre un disco tinta (`#0B1720`), 18 px (16 px por debajo de 360), para que
+contraste igual sobre el azul y sobre el verde. Los elementos van centrados, con separadores finos y el mismo espacio
+a cada lado del separador. La prueba 15 comprueba que todo quede en una línea y centrado (±2 px) en 20 anchos.

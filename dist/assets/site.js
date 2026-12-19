@@ -212,11 +212,39 @@
     // Only the real domain books for real. Previews show sample times, unless ?booking=live (the smoke test).
     const productionHost = ['intercreditsolution.com', 'www.intercreditsolution.com'].includes(location.hostname);
     const demo = !productionHost && new URLSearchParams(location.search).get('booking') !== 'live';
-    // The widget's docked bar carries [hidden] whenever it is not shown. body.bw-dock-on lifts the UserWay button
+    // In demo the engine is not asked, so the widget would fall back to its neutral sample form (a required «Company
+    // name» and no checkboxes). The preview has to look like the real form for the usability test (spec §9.5): the
+    // same fields and the 2 checkboxes, with the texts of the engine's consent-texts.ts (version '2026-12-19').
+    // Only the demo uses these; the real form always gets its texts from the engine.
+    const DEMO_EVENT_TYPE = {
+      questions: [{ id: 'message', label: 'Note', type: 'textarea', required: false, maxLength: 1000 }],
+      consent: {
+        version: 'demo', smsEnabled: true, termsRequired: true,
+        links: { privacy: '/privacy-policy/', terms: '/terms-and-conditions/', smsTerms: '/terms-and-conditions/#sms' },
+        en: {
+          smsLead: 'Appointment & Support Texts · Optional.',
+          sms: 'I agree to receive texts from InterCredit Solution LLC at this number about my appointments and support requests. '
+            + 'Message frequency may vary. Message and data rates may apply. Reply STOP to opt out or HELP for help. '
+            + 'Consent is not required to book or purchase services. {privacy}Privacy Policy{/privacy} · {smsTerms}Terms{/smsTerms}',
+          termsLead: 'Privacy & Terms · Required.',
+          terms: "I have read InterCredit Solution's {privacy}Privacy Policy{/privacy} and {terms}Terms and Conditions{/terms}.",
+        },
+        es: {
+          smsLead: 'Mensajes de texto de citas y atención · Opcional.',
+          sms: 'Acepto recibir mensajes de texto de InterCredit Solution LLC en este número sobre mis citas y solicitudes de ayuda. '
+            + 'La frecuencia de los mensajes puede variar. Pueden aplicarse tarifas de mensajes y datos. Responda STOP para darse de baja o HELP para obtener ayuda. '
+            + 'Puede reservar y contratar servicios sin aceptar estos mensajes. '
+            + '{privacy}Política de privacidad{/privacy} (en inglés) · {smsTerms}Términos{/smsTerms} (en inglés)',
+          termsLead: 'Privacidad y Términos · Obligatorio.',
+          terms: 'He leído la {privacy}Política de privacidad{/privacy} (en inglés) y los {terms}Términos y condiciones{/terms} (en inglés) de InterCredit Solution.',
+        },
+      },
+    };
+    // The widget's docked bar (.bws-dock) carries [hidden] whenever it is not shown. body.bw-dock-on lifts the UserWay button
     // above it (site.css). Read from the bar itself, so the page does not depend on the widget setting the class;
     // if the widget sets it too, both agree.
     const watchDock = () => {
-      const sync = () => document.body.classList.toggle('bw-dock-on', !!bookingBox.querySelector('.bw-dock:not([hidden])'));
+      const sync = () => document.body.classList.toggle('bw-dock-on', !!bookingBox.querySelector('.bws-dock:not([hidden])'));
       new MutationObserver(sync).observe(bookingBox, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
       sync();
     };
@@ -232,6 +260,7 @@
         defaultCountry: 'US',
         requirePhone: true,
         demo,
+        demoEventType: DEMO_EVENT_TYPE,
         fallbackUrl: 'tel:+17862205838',
         fallbackLabel: 'Call (786) 220-5838',
       }))

@@ -98,6 +98,10 @@ try {
 if (!siteJs.includes('BOOKING_LIVE')) failures.push('dist/assets/site.js has no BOOKING_LIVE switch');
 if (!siteJs.includes(WIDGET_URL)) failures.push(`dist/assets/site.js does not load ${WIDGET_URL}`);
 if (!/layout: 'split'/.test(siteJs) || !/mode: 'inline'/.test(siteJs)) failures.push("dist/assets/site.js does not mount with mode: 'inline' and layout: 'split'");
+// The split widget's docked bar is .bws-dock: watching another class would keep body.bw-dock-on off and UserWay under it.
+if (/\.bw-dock(?![-\w])/.test(siteJs) || !siteJs.includes(".bws-dock:not([hidden])")) failures.push('dist/assets/site.js must watch .bws-dock (the split widget\'s docked bar) for body.bw-dock-on');
+// Previews run the widget in demo: without demoEventType it shows a neutral sample form (no checkboxes).
+if (!/demoEventType:/.test(siteJs) || !/termsRequired: true/.test(siteJs)) failures.push('dist/assets/site.js does not pass demoEventType with the 2 checkboxes to the demo');
 if (/replaceWith|booking-length|booking-lang/.test(siteJs)) failures.push('dist/assets/site.js still remounts the widget on a length or language change (the widget keeps what was typed)');
 
 if (failures.length) {

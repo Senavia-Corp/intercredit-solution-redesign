@@ -94,17 +94,37 @@
     .site-header.is-scrolled { background: rgba(251, 249, 244, .97); box-shadow: 0 8px 24px -18px rgba(11, 23, 32, .35); }
     .site-header.is-hidden { transform: translateY(calc(-100% - 2px)); box-shadow: none; }
     .site-header-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: var(--hdr-h); transition: transform var(--hdr-speed) var(--hdr-ease); }
-    .site-brand { display: flex; flex: none; align-items: center; height: 44px; border-radius: 8px; transform-origin: left center; transition: transform var(--hdr-speed) var(--hdr-ease); }
+    .site-brand { display: flex; flex: none; align-items: center; height: 44px; border-radius: 8px; }
     .site-brand-logo { display: block; width: auto; height: 42px; }
+    .site-right { display: flex; align-items: center; justify-content: flex-end; gap: 16px; min-width: 0; }
+    /* From 1280 the logo sits in the white round piece that hangs from the centre of the bar (the client's
+       signature). 156×124 (was 168×148): it reaches 52px under the 72px bar, and 27px once the bar is compact (scaled to 70%). */
+    .logo-badge {
+      position: absolute; top: 0; left: 50%; translate: -50% 0; z-index: 10;
+      display: none; justify-content: center; width: 156px; height: 124px; padding-top: 12px;
+      background: #fff; border: 1px solid rgba(16, 37, 49, .1); border-top: 0; border-radius: 0 0 78px 78px;
+      box-shadow: 0 12px 24px -16px rgba(11, 23, 32, .3);
+      transform-origin: 50% 0; transition: transform var(--hdr-speed) var(--hdr-ease);
+    }
+    .logo-badge img { width: 116px; height: auto; align-self: flex-start; }
     @media (min-width: 1280px) {
-      .site-brand { height: 64px; }
-      .site-brand-logo { height: 60px; }
+      .logo-badge { display: flex; }
+      .site-brand { display: none; }
+      /* Left links | room for the badge | right links + phone + CTA: equal side columns keep the badge centred. */
+      .site-header-inner { display: grid; grid-template-columns: minmax(0, 1fr) 188px minmax(0, 1fr); gap: 0; }
       .site-header.is-compact { transform: translateY(calc(var(--hdr-compact) - var(--hdr-h))); }
       .site-header.is-compact .site-header-inner { transform: translateY(calc((var(--hdr-h) - var(--hdr-compact)) / 2)); }
-      .site-header.is-compact .site-brand { transform: scale(.8); }
+      .site-header.is-compact .logo-badge { transform: translateY(calc(var(--hdr-h) - var(--hdr-compact))) scale(.7); }
+      /* Mirror image: Services at the left edge … About by the badge | Reviews by the badge … CTA at the right edge. */
+      .site-nav-left { grid-column: 1; justify-content: space-between; padding-right: 24px; margin-left: -12px; }
+      .site-right { grid-column: 3; gap: 24px; }
+      .site-nav-right { flex: 1; justify-content: space-between; padding-left: 24px; }
+      /* Phone as a 44px icon until there is room for the number. */
+      .site-phone { width: 44px; justify-content: center; }
+      .site-phone-number { display: none; }
     }
-    .site-nav { flex: 1; align-items: center; justify-content: center; gap: 4px; }
-    @media (min-width: 1440px) { .site-nav { gap: 12px; } }
+    @media (min-width: 1536px) { .site-phone { width: auto; } .site-phone-number { display: inline; } }
+    .site-nav { align-items: center; gap: 4px; min-width: 0; }
     .site-nav-link { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding: 0 12px; white-space: nowrap; font-size: 14px; font-weight: 600; color: #4B5B62; transition: color 160ms ease; }
     .site-nav-link:hover, .site-nav-link.is-current { color: #0B1720; }
     .site-nav-link.nav-item-link::after { left: 12px; right: 12px; width: auto; }
@@ -129,7 +149,7 @@
     /* The last content of a page never ends under the bar. */
     @media (max-width: 639px) { body:has([data-site-bar]) { padding-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom)); } }
     @media (prefers-reduced-motion: reduce) {
-      .site-header, .site-header-inner, .site-brand, [data-site-bar] { transition: none !important; }
+      .site-header, .site-header-inner, .logo-badge, [data-site-bar] { transition: none !important; }
     }
     .video-story-playing .video-story-overlay {
       opacity: 0;

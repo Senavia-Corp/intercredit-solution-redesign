@@ -71,8 +71,15 @@ const tests = {
     for (const viewport of [{ width: 1440, height: 900 }, { width: 375, height: 812 }]) {
       const { context, page } = await newPage(browser, viewport);
       await page.goto(BASE + '/about-us/');
-      assert(await page.isVisible('[data-site-header] .site-brand'), 'logo visible');
-      assert(await page.getAttribute('[data-site-header] .site-brand', 'href') === '/', 'logo links home');
+      // From 1280 the logo is the centred round badge; below, the inline logo on the left.
+      const logo = viewport.width >= 1280 ? '[data-site-header] .logo-badge' : '[data-site-header] .site-brand';
+      assert(await page.isVisible(logo), 'logo visible');
+      assert(await page.getAttribute(logo, 'href') === '/', 'logo links home');
+      if (viewport.width >= 1280) {
+        const badge = await box(page, logo);
+        assert(Math.abs((badge.left + badge.right) / 2 - viewport.width / 2) <= 1, 'badge centred');
+        assert(badge.bottom - (await box(page, '[data-site-header]')).bottom <= 56, `badge hangs ${badge.bottom}`);
+      }
       assert(await page.isVisible('.utility-bar'), 'utility bar visible');
       const h = await box(page, '[data-site-header]');
       assert(viewport.width >= 1280 ? h.height <= 77 : h.height <= 61, `header height ${h.height}`);
@@ -159,6 +166,7 @@ const tests = {
     const h = await box(page, '[data-site-header]');
     assert(Math.abs(h.bottom - 61) <= 1, `visible bar 60px + border, got ${h.bottom}`);
     assert(await page.isVisible('.site-cta') && await page.isVisible('#solutions-toggle'), 'links and CTA stay');
+    assert((await box(page, '.logo-badge')).top >= -0.5, 'compact badge not cut at the top');
     await context.close();
   },
   '07 Desktop header restores at the top': async (browser) => {
@@ -299,14 +307,14 @@ const tests = {
         const oneLine = items.every((b) => Math.abs(mid(b) - mid(items[0])) < 1 && b.height <= 30);
         // Symmetric: the visible items sit centred in the bar (±2px).
         const centreOff = Math.abs((items[0].left + items.at(-1).right) / 2 - innerWidth / 2);
-        const parts = ['.site-brand', '.site-nav', '.site-phone', '.site-cta', '.site-burger'].map((s) => [s, rect(document.querySelector(s))]).filter(([, b]) => b && b.width);
+        const parts = ['.site-brand', '.logo-badge', '.site-nav-left', '.site-nav-right', '.site-phone', '.site-cta', '.site-burger'].map((s) => [s, rect(document.querySelector(s))]).filter(([, b]) => b && b.width);
         const overlaps = [];
         for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) {
           const [a, A] = parts[i]; const [b, B] = parts[j];
           if (A.left < B.right - 0.5 && B.left < A.right - 0.5 && A.top < B.bottom && B.top < A.bottom) overlaps.push(a + '×' + b);
         }
         const header = rect(document.querySelector('[data-site-header]'));
-        const outside = parts.filter(([, b]) => b.top < header.top - 0.5 || b.bottom > header.bottom + 0.5 || b.right > innerWidth).map(([s]) => s);
+        const outside = parts.filter(([s]) => s !== '.logo-badge').filter(([, b]) => b.top < header.top - 0.5 || b.bottom > header.bottom + 0.5 || b.right > innerWidth).map(([s]) => s);
         return { utility: rect(document.querySelector('.utility-bar')).height, leadClipped: list.scrollWidth > list.clientWidth + 1 || !oneLine, centreOff, overlaps, outside };
       });
       if (r.utility > 30) bad.push(`${width}: utility ${r.utility}px`);

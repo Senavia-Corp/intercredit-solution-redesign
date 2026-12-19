@@ -37,3 +37,15 @@ el CTA «Book a Consultation» con el gradiente y todas las rutas.
 Cada elemento lleva su icono en blanco sobre un disco tinta (`#0B1720`), 18 px (16 px por debajo de 360), para que
 contraste igual sobre el azul y sobre el verde. Los elementos van centrados, con separadores finos y el mismo espacio
 a cada lado del separador. La prueba 15 comprueba que todo quede en una línea y centrado (±2 px) en 20 anchos.
+
+## Revisión 19-dic (decisión de Sebastian): vuelve el logo centrado en el círculo
+
+A la clienta le gusta la insignia centrada porque muestra el logo más grande. Se sustituye la alternativa C por la
+**A (insignia centrada más compacta)** en escritorio (≥1280); por debajo de 1280 el logo sigue a la izquierda, como
+antes del cambio.
+
+- Insignia de 156×124 px (antes 168×148), logo de 116 px de ancho (antes 124). Cuelga 52 px bajo la barra de 72 px
+  (antes 63 px bajo una de 85). Con scroll se reduce al 70 % y cuelga 27 px bajo la barra compacta de 60 px (antes 31).
+- Rejilla de tres columnas iguales: Services, How It Works y About a la izquierda; Reviews, FAQ y Contact a la
+  derecha, en espejo; teléfono (solo icono hasta 1535 px) y CTA al extremo derecho. Dos `nav` («Primary» y
+  «Secondary»), como en el sitio original.

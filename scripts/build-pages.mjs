@@ -429,19 +429,25 @@ const header = (current) => `
 </ul>
 </aside>
 <header class="site-header" data-site-header>
+<a aria-label="InterCredit Solution — home" class="logo-badge" href="/"><img alt="" height="159" src="/assets/intercredit-logo.svg" width="226"/></a>
 <div class="site-header-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 <a aria-label="InterCredit Solution — home" class="site-brand" href="/"><img alt="" class="site-brand-logo" height="159" src="/assets/intercredit-logo.svg" width="226"/></a>
-<nav aria-label="Primary" class="site-nav hidden xl:flex">
+<nav aria-label="Primary" class="site-nav site-nav-left hidden xl:flex">
 <div id="solutions-navigation">
 <button type="button" id="solutions-toggle" aria-expanded="false" aria-controls="solutions-dropdown" class="nav-item-link site-nav-link${current === '/services/' || current.startsWith('/services/') ? ' is-current' : ''}">Services${icon('expand_more', 'text-[16px] text-text-muted')}</button>
 ${megaMenu(current)}
 </div>
-${navLinks.map(navLink(current)).join('\n')}
+${navLinks.slice(0, 2).map(navLink(current)).join('\n')}
+</nav>
+<div class="site-right">
+<nav aria-label="Secondary" class="site-nav site-nav-right hidden xl:flex">
+${navLinks.slice(2).map(navLink(current)).join('\n')}
 </nav>
 <div class="site-actions">
-<a class="site-phone hidden sm:inline-flex" href="${PHONE_HREF}">${icon('call', 'text-[16px] text-teal-600')}<span>${PHONE}</span></a>
+<a class="site-phone hidden sm:inline-flex" href="${PHONE_HREF}" aria-label="Call ${PHONE}">${icon('call', 'text-[16px] text-teal-600')}<span class="site-phone-number">${PHONE}</span></a>
 <a class="site-cta brand-gradient-btn hidden sm:inline-flex" href="${bookHref(current)}">Book a Consultation</a>
 <button aria-controls="mobile-navigation" aria-expanded="false" aria-label="Open navigation menu" class="site-burger xl:hidden" id="mobile-menu-toggle" type="button">${icon('menu')}</button>
+</div>
 </div>
 </div>
 </header>

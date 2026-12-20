@@ -158,15 +158,18 @@ const connector = (line) => `<span class="ic-connector" ${layerAttrs({ motion: '
 const badge = (item) => `<span class="ic-badge" ${layerAttrs({ motion: 'pop', ...item })}>${decorativeIcon(item.icon || 'check')}</span>`;
 
 // ---------- ArtworkStage + ServiceHeroArtwork ----------
-export const serviceHeroArtwork = (config, { controls = true, eager = true, id = config.id } = {}) => {
+// stageRole: put role="img" on the stage instead of the figure, so the pause button is not inside an image
+// (axe nested-interactive: children of role="img" are presentational and the button would be hidden from screen
+// readers). Opt-in for now (Master Service Template); recommended for every artwork in the rollout.
+export const serviceHeroArtwork = (config, { controls = true, eager = true, id = config.id, loop = true, stageRole = false } = {}) => {
   const human = config.human && { ...config.human, eager };
-  return `<figure class="ic-art" data-artwork="${esc(id)}" role="img" aria-label="${esc(config.description)}">
-<div class="ic-stage" data-art-stage>
+  return `<figure class="ic-art" data-artwork="${esc(id)}"${loop ? '' : ' data-loop="off"'}${stageRole ? '' : ` role="img" aria-label="${esc(config.description)}"`}>
+<div class="ic-stage" data-art-stage${stageRole ? ` role="img" aria-label="${esc(config.description)}"` : ''}>
 <div class="ic-board" style="--ratio:${config.ratio || '64 / 52'};--cratio:${config.compactRatio || '40 / 42'}">
 ${(config.ambient || []).map(ambientShape).join('\n')}
 ${mainInterfacePanel(config.panel)}
 ${(config.cards || []).filter((card) => (card.z ?? 3) < 5).map(floatingCard).join('\n')}
-${human ? humanCutout(human) : ''}
+${human?.src ? humanCutout(human) : ''}
 ${(config.cards || []).filter((card) => (card.z ?? 3) >= 5).map(floatingCard).join('\n')}
 ${(config.connectors || []).map(connector).join('\n')}
 ${(config.badges || []).map(badge).join('\n')}

@@ -18,7 +18,7 @@
 | 14 | GA4: Signals, Ads y datos de usuario apagados | PASS |
 | 15 | Política de privacidad menciona GA y cookies | PASS (añadido el 20-dic, aprobado por Sebastian) |
 | 16 | Modelo de consentimiento aprobado | PASS (opt-in, aprobado por Sebastian el 19-dic) |
-| 17 | GSC propietario / vínculo / sitemap | BLOCKED |
+| 17 | GSC propietario y vínculo con GA4 | PASS (20-dic); sitemap tras el despliegue |
 | 18 | GTM publicado | PENDING (tras despliegue + Vista previa) |
 | 19 | booking_complete evento clave | PENDING (primer evento) |
 | 20 | DebugView / Tag Assistant | PENDING |

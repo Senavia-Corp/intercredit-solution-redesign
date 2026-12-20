@@ -1,6 +1,8 @@
 # 12 · Integración GA4 ↔ Search Console
 
-Estado: **BLOCKED**.
+Estado: **PASS** (20-dic-2026). Vínculo creado: sc-domain:intercreditsolution.com ↔ flujo «Intercredit Solution». Evidencia: `evidence/ga4-gsc-link-2026-12-20.jpg`.
+
+Historial: hasta el 20-dic estaba bloqueado por lo siguiente:
 
 - En GA4 → Administrar → Vínculos de productos → Search Console, el selector no lista `intercreditsolution.com`: GA4 solo ofrece propiedades donde la cuenta es **propietaria verificada**.
 - En GSC la cuenta de Senavia aparece sin permisos de propietario.

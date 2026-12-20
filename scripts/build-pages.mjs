@@ -4,6 +4,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { artworks, decorativeIcon, serviceHeroArtwork } from './service-artwork.mjs';
+import { serviceContent, renderMasterService } from './service-template/index.mjs';
 
 const PHONE = '(786) 220-5838';
 const PHONE_HREF = 'tel:+17862205838';
@@ -692,7 +693,17 @@ ${stages.map((stage, index) => (index === active
 // draws its ligature names as text until it loads, which re-wrapped this line and shifted the hero.
 const heroMeta = () => `<p class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-sm text-white/75"><span class="inline-flex items-center gap-2"><span class="text-[18px] text-green-400">${decorativeIcon('calendar')}</span><span><span class="font-semibold text-white">First step:</span> a 15, 30 or 60-minute consultation</span></span><span class="inline-flex items-center gap-2"><span class="text-[18px] text-green-400">${decorativeIcon('pin')}</span><span>In person &amp; remote</span></span></p>`;
 
+// Master Service Template (docs/service-experience/): opt-in per service. A service with a content module whose
+// designVariant is 'master-v1' renders with the new template; every other service keeps the layout below unchanged.
+const templateUi = () => ({ hero, heroMeta, primaryButton, callButton, bookingCard, googleBadge, youtubeCard, icon, svcIcon,
+  chapters, services, segments, stages, stageText, artworks, serviceHeroArtwork, PHONE, PHONE_HREF, SITE_ORIGIN });
+
 const servicePage = (service) => {
+  const content = serviceContent(service.slug, { services, segments, artworkKeys: Object.keys(artworks) });
+  if (content?.designVariant === 'master-v1') {
+    const master = renderMasterService({ service, content, ui: templateUi(), assetVersion: ASSET_VERSION });
+    return page({ ...master, current: '/services/' });
+  }
   const chapter = chapters[service.chapter];
   const artwork = artworks[service.slug];
   const related = services.filter((other) => other !== service && other.chapter === service.chapter)

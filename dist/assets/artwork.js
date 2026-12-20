@@ -16,7 +16,7 @@
     const scheduleAmbient = () => {
       clearTimeout(timer);
       art.removeAttribute('data-ambient');
-      if (reduce.matches) return;
+      if (reduce.matches || art.dataset.loop === 'off') return;
       timer = setTimeout(() => art.setAttribute('data-ambient', 'on'), SEQUENCE_MS);
     };
 

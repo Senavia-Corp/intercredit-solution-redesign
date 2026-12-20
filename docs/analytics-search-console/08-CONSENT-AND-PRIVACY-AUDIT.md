@@ -24,7 +24,7 @@ Aviso con opt-out (habitual en EE. UU.: cargar GA4 por defecto y permitir rechaz
 `/booking/manage/` (sin GTM, sin dataLayer, sin banner; `Disallow` en robots), `/admin/` (redirección al motor; `Disallow`).
 
 ## BLOCKERS para producción
-1. **La política de privacidad no menciona Google Analytics ni cookies.** Hay que añadir un párrafo (qué se mide, proveedor Google, cookies `_ga`, cómo retirar el consentimiento con «Cookie settings», retención). Es texto legal: lo aprueba Sebastian (y el abogado). Aquí no se cambió.
+1. ~~**La política de privacidad no menciona Google Analytics ni cookies.**~~ Resuelto el 20-dic: párrafos «Google Analytics» y «Your choice» en Cookies and Tracking. Hay que añadir un párrafo (qué se mide, proveedor Google, cookies `_ga`, cómo retirar el consentimiento con «Cookie settings», retención). Es texto legal: lo aprueba Sebastian (y el abogado). Aquí no se cambió.
 2. ~~Decisión del modelo de consentimiento~~: resuelta (opt-in).
 
 ## No verificado

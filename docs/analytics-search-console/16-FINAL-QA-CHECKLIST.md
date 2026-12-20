@@ -16,7 +16,7 @@
 | 12 | Diseño de header, hero, servicios y reservas sin cambios | PASS (solo se añadió banner, link de footer y head) |
 | 13 | GA4: zona horaria, moneda, redacción, medición mejorada, dimensiones | PASS |
 | 14 | GA4: Signals, Ads y datos de usuario apagados | PASS |
-| 15 | Política de privacidad menciona GA y cookies | **FAIL** (texto legal pendiente) |
+| 15 | Política de privacidad menciona GA y cookies | PASS (añadido el 20-dic, aprobado por Sebastian) |
 | 16 | Modelo de consentimiento aprobado | PASS (opt-in, aprobado por Sebastian el 19-dic) |
 | 17 | GSC propietario / vínculo / sitemap | BLOCKED |
 | 18 | GTM publicado | PENDING (tras despliegue + Vista previa) |

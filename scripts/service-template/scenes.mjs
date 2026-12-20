@@ -123,6 +123,59 @@ export const sceneConfigs = {
   },
 };
 
+// Batch 1: same choreography as the pilot (timings and positions), different story.
+const reviewScene = ({ label, doc, rows, notes, chip }) => ({ label, parts: [
+  ['backdrop', { ring: { x: 14, y: -7, s: 15 } }],
+  ['doc', { x: 1.6, y: 1.6, w: 13.2, title: doc, at: 0, rows: rows.map((row, index) => ({ ...row, at: 900 + index * 450 })) }],
+  ['lens', { stops: [[6.2, 3.4], [6.2, 5.9], [6.2, 8.4], [6.2, 10.9]], at: 600, duration: 1900 }],
+  ['note', { x: 14.6, y: 7.4, w: 8.4, title: notes.title, items: notes.items, at: 2700 }],
+  ['chip', { x: 15.2, y: 3.4, label: chip.label, icon: chip.icon, at: 3300, tone: 'accent' }],
+] });
+const strategyScene = ({ label, hub, options, selected, chip }) => ({ label, parts: [
+  ['backdrop', { ring: { x: -5, y: 5, s: 13 } }],
+  ['hub', { x: 1.6, y: 5.6, icon: hub, at: 0, branches: ['M10 51 C 50 51, 50 12, 100 12', 'M10 51 C 50 51, 50 44, 100 44', 'M10 51 C 50 51, 50 76, 100 76'] }],
+  ['options', { x: 9.4, y: 1.4, w: 13.2, at: 700, selected, selectAt: 2600, items: options }],
+  ['cursor', { x: 19.4, y: 1.4 + selected * 3.7 + 3.1, fromX: 24, fromY: 15, at: 1800, duration: 800 }],
+  ['chip', { x: 1.2, y: 12.2, label: chip.label, icon: chip.icon, at: 3200 }],
+] });
+const guidanceScene = ({ label, plan, chip }) => ({ label, parts: [
+  ['backdrop', { ring: { x: 13, y: 6, s: 15 } }],
+  ['bubble', { x: 1.4, y: 1.4, w: 10.6, side: 'left', typing: true, lines: [78, 52], at: 0 }],
+  ['bubble', { x: 4.6, y: 5.4, w: 7.6, side: 'right', lines: [70], at: 1400 }],
+  ['plan', { x: 12.6, y: 1.6, w: 10, title: plan, at: 1700, tickAt: 2300, gap: 420, progress: 66, items: [{ state: 'done', w: 70 }, { state: 'done', w: 56 }, { state: 'next', w: 48 }] }],
+  ['chip', { x: 1.4, y: 11.4, label: chip.label, icon: chip.icon, at: 3400, tone: 'accent' }],
+] });
+
+Object.assign(sceneConfigs, {
+  'credit-monitoring-report': {
+    review: reviewScene({ label: 'A sample credit report is checked for recent changes; one new item is marked and the questions about it are noted.', doc: 'Recent Changes',
+      rows: [{ icon: 'accounts', w: 58, state: 'ok' }, { icon: 'search', w: 64, state: 'flag', tag: 'New' }, { icon: 'home', w: 50, state: 'ok' }, { icon: 'calendar', w: 60, state: 'ok' }],
+      notes: { title: 'Questions', items: ['Is this mine?', 'What changed?'] }, chip: { label: 'Change noticed', icon: 'bell' } }),
+    strategy: strategyScene({ label: 'Three monitoring options branch out; the scope that fits is chosen together and confirmed before enrolling.', hub: 'bell', selected: 1,
+      options: [{ icon: 'report', label: 'Report review', w: 70 }, { icon: 'bell', label: 'Activity updates', w: 56 }, { icon: 'chat', label: 'Follow-up questions', w: 64 }],
+      chip: { label: 'Scope confirmed first', icon: 'check' } }),
+    guidance: guidanceScene({ label: 'A conversation turns into a short list of what to watch, with the next review set.', plan: 'What to watch', chip: { label: 'Next review', icon: 'calendar' } }),
+  },
+  'update-personal-information-in-credit-bureaus': {
+    review: reviewScene({ label: 'The personal details on a sample report are compared; two details are marked to update and the points to confirm are noted.', doc: 'Personal Details',
+      rows: [{ icon: 'user', w: 58, state: 'ok' }, { icon: 'home', w: 66, state: 'flag', tag: 'Update' }, { icon: 'mail', w: 50, state: 'flag', tag: 'Update' }, { icon: 'building', w: 60, state: 'ok' }],
+      notes: { title: 'To confirm', items: ['Current address', 'Name spelling'] }, chip: { label: '2 details to update', icon: 'user' } }),
+    strategy: strategyScene({ label: 'The channels for each correction branch out; the bureau request is chosen, with accurate details only.', hub: 'route', selected: 0,
+      options: [{ icon: 'report', label: 'Bureau request', w: 70 }, { icon: 'home', label: 'Proof of address', w: 56 }, { icon: 'calendar', label: 'Follow-up', w: 64 }],
+      chip: { label: 'Accurate details only', icon: 'check' } }),
+    guidance: guidanceScene({ label: 'A conversation turns into a list of requests: two are sent and the next one is pending.', plan: 'Your requests', chip: { label: 'Next check-in', icon: 'calendar' } }),
+  },
+  'fraud-alert-system': {
+    review: reviewScene({ label: 'Recent credit activity is checked; an unknown inquiry and an unknown account are marked to verify.', doc: 'Credit Activity',
+      rows: [{ icon: 'search', w: 62, state: 'flag', tag: 'Unknown' }, { icon: 'accounts', w: 66, state: 'flag', tag: 'Unknown' }, { icon: 'home', w: 50, state: 'ok' }, { icon: 'user', w: 58, state: 'ok' }],
+      notes: { title: 'Questions', items: ['Did I apply?', 'Who do I contact?'] }, chip: { label: '2 items to verify', icon: 'shield' } }),
+    strategy: strategyScene({ label: 'Protective options branch out: fraud alert, credit freeze and an identity theft report; one is chosen together.', hub: 'shield', selected: 0,
+      options: [{ icon: 'bell', label: 'Fraud alert', w: 70 }, { icon: 'shield', label: 'Credit freeze', w: 56 }, { icon: 'report', label: 'Identity theft report', w: 64 }],
+      chip: { label: 'Official resources', icon: 'check' } }),
+    guidance: guidanceScene({ label: 'A conversation turns into ordered steps: two done, the next one pending, and a follow-up date set.', plan: 'Your steps', chip: { label: 'Follow-up date', icon: 'calendar' } }),
+  },
+});
+
 export const hasScenes = (slug) => Boolean(sceneConfigs[slug]);
 
 export const processScene = (slug, key, offset = 0) => {

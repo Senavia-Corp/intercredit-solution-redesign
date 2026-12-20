@@ -10,7 +10,7 @@
 ## Lotes sugeridos
 | Lote | Servicios | Nota |
 |---|---|---|
-| 1 | Credit Monitoring & Report · Update Personal Information · Fraud Alert System | Contenido educativo, bajo riesgo legal. |
+| 1 | Credit Monitoring & Report · Update Personal Information · Fraud Alert System | **Hecho (20-dic, PR #8).** Contenido educativo, bajo riesgo legal. Copy nuevo en inglés con `editorialStatus: 'review'`: falta el visto bueno de Sebastian. Piezas comunes en `content/shared.mjs`. |
 | 2 | Debts Negotiation · Corporate Credit Counseling · Establishing Credit for Foreign Investors | Requieren revisar alcance y lenguaje de deuda. |
 | 3 | Negotiation of Collection Accounts in Court · Add Existing Credit Cards to Credit History | **Bloqueados** hasta revisión legal: implicaciones judiciales y de "tradelines". |
 

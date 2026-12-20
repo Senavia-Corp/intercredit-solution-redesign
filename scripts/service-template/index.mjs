@@ -2,10 +2,13 @@
 // opted in) + validation. To move a service onto the template: add content/<slug>.mjs, give it an
 // A2 config in artwork.mjs (optional: without one the artwork column is left out) and set
 // designVariant 'master-v1'. Rollback = set it back to 'legacy'; URLs and data stay as they are.
+import creditMonitoring from './content/credit-monitoring-report.mjs';
 import creditRepair from './content/credit-repair.mjs';
+import fraudAlert from './content/fraud-alert-system.mjs';
+import updatePersonalInfo from './content/update-personal-information-in-credit-bureaus.mjs';
 import { validateServiceContent } from './schema.mjs';
 
-const registry = { 'credit-repair': creditRepair };
+const registry = Object.fromEntries([creditRepair, creditMonitoring, updatePersonalInfo, fraudAlert].map((content) => [content.slug, content]));
 
 export const serviceContent = (slug, context) => (registry[slug] ? validateServiceContent(registry[slug], context) : null);
 export { renderMasterService } from './sections.mjs';

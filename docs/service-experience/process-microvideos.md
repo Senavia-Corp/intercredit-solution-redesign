@@ -60,3 +60,10 @@ países), `stack` (documentos que se ordenan), `timeline` (hitos que avanzan).
 1. En `sceneConfigs` de `scenes.mjs`, la clave del slug con `review`, `strategy`, `guidance`: `label` (texto del
    `aria-label`) y `parts` (lista de componentes con posición y `at`).
 2. `npm run build` y revisar fotogramas a 1,3 s, 2,7 s y 5,2 s (script de evidencias `scenes.mjs`).
+
+## Estado
+- Credit Repair: implementado (piloto).
+- Lote 1 (Credit Monitoring & Report, Update Personal Information, Fraud Alert System): implementado el 20-dic con las
+  fábricas `reviewScene`, `strategyScene` y `guidanceScene` de `scenes.mjs`, adaptando las ideas de la tabla a los
+  componentes existentes (`doc`, `lens`, `options`, `cursor`, `plan`, `chip`).
+- Lotes 2 y 3: pendientes.

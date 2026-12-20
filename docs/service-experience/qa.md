@@ -23,6 +23,13 @@ Fecha: 20-dic-2026. Servidor estático local sobre `dist/`, Chromium (Playwright
 \* `npm run check` falla antes de commitear solo por el `?v=` del HTML frente a `HEAD` (trampa conocida);
 con ese valor igualado pasa completo.
 
+## Lote 1 (20-dic)
+`/services/credit-monitoring-report/`, `/services/update-personal-information-in-credit-bureaus/`, `/services/fraud-alert-system/`:
+títulos SEO de 58/59/54 caracteres; sin desbordes en 12 anchos; sin errores de consola; axe solo con los dos
+hallazgos globales previos; 1 tarjeta de reserva; JSON-LD Service + BreadcrumbList + FAQPage; capturas de
+secciones revisadas. Cada uno tiene A2, tres microvideos A3 (fábricas `reviewScene`/`strategyScene`/`guidanceScene`)
+y portada OG propia.
+
 ## NOT TESTED
 - Widget real de reservas (booking.intercreditsolution.com bloqueado aquí; se vio el respaldo telefónico).
 - Miniaturas de YouTube (i.ytimg.com bloqueado), UserWay.

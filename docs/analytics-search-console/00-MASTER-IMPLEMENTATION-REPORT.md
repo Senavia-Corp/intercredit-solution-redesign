@@ -4,13 +4,13 @@ InterCredit Solution · 19-dic-2026 · Rama `claude/project-thread-7vvhf7` (sobr
 
 ## Recomendación: **CONDITIONAL GO**
 El código puede fusionarse y desplegarse con el sitio: es inofensivo sin GTM publicado y no carga nada de Google sin consentimiento. **No publicar GTM** hasta cumplir las 3 condiciones que quedan:
-1. Párrafo de Google Analytics y cookies en la política de privacidad (FAIL hoy; texto legal).
+1. ~~Política de privacidad~~: párrafo de Google Analytics y cookies añadido el 20-dic (aprobado por Sebastian).
 2. ~~Modelo de consentimiento~~: opt-in aprobado por Sebastian el 19-dic.
 3. Sitio desplegado en producción (después del motor) y prueba con Vista previa de GTM + DebugView.
-4. Acceso de propietario en Search Console (para sitemap y vínculo con GA4).
+4. ~~Propietario en Search Console~~: resuelto el 20-dic; vínculo GA4↔GSC creado. Queda enviar el sitemap tras el despliegue.
 
 ## Resumen del checklist (16-FINAL-QA-CHECKLIST.md)
-PASS 15 · FAIL 1 · PENDING 3 · BLOCKED 1 · NOT APPLICABLE 1 (21 puntos).
+PASS 17 · FAIL 0 · PENDING 3 · BLOCKED 0 · NOT APPLICABLE 1 (21 puntos).
 
 ## Qué se hizo
 **Cuentas (01, 02)**
@@ -33,8 +33,6 @@ PASS 15 · FAIL 1 · PENDING 3 · BLOCKED 1 · NOT APPLICABLE 1 (21 puntos).
 ## Qué falta y quién
 | Pendiente | Quién |
 |---|---|
-| Texto de la política de privacidad | Sebastian + abogado |
-| Propietario en Search Console | Clienta |
 | Despliegue motor → sitio | Sebastian (OK explícito) |
 | Vista previa GTM, DebugView, publicar GTM | Senavia tras el despliegue, con OK |
 | booking_complete como evento clave | Tras la primera reserva |

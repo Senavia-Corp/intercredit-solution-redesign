@@ -5,10 +5,10 @@
 | Propiedad | sc-domain:intercreditsolution.com (dominio, verificada por DNS) | PASS |
 | Duplicados | No se creó ninguna propiedad nueva | PASS |
 | Registros DNS de verificación | No se tocaron | PASS |
-| Permiso de la cuenta de Senavia | Ve la propiedad, **no es propietaria** («Debes tener permisos de propietario») | BLOCKED |
+| Permiso de la cuenta de Senavia | Propietario delegado desde el 20-dic | PASS |
 | Resumen | «Procesando datos» (propiedad recién creada) | PENDING |
 | Sitemaps enviados | Ninguno | PENDING (tras el despliegue) |
-| Vínculo con GA4 | No existe; el selector de GA4 no lista el dominio | BLOCKED |
+| Vínculo con GA4 | Creado el 20-dic | PASS |
 | Inspección de URL | No hecha (el sitio nuevo no está en producción; inspeccionar el viejo no sirve) | PENDING |
 
 ## Dominio canónico

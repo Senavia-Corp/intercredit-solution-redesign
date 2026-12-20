@@ -37,3 +37,11 @@ el área de reserva de esta página no tiene widget; ver HIW-002.
 
 Cambiar textos de casillas, nombres de servicios (C3), contenido legal, rutas públicas existentes o la portada;
 comprar stock; publicar GTM.
+
+## Estado (20-dic, tras «aprobado» de Sebastian)
+
+Hecho en la rama `claude/project-thread-injqq0` (PR hacia `feat/booking-propio`, sin merge): HIW-003, 004, 005, 006, 007,
+008, 010, 011, 012 (sin la tabla de duraciones, D3), 013, 014, 015 (WebPage + BreadcrumbList + FAQPage), 019
+(`npm run e2e:hiw`, 7 pruebas). Pendiente: HIW-001 (D2–D8, abogado), 002 (motor en producción), 009 (sitemap: llega
+con el PR #7), 016 (OG, tarea de todo el sitio), 017–018 (analítica: cuando entre el PR #7), 020 (medición en
+dispositivos reales), 021–024.

@@ -312,9 +312,8 @@
 
   // Phones: the site's bottom bar steps aside while the booking card is on screen; the widget brings its own docked
   // bar and the phone in its footer.
-  // Only the native widget docks its own bar: with OnceHub the site's bar stays.
   const bookingCard = document.getElementById('book-consultation');
-  if (bookingCard && siteBar && bookingCard.querySelector('[data-booking-widget]') && 'IntersectionObserver' in window) {
+  if (bookingCard && siteBar && 'IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => setBarAway('booking', entry.isIntersecting)).observe(bookingCard);
   }
 

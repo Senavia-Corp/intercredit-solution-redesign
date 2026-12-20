@@ -44,11 +44,26 @@ const DISCLAIMER = /depend on your individual situation/;
 
 const failures = [];
 const files = [...walk('dist'), ...walk('scripts')].filter((file) => TEXT_FILES.has(extname(file)));
-for (const file of files) {
+// While the native engine is finished the site books through OnceHub (Sebastian, 20-dic): BOOKING_PROVIDER in
+// build-pages.mjs. Then every booking card must hold exactly one OnceHub scheduler with the link and the phone.
+const PROVIDER = readFileSync('scripts/build-pages.mjs', 'utf8').match(/const BOOKING_PROVIDER = '(\w+)'/)?.[1] ?? 'native';
+const ONCEHUB = PROVIDER === 'oncehub';
+if (ONCEHUB) {
+  for (const file of files.filter((path) => path.startsWith('dist') && path.endsWith('.html'))) {
+    const html = readFileSync(file, 'utf8');
+    if (!html.includes('id="book-consultation"')) continue;
+    const card = anchorTarget(html);
+    const schedulers = (card.match(/id="SOIDIV_InterCreditSolution"/g) ?? []).length;
+    if (schedulers !== 1 || (html.match(/id="SOIDIV_InterCreditSolution"/g) ?? []).length !== 1) failures.push(`${file}: want one OnceHub scheduler inside the #book-consultation card`);
+    if (!card.includes(`href="${PHONE_HREF}"`) || !card.includes('https://go.oncehub.com/InterCreditSolution')) failures.push(`${file}: the OnceHub card needs the booking-page link and the phone`);
+    if (!DISCLAIMER.test(html)) failures.push(`${file}: no «…depend on your individual situation» disclaimer near the booking card (CROA)`);
+  }
+}
+for (const file of ONCEHUB ? [] : files) {
   if (/oncehub/i.test(readFileSync(file, 'utf8'))) failures.push(`oncehub found in ${file}`);
 }
 
-for (const file of files.filter((path) => path.startsWith('dist') && path.endsWith('.html'))) {
+for (const file of files.filter((path) => !ONCEHUB && path.startsWith('dist') && path.endsWith('.html'))) {
   const html = readFileSync(file, 'utf8');
   const containers = widgetContainers(html);
   if (html.includes('id="book-consultation"') && !containers.length) failures.push(`${file}: id="book-consultation" without data-booking-widget`);
@@ -95,6 +110,7 @@ try {
 } catch (error) {
   failures.push(`dist/assets/site.js does not parse: ${error.message}`);
 }
+if (ONCEHUB && !siteJs.includes('cdn.oncehub.com/mergedjs/so.js')) failures.push('dist/assets/site.js does not load the OnceHub script');
 if (!siteJs.includes('BOOKING_LIVE')) failures.push('dist/assets/site.js has no BOOKING_LIVE switch');
 if (!siteJs.includes(WIDGET_URL)) failures.push(`dist/assets/site.js does not load ${WIDGET_URL}`);
 if (!/layout: 'split'/.test(siteJs) || !/mode: 'inline'/.test(siteJs)) failures.push("dist/assets/site.js does not mount with mode: 'inline' and layout: 'split'");
@@ -109,4 +125,4 @@ if (failures.length) {
   console.error(`FAIL: booking block\n${failures.map((failure) => `  - ${failure}`).join('\n')}`);
   process.exit(1);
 }
-console.log('PASS: no OnceHub; every booking page has one widget container with the phone fallback inside the #book-consultation card, no length/language radios and the CROA disclaimer; Terms §20 has id="sms"; one scroll-padding-top; site.js mounts the split widget behind BOOKING_LIVE without remounting; /admin redirects to the portal and every page links it.');
+console.log(ONCEHUB ? 'PASS (OnceHub provisional): one OnceHub scheduler with link, phone and CROA disclaimer per booking card; native widget code kept behind BOOKING_LIVE.' : 'PASS: no OnceHub; every booking page has one widget container with the phone fallback inside the #book-consultation card, no length/language radios and the CROA disclaimer; Terms §20 has id="sms"; one scroll-padding-top; site.js mounts the split widget behind BOOKING_LIVE without remounting; /admin redirects to the portal and every page links it.');

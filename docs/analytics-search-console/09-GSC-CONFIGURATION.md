@@ -7,9 +7,9 @@
 | Registros DNS de verificación | No se tocaron | PASS |
 | Permiso de la cuenta de Senavia | Propietario delegado desde el 20-dic | PASS |
 | Resumen | «Procesando datos» (propiedad recién creada) | PENDING |
-| Sitemaps enviados | Ninguno | PENDING (tras el despliegue) |
+| Sitemaps enviados | sitemap.xml enviado el 20-dic: Correcto, 17 páginas | PASS |
 | Vínculo con GA4 | Creado el 20-dic | PASS |
-| Inspección de URL | No hecha (el sitio nuevo no está en producción; inspeccionar el viejo no sirve) | PENDING |
+| Inspección de URL | 20-dic: indexación pedida para /, /services/, /services/credit-repair/, /services/debts-negotiation/, /about-us/, /contact-us/ y /how-it-works/ (esta última aún no indexada) | PASS |
 
 ## Dominio canónico
 - Canónico: **https://www.intercreditsolution.com/** (con barra final, `trailingSlash` en Vercel).

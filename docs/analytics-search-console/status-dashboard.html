@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>InterCredit · Estado de analítica y Search Console</title>
+<style>
+:root{--ink:#14202b;--mute:#5b6b78;--line:#e3e8ec;--pass:#1f7a4d;--fail:#b42318;--pend:#8a5a00;--block:#6b3fa0;--na:#5b6b78}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:#f6f8fa}
+main{max-width:980px;margin:0 auto;padding:32px 20px}
+h1{font-size:24px;margin:0 0 4px}.sub{color:var(--mute);margin:0 0 24px}
+.verdict{background:#fff;border:1px solid var(--line);border-left:6px solid var(--pend);border-radius:10px;padding:16px 20px;margin-bottom:24px}
+.verdict b{font-size:18px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:28px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}
+.tile .n{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}.tile .l{color:var(--mute);font-size:13px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:28px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mute);font-weight:600;background:#fafbfc}
+.s{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap;color:#fff}
+.PASS{background:var(--pass)}.FAIL{background:var(--fail)}.PENDING{background:var(--pend)}.BLOCKED{background:var(--block)}.NA{background:var(--na)}
+h2{font-size:17px;margin:0 0 10px}
+</style>
+</head>
+<body>
+<main>
+<h1>Analítica y Search Console · InterCredit Solution</h1>
+<p class="sub">Estado al 19-dic-2026. Datos de la auditoría real; sin porcentajes estimados. Detalle en 00-MASTER-IMPLEMENTATION-REPORT.md.</p>
+<div class="verdict"><b>CONDITIONAL GO</b><br>El código puede ir con el sitio. GTM no se publica hasta: despliegue con Vista previa.</div>
+<div class="tiles">
+<div class="tile"><div class="n">17</div><div class="l">PASS</div></div>
+<div class="tile"><div class="n">0</div><div class="l">FAIL</div></div>
+<div class="tile"><div class="n">3</div><div class="l">PENDING</div></div>
+<div class="tile"><div class="n">0</div><div class="l">BLOCKED</div></div>
+<div class="tile"><div class="n">1</div><div class="l">NOT APPLICABLE</div></div>
+<div class="tile"><div class="n">7/7</div><div class="l">pruebas e2e sobre dist</div></div>
+</div>
+<h2>Puntos del checklist</h2>
+<table>
+<thead><tr><th>#</th><th>Punto</th><th>Estado</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Un solo contenedor (GTM-MPLLV5F6)</td><td><span class="s PASS">PASS</span></td></tr>
+<tr><td>2</td><td>Sin gtag.js directo ni duplicados</td><td><span class="s PASS">PASS</span></td></tr>
+<tr><td>3</td><td>GTM solo tras consentimiento y solo en www</td><td><span class="s PASS">PASS</span></td></tr>
+<tr><td>4</td><td>Consent Mode v2 por defecto denegado</td><td><span class="s PASS">PASS</span></td></tr>
+<tr><td>5</td><td>Retirar consentimiento borra _ga</td><td><span class="s PASS">PASS</span></td></tr>
+<tr><td>6</td><td>Lista blanca de eventos y parámetros</td><td><span class="s PASS">PASS</span></td></tr>
+<tr><td>7</td><td>Sin datos personales ni ids de reserva</td><td><span class="s PASS">PASS</span></td></tr>
+<tr><td>8</td><td>/booking/manage/ sin analítica</td><td><span class="s PASS">PASS</span></td></tr>
+<tr><td>9</td><td>Canonical y og:url en www</td><td><span class="s PASS">PASS</span></td></tr>
+<tr><td>10</td><td>sitemap.xml y robots.txt</td><td><span class="s PASS">PASS</span></td></tr>
+<tr><td>11</td><td>Casillas legales sin cambios</td><td><span class="s PASS">PASS</span></td></tr>
+<tr><td>12</td><td>Diseño sin cambios salvo el banner</td><td><span class="s PASS">PASS</span></td></tr>
+<tr><td>13</td><td>GA4: zona horaria, redacción, medición mejorada, dimensiones</td><td><span class="s PASS">PASS</span></td></tr>
+<tr><td>14</td><td>GA4: Signals, Ads y datos de usuario apagados</td><td><span class="s PASS">PASS</span></td></tr>
+<tr><td>15</td><td>Política de privacidad menciona GA y cookies (20-dic)</td><td><span class="s PASS">PASS</span></td></tr>
+<tr><td>16</td><td>Modelo de consentimiento aprobado (opt-in, 19-dic)</td><td><span class="s PASS">PASS</span></td></tr>
+<tr><td>17</td><td>Search Console: propietario y vínculo GA4 (20-dic); sitemap tras el despliegue</td><td><span class="s PASS">PASS</span></td></tr>
+<tr><td>18</td><td>GTM publicado</td><td><span class="s PENDING">PENDING</span></td></tr>
+<tr><td>19</td><td>booking_complete como evento clave</td><td><span class="s PENDING">PENDING</span></td></tr>
+<tr><td>20</td><td>DebugView y Tag Assistant</td><td><span class="s PENDING">PENDING</span></td></tr>
+<tr><td>21</td><td>Google Ads</td><td><span class="s NA">NOT APPLICABLE</span></td></tr>
+</tbody>
+</table>
+<h2>Identificadores</h2>
+<table>
+<tbody>
+<tr><th>GA4</th><td>Propiedad 571073499 · flujo 16587089808 · G-1G52C47BTK</td></tr>
+<tr><th>GTM principal</th><td>GTM-MPLLV5F6 (cuenta 6439227023, contenedor 328660111) · 34 elementos en el espacio de trabajo, sin publicar</td></tr>
+<tr><th>No instalado</th><td>GTM-PSCDNZ88 (Google tag del flujo; duplicaría)</td></tr>
+<tr><th>Search Console</th><td>sc-domain:intercreditsolution.com · propietario delegado · vinculado a GA4</td></tr>
+</tbody>
+</table>
+<h2>No verificado</h2>
+<p>Producción, dispositivos reales, Safari iOS, lector de pantalla, UserWay real junto al banner, Vista previa de GTM, DebugView, eventos del widget en vivo.</p>
+</main>
+</body>
+</html>

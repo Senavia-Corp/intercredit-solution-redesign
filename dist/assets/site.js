@@ -1,5 +1,9 @@
 (() => {
-  // Services mega menu: opens on hover, keyboard focus or click; a click pins it open.
+  // Header menus (Services, Resources, language) open with a click, Enter or ArrowDown, never on hover, and only one
+  // is open at a time: each announces itself with a 'site:menu' event and the others close.
+  const announceMenu = (id) => document.dispatchEvent(new CustomEvent('site:menu', { detail: id }));
+
+  // Services mega menu.
   const solutionsNavigation = document.getElementById('solutions-navigation');
   const solutionsToggle = document.getElementById('solutions-toggle');
   const solutionsDropdown = document.getElementById('solutions-dropdown');
@@ -7,32 +11,16 @@
     // Closed state is handled in CSS (visibility), so the open/close transition can run.
     solutionsDropdown.hidden = false;
     solutionsDropdown.inert = true;
-    const hover = window.matchMedia('(hover: hover) and (pointer: fine)');
-    let pinned = false;
-    let closeTimer;
-    let quiet = false;
     const isOpen = () => solutionsDropdown.hasAttribute('data-open');
     const setSolutionsOpen = (open) => {
-      clearTimeout(closeTimer);
       solutionsDropdown.toggleAttribute('data-open', open);
       // inert takes the closed panel out of the tab order at once, without waiting for the fade.
       solutionsDropdown.inert = !open;
       solutionsToggle.setAttribute('aria-expanded', String(open));
-      if (!open) pinned = false;
+      if (open) announceMenu('services');
     };
-    solutionsToggle.addEventListener('click', () => {
-      if (isOpen() && pinned) setSolutionsOpen(false);
-      else { setSolutionsOpen(true); pinned = true; }
-    });
-    solutionsNavigation.addEventListener('pointerenter', () => { if (hover.matches) setSolutionsOpen(true); });
-    solutionsNavigation.addEventListener('pointerleave', () => {
-      if (!hover.matches || pinned || solutionsNavigation.contains(document.activeElement)) return;
-      // Short delay so a diagonal move towards the panel does not close it.
-      closeTimer = setTimeout(() => setSolutionsOpen(false), 140);
-    });
-    solutionsToggle.addEventListener('focus', () => {
-      if (!quiet && solutionsToggle.matches(':focus-visible')) setSolutionsOpen(true);
-    });
+    document.addEventListener('site:menu', (event) => { if (event.detail !== 'services' && isOpen()) setSolutionsOpen(false); });
+    solutionsToggle.addEventListener('click', () => setSolutionsOpen(!isOpen()));
     solutionsToggle.addEventListener('keydown', (event) => {
       if (event.key === 'ArrowDown') {
         event.preventDefault();
@@ -43,9 +31,7 @@
     solutionsNavigation.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && isOpen()) {
         setSolutionsOpen(false);
-        quiet = true;
         solutionsToggle.focus();
-        quiet = false;
       }
     });
     solutionsNavigation.addEventListener('focusout', (event) => {
@@ -62,6 +48,7 @@
 
     // Goals are vertical tabs: hover, focus or click shows that goal's services.
     const tabs = [...solutionsDropdown.querySelectorAll('[role="tab"]')];
+    const hover = window.matchMedia('(hover: hover) and (pointer: fine)');
     let intent;
     const selectGoal = (tab) => {
       tabs.forEach((other) => {
@@ -89,18 +76,59 @@
     });
   }
 
+  // Small header dropdowns (Resources, language): a button and a list of links (disclosure pattern).
+  document.querySelectorAll('[data-dd]').forEach((dd, index) => {
+    const button = dd.querySelector('button');
+    const panel = dd.querySelector('.nav-dd-panel');
+    if (!button || !panel) return;
+    const id = `dd-${index}`;
+    const links = () => [...panel.querySelectorAll('a')];
+    panel.inert = true;
+    const isOpen = () => panel.hasAttribute('data-open');
+    const setOpen = (open) => {
+      panel.toggleAttribute('data-open', open);
+      panel.inert = !open;
+      button.setAttribute('aria-expanded', String(open));
+      if (open) announceMenu(id);
+    };
+    document.addEventListener('site:menu', (event) => { if (event.detail !== id && isOpen()) setOpen(false); });
+    button.addEventListener('click', () => setOpen(!isOpen()));
+    button.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown') { event.preventDefault(); event.stopPropagation(); setOpen(true); links()[0]?.focus(); }
+    });
+    dd.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) { setOpen(false); button.focus(); return; }
+      const items = links();
+      const at = items.indexOf(document.activeElement);
+      if (at < 0 || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const next = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: items.length - 1 }[event.key];
+      items[(next + items.length) % items.length].focus();
+    });
+    dd.addEventListener('focusout', (event) => { if (!dd.contains(event.relatedTarget)) setOpen(false); });
+    panel.addEventListener('mousedown', (event) => event.preventDefault());
+    document.addEventListener('click', (event) => { if (!dd.contains(event.target) && isOpen()) setOpen(false); });
+  });
+
   // Mobile navigation drawer
   const mobileNavigation = document.getElementById('mobile-navigation');
   const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
   const mobileMenuClose = document.getElementById('mobile-menu-close');
   if (mobileNavigation && mobileMenuToggle && mobileMenuClose) {
     const background = [...document.body.children].filter((element) => element !== mobileNavigation && element.tagName !== 'SCRIPT');
-    const isOpen = () => !mobileNavigation.classList.contains('hidden');
+    const isOpen = () => !mobileNavigation.classList.contains('hidden') && !mobileNavigation.hasAttribute('data-closing');
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let closing;
     const setMobileNavigation = (open, restoreFocus = true) => {
-      mobileNavigation.classList.toggle('hidden', !open);
+      clearTimeout(closing);
+      if (open) mobileNavigation.classList.remove('hidden');
+      // Slides out for 200 ms before it is hidden (at once when reduced motion is asked for).
+      mobileNavigation.toggleAttribute('data-closing', !open);
+      if (!open) closing = setTimeout(() => { mobileNavigation.classList.add('hidden'); mobileNavigation.removeAttribute('data-closing'); }, calm.matches ? 0 : 200);
       mobileMenuToggle.setAttribute('aria-expanded', String(open));
       document.body.classList.toggle('overflow-hidden', open);
       background.forEach((element) => { element.inert = open; });
+      setBarAway('menu', open);
       if (open) mobileMenuClose.focus();
       else if (restoreFocus) mobileMenuToggle.focus();
     };
@@ -118,26 +146,47 @@
     desktop.addEventListener?.('change', (event) => {
       if (event.matches && isOpen()) setMobileNavigation(false, false);
     });
+    // Coming back with the browser's Back button (page cache) never shows a menu left open.
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted && isOpen()) setMobileNavigation(false, false);
+    });
   }
 
-  // Hero background video: started here so reduced-motion users never see it move.
+  // Hero video (one element: background from 1024px, a 16:9 clip under the header below it). Started here, not with
+  // the autoplay attribute, so it never moves for reduced motion or Save-Data / 2G visitors: they keep the poster and
+  // a working play button. It pauses while off screen and resumes only if the visitor had not paused it. Nothing here
+  // reloads or seeks, so scrolling, resizing, the menu and the header never restart it.
   const heroVideo = document.getElementById('hero-background-video');
   const heroVideoToggle = document.getElementById('hero-video-toggle');
   const heroVideoToggleIcon = document.getElementById('hero-video-toggle-icon');
   if (heroVideo && heroVideoToggle && heroVideoToggleIcon) {
+    const connection = navigator.connection || {};
+    const lightData = connection.saveData === true || /(^|-)2g$/.test(connection.effectiveType || '');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let wanted = !reducedMotion.matches && !lightData; // false once the visitor pauses, true once they press play
+    let onScreen = true;
     const syncHeroVideoState = () => {
       const playing = !heroVideo.paused;
       heroVideoToggleIcon.textContent = playing ? 'pause' : 'play_arrow';
-      heroVideoToggle.setAttribute('aria-label', playing ? 'Pause background video' : 'Play background video');
+      heroVideoToggle.setAttribute('aria-label', playing ? 'Pause the office video' : 'Play the office video');
     };
+    const playHero = () => heroVideo.play().catch(syncHeroVideoState);
     heroVideo.addEventListener('play', syncHeroVideoState);
     heroVideo.addEventListener('pause', syncHeroVideoState);
     syncHeroVideoState();
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) heroVideo.play().catch(() => {});
+    if (wanted) playHero();
     heroVideoToggle.addEventListener('click', () => {
-      if (heroVideo.paused) heroVideo.play().catch(() => {});
+      wanted = heroVideo.paused;
+      if (wanted) playHero();
       else heroVideo.pause();
     });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        onScreen = entry.isIntersecting;
+        if (!onScreen) { if (!heroVideo.paused) heroVideo.pause(); }
+        else if (wanted && heroVideo.paused) playHero();
+      }, { threshold: 0.15 }).observe(heroVideo);
+    }
   }
 
   const playIcon = '<span class="testimonial-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>';
@@ -181,7 +230,95 @@
     });
   }
 
-  // Online booking: the third-party calendar script loads only when its block is near the screen.
+  // Header and phone bar while scrolling. One passive scroll listener, at most one update per frame.
+  //  · Every width: past 48px the header gets its «scrolled» look (shadow); it drops it again under 8px, so the
+  //    look does not flicker around one threshold.
+  //  · From 1280 (desktop menu): the header tucks into its 60px compact bar (site.css, transform only).
+  //  · Below 1280: it slides away after 10px of reading down and comes back after 10px of scrolling up. It stays
+  //    while the menu is open, while something in it has keyboard focus, and while a text field has focus (the
+  //    on-screen keyboard scrolls the page by itself).
+  //  · Phones: the bottom bar steps aside while the booking card is on screen, while a text field has focus and
+  //    while the menu is open. While away it is inert, and site.css hides it once it has slid out.
+  const siteHeader = document.querySelector('[data-site-header]');
+  const siteBar = document.querySelector('[data-site-bar]');
+  const menuPanel = document.getElementById('mobile-navigation');
+  const isTyping = () => !!document.activeElement?.matches?.('input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]), textarea, select, [contenteditable=""], [contenteditable="true"]');
+  const menuOpen = () => !!menuPanel && !menuPanel.classList.contains('hidden');
+  const barReasons = new Set();
+  const setBarAway = (reason, away) => {
+    if (!siteBar) return;
+    if (away) barReasons.add(reason); else barReasons.delete(reason);
+    const off = barReasons.size > 0;
+    siteBar.toggleAttribute('data-off', off);
+    siteBar.inert = off;
+  };
+  if (siteHeader) {
+    const desktop = window.matchMedia('(min-width: 1280px)');
+    const utilityBar = document.querySelector('.utility-bar');
+    const SCROLLED_ON = 48;
+    const SCROLLED_OFF = 8;
+    const TRAVEL = 10;
+    let anchorY = Math.max(0, window.scrollY);
+    let scrolled = false;
+    let hidden = false;
+    let queued = false;
+    const apply = () => {
+      siteHeader.classList.toggle('is-scrolled', scrolled);
+      siteHeader.classList.toggle('is-compact', scrolled && desktop.matches);
+      siteHeader.classList.toggle('is-hidden', hidden);
+      siteHeader.dataset.state = hidden ? 'hidden' : scrolled ? (desktop.matches ? 'compact' : 'scrolled') : 'top';
+    };
+    const update = () => {
+      queued = false;
+      const y = Math.max(0, window.scrollY);
+      if (!scrolled && y > SCROLLED_ON) scrolled = true;
+      else if (scrolled && y < SCROLLED_OFF) scrolled = false;
+      // Until the header has left its place in the page it never hides (the top of the page is always whole).
+      // (offsetTop of a stuck sticky element moves with it, so measure from the bar above it.)
+      const nearTop = y <= (utilityBar ? utilityBar.offsetHeight : 0) + siteHeader.offsetHeight;
+      if (desktop.matches || nearTop || menuOpen() || siteHeader.contains(document.activeElement)) {
+        hidden = false;
+        anchorY = y;
+      } else if (isTyping()) {
+        anchorY = y;
+      } else if (y - anchorY > TRAVEL) {
+        hidden = true;
+        anchorY = y;
+      } else if (anchorY - y > TRAVEL) {
+        hidden = false;
+        anchorY = y;
+      } else if ((hidden && y > anchorY) || (!hidden && y < anchorY)) {
+        // Still travelling the same way: measure the next turn from the furthest point.
+        anchorY = y;
+      }
+      apply();
+    };
+    const queue = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', queue, { passive: true });
+    desktop.addEventListener?.('change', queue);
+    // Tabbing back into a hidden header brings it back.
+    siteHeader.addEventListener('focusin', () => { if (hidden) { hidden = false; apply(); } });
+    update();
+  }
+  if (siteBar) {
+    const phone = window.matchMedia('(max-width: 639px)');
+    document.addEventListener('focusin', () => setBarAway('typing', phone.matches && isTyping()));
+    document.addEventListener('focusout', () => setTimeout(() => setBarAway('typing', phone.matches && isTyping()), 0));
+  }
+
+  // Phones: the site's bottom bar steps aside while the booking card is on screen; the widget brings its own docked
+  // bar and the phone in its footer.
+  const bookingCard = document.getElementById('book-consultation');
+  if (bookingCard && siteBar && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => setBarAway('booking', entry.isIntersecting)).observe(bookingCard);
+  }
+
+  // Online booking while the native engine is finished: OnceHub (ScheduleOnce), as on the live site. Its script
+  // loads only when the calendar is near the screen.
   const scheduler = document.getElementById('SOIDIV_InterCreditSolution');
   if (scheduler) {
     let requested = false;
@@ -198,6 +335,91 @@
       }, { rootMargin: '800px 0px' });
       nearby.observe(scheduler);
     } else loadScheduler();
+  }
+
+  // Online booking: SENAVIA's booking engine, in its two-column layout (layout 'split', inline only). The widget is
+  // imported only when the card is near the screen and mounts over the phone fallback inside [data-booking-widget];
+  // if it cannot load, the fallback stays. Length and language change inside the widget, which keeps what was typed,
+  // so the page never mounts it again. To revert to the phone only: BOOKING_LIVE = false (nothing is imported).
+  const BOOKING_LIVE = true;
+  const WIDGET_URL = 'https://booking.intercreditsolution.com/widget/v1/booking-widget.js';
+  const bookingBox = document.querySelector('[data-booking-widget]');
+  if (bookingBox && BOOKING_LIVE) {
+    // Only the real domain books for real. Previews show sample times, unless ?booking=live (the smoke test).
+    const productionHost = ['intercreditsolution.com', 'www.intercreditsolution.com'].includes(location.hostname);
+    const demo = !productionHost && new URLSearchParams(location.search).get('booking') !== 'live';
+    // In demo the engine is not asked, so the widget would fall back to its neutral sample form (a required «Company
+    // name» and no checkboxes). The preview has to look like the real form for the usability test (spec §9.5): the
+    // same fields and the 2 checkboxes, with the texts of the engine's consent-texts.ts (version '2026-12-19').
+    // Only the demo uses these; the real form always gets its texts from the engine.
+    // Per length and language, the names and minutes of the engine's seed (seed-intercredit-prod.sql), so the demo
+    // shows 15 · 30 · 60 and no «free» (spec §8). The engine merges these over DEMO_EVENT_TYPE in its split mode.
+    const DEMO_EVENT_TYPES = Object.fromEntries([15, 30, 60].map((min) => ['consultation-' + min, {
+      en: { name: min + '-Minute Consultation', durationMinutes: min },
+      es: { name: 'Consulta de ' + min + ' minutos', durationMinutes: min },
+    }]));
+    const DEMO_EVENT_TYPE = {
+      questions: [{ id: 'message', label: 'Note', type: 'textarea', required: false, maxLength: 1000 }],
+      consent: {
+        version: 'demo', smsEnabled: true, termsRequired: true,
+        links: { privacy: '/privacy-policy/', terms: '/terms-and-conditions/', smsTerms: '/terms-and-conditions/#sms' },
+        en: {
+          smsLead: 'Appointment & Support Texts · Optional.',
+          sms: 'I agree to receive texts from InterCredit Solution LLC at this number about my appointments and support requests. '
+            + 'Message frequency may vary. Message and data rates may apply. Reply STOP to opt out or HELP for help. '
+            + 'Consent is not required to book or purchase services. {privacy}Privacy Policy{/privacy} · {smsTerms}Terms{/smsTerms}',
+          termsLead: 'Privacy & Terms · Required.',
+          terms: "I have read InterCredit Solution's {privacy}Privacy Policy{/privacy} and {terms}Terms and Conditions{/terms}.",
+        },
+        es: {
+          smsLead: 'Mensajes de texto de citas y atención · Opcional.',
+          sms: 'Acepto recibir mensajes de texto de InterCredit Solution LLC en este número sobre mis citas y solicitudes de ayuda. '
+            + 'La frecuencia de los mensajes puede variar. Pueden aplicarse tarifas de mensajes y datos. Responda STOP para darse de baja o HELP para obtener ayuda. '
+            + 'Puede reservar y contratar servicios sin aceptar estos mensajes. '
+            + '{privacy}Política de privacidad{/privacy} (en inglés) · {smsTerms}Términos{/smsTerms} (en inglés)',
+          termsLead: 'Privacidad y Términos · Obligatorio.',
+          terms: 'He leído la {privacy}Política de privacidad{/privacy} (en inglés) y los {terms}Términos y condiciones{/terms} (en inglés) de InterCredit Solution.',
+        },
+      },
+    };
+    // The widget's docked bar (.bws-dock) carries [hidden] whenever it is not shown. body.bw-dock-on lifts the UserWay button
+    // above it (site.css). Read from the bar itself, so the page does not depend on the widget setting the class;
+    // if the widget sets it too, both agree.
+    const watchDock = () => {
+      const sync = () => document.body.classList.toggle('bw-dock-on', !!bookingBox.querySelector('.bws-dock:not([hidden])'));
+      new MutationObserver(sync).observe(bookingBox, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
+      sync();
+    };
+    const showWidget = () => import(WIDGET_URL)
+      .then(({ mount }) => mount(bookingBox, {
+        tenant: 'intercredit',
+        mode: 'inline',
+        layout: 'split',
+        eventTypes: ['consultation-15', 'consultation-30', 'consultation-60'],
+        eventType: 'consultation-30',
+        langs: ['en', 'es'],
+        lang: document.documentElement.lang,
+        defaultCountry: 'US',
+        requirePhone: true,
+        demo,
+        demoEventType: DEMO_EVENT_TYPE,
+        demoEventTypes: DEMO_EVENT_TYPES,
+        fallbackUrl: 'tel:+17862205838',
+        fallbackLabel: 'Call (786) 220-5838',
+      }))
+      .then(() => {
+        // The widget sizes itself from here on: the height reserved for the fallback would leave a gap under the
+        // shorter confirmation.
+        bookingBox.classList.remove('booking-mount-fallback');
+        watchDock();
+      })
+      .catch((error) => console.warn(error?.name || 'Error'));
+    if ('IntersectionObserver' in window) {
+      const nearby = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) { nearby.disconnect(); showWidget(); }
+      }, { rootMargin: '800px 0px' });
+      nearby.observe(bookingBox);
+    } else showWidget();
   }
 
   // Carousels are native scroll-snap rows; the arrows only scroll them.

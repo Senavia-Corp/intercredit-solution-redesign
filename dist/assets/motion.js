@@ -119,18 +119,7 @@
   window.addEventListener('pageshow', event => {
     if (event.persisted) reset();
   });
-  // Single passive scroll listener, only toggles state at the threshold.
-  const header = document.querySelector('header.sticky');
-  let scrolled;
-  const updateHeader = () => {
-    const next = scrollY > 24;
-    if (next !== scrolled) {
-      header?.classList.toggle('is-scrolled', next);
-      scrolled = next;
-    }
-  };
-  updateHeader();
-  window.addEventListener('scroll', updateHeader, { passive: true });
+  // The header's scroll states (compact, hide on scroll down) live in site.js with the rest of the navigation.
 
   // Native details semantics retained; a short measured-height transition only on click.
   document.querySelectorAll('#faq details').forEach(details => {

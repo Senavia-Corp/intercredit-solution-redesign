@@ -140,6 +140,10 @@ ${textLink('More media appearances', '/about-us/#media', true)}
 };
 
 // ---------- 06 Journey (stage navigator; the active stage comes from the catalogue) ----------
+// Stage photos: image bank with known origin only (AI by the client, Unsplash, Pexels). Illustrative:
+// nobody shown is presented as a client or team member. Sources in docs/service-experience/README.md.
+const STAGE_PHOTOS = ['understand', 'correct', 'resolve', 'protect', 'grow'];
+
 export const journey = ({ service, content, ui }) => {
   if (!content.journey) return '';
   const active = service.stage;
@@ -153,10 +157,15 @@ ${eyebrow('A clearer financial path')}
 <div class="st-head-aside"><p>${esc(content.journey.body)}</p>${textLink(content.journey.link.label, content.journey.link.href)}</div>
 </div>
 <ol class="st-stages" aria-label="The five stages of the InterCredit journey">
-${ui.stages.map((stage, index) => `<li class="st-stage${index === active ? ' is-active' : ''}"${index === active ? ' aria-current="step"' : ''} style="--t:${index / 4}">
-<span class="st-stage-node" aria-hidden="true">0${index + 1}</span>
-<span class="st-stage-text"><span class="st-stage-name">${stage}</span>${index === active ? `<span class="st-stage-tag">This service · Stage 0${index + 1}</span><span class="st-stage-desc">${esc(ui.stageText[index])}</span>` : `<span class="sr-only">: ${esc(ui.stageText[index])}</span>`}</span>
-</li>`).join('\n')}
+${ui.stages.map((stage, index) => {
+  const photo = STAGE_PHOTOS[index];
+  const n = `0${index + 1}`;
+  const isActive = index === active;
+  return `<li class="st-stage${isActive ? ' is-active' : ''}"${isActive ? ' aria-current="step"' : ''} style="--t:${index / 4}">
+<div class="st-stage-media"><img alt="" decoding="async" height="540" loading="lazy" sizes="(min-width: 1024px) 18vw, (min-width: 640px) 40vw, 112px" src="/assets/stages/stage-${n}-${photo}-720.webp" srcset="/assets/stages/stage-${n}-${photo}-440.webp 440w, /assets/stages/stage-${n}-${photo}-720.webp 720w" width="720"/><span class="st-stage-node" aria-hidden="true">${n}</span></div>
+<div class="st-stage-text">${isActive ? `<span class="st-stage-tag">This service · Stage ${n}</span>` : `<span class="st-stage-num">Stage ${n}</span>`}<h3 class="st-stage-name">${stage}</h3><p class="st-stage-desc">${esc(ui.stageText[index])}</p></div>
+</li>`;
+}).join('\n')}
 </ol>
 </div>
 </section>`;

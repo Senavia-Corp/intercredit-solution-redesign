@@ -54,3 +54,16 @@ sin cambios en su HTML.
   (`loop:false`) y sin botón de pausa (dura < 5 s, WCAG 2.2.2 no lo exige).
 - **A3 escenas de proceso**: HTML/CSS, se reproducen una vez al entrar al 25 % en pantalla.
 - `prefers-reduced-motion: reduce` → todo se muestra en su estado final.
+
+## Fotos de etapas («Where this service fits»)
+
+Banco del proyecto, solo origen conocido (ninguna de las 9 «stock» sin procedencia). Ilustrativas: nadie se
+presenta como cliente ni equipo. 4:3, WebP 440 y 720 px en `dist/assets/stages/`.
+
+| Etapa | Archivo del banco | Origen |
+|---|---|---|
+| 01 Understand | `con-personas/pareja-sonriendo-portatil-vista-mar.jpg` | IA (clienta) |
+| 02 Correct | `sin-personas/manos-firmando-informe-marmol.jpg` | IA (clienta) |
+| 03 Resolve | `sin-personas/apreton-de-manos-sobre-documentos.jpg` | Unsplash |
+| 04 Protect | `sin-personas/bodegon-escritorio-oscuro-movil-tarjeta.jpg` | IA (clienta) |
+| 05 Grow | `sin-personas/documentos-y-tarjeta-verde-sobre-madera.jpg` | Pexels |

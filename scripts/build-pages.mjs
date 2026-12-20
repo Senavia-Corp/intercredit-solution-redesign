@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { artworks, decorativeIcon, serviceHeroArtwork } from './service-artwork.mjs';
 import { serviceContent, renderMasterService } from './service-template/index.mjs';
+import { howItWorksBody, howItWorksFaqs, howItWorksHero } from './how-it-works.mjs';
 
 const PHONE = '(786) 220-5838';
 const PHONE_HREF = 'tel:+17862205838';
@@ -388,7 +389,7 @@ const officeCard = `<div class="p-8 rounded-card-lg bg-white border border-borde
 </div>`;
 
 const navLinks = [
-  ['How It Works', '/#personalized-strategy'],
+  ['How It Works', '/how-it-works/'],
   ['About', '/about-us/'],
   ['Reviews', '/reviews/'],
   ['FAQ', '/#faq'],
@@ -1123,6 +1124,28 @@ const manageBooking = page({
 </section>`,
 });
 
+// ---------- How It Works (docs/how-it-works/, sections in scripts/how-it-works.mjs) ----------
+const howItWorksSchema = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebPage', '@id': 'https://www.intercreditsolution.com/how-it-works/#webpage', url: 'https://www.intercreditsolution.com/how-it-works/',
+      name: 'How Credit Repair Consulting Works | InterCredit Solution', inLanguage: 'en',
+      about: { '@type': 'FinancialService', name: 'InterCredit Solution', telephone: '+1-786-220-5838',
+        address: { '@type': 'PostalAddress', streetAddress: '13590 SW 134th Ave, Suite 203', addressLocality: 'Miami', addressRegion: 'FL', postalCode: '33186', addressCountry: 'US' } } },
+    { '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.intercreditsolution.com/' },
+      { '@type': 'ListItem', position: 2, name: 'How It Works', item: 'https://www.intercreditsolution.com/how-it-works/' }] },
+    { '@type': 'FAQPage', mainEntity: howItWorksFaqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  ],
+}).replace(/</g, '\\u003c');
+const howItWorks = page({
+  title: 'How Credit Repair Consulting Works | InterCredit Solution',
+  description: 'How InterCredit works: book a 15, 30 or 60-minute consultation, review your situation with our Miami team, and leave with a clear next step.',
+  current: '/how-it-works/',
+  head: `\n<link rel="stylesheet" href="/assets/artwork.css?v=${ASSET_VERSION}"/>\n<link rel="stylesheet" href="/assets/how-it-works.css?v=${ASSET_VERSION}"/>\n<link rel="preload" as="image" href="${howItWorksHero.human.src}" imagesrcset="${howItWorksHero.human.srcset}" imagesizes="${howItWorksHero.human.sizes}" type="image/webp"/>\n<script src="/assets/artwork.js?v=${ASSET_VERSION}" defer></script>\n<script src="/assets/how-it-works.js?v=${ASSET_VERSION}" defer></script>\n<script type="application/ld+json">${howItWorksSchema}</script>`,
+  body: `<div class="hiw">\n${howItWorksBody({ bookingCard })}\n</div>`,
+});
+
 // ---------- Write ----------
 
 const pages = {
@@ -1130,6 +1153,7 @@ const pages = {
   'contact-us/index.html': contact,
   'reviews/index.html': reviews,
   'services/index.html': servicesIndex,
+  'how-it-works/index.html': howItWorks,
   'privacy-policy/index.html': privacy,
   'terms-and-conditions/index.html': terms,
   '404.html': notFound,

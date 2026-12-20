@@ -312,9 +312,30 @@
 
   // Phones: the site's bottom bar steps aside while the booking card is on screen; the widget brings its own docked
   // bar and the phone in its footer.
+  // Only the native widget docks its own bar: with OnceHub the site's bar stays.
   const bookingCard = document.getElementById('book-consultation');
-  if (bookingCard && siteBar && 'IntersectionObserver' in window) {
+  if (bookingCard && siteBar && bookingCard.querySelector('[data-booking-widget]') && 'IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => setBarAway('booking', entry.isIntersecting)).observe(bookingCard);
+  }
+
+  // Online booking while the native engine is finished: OnceHub (ScheduleOnce), as on the live site. Its script
+  // loads only when the calendar is near the screen.
+  const scheduler = document.getElementById('SOIDIV_InterCreditSolution');
+  if (scheduler) {
+    let requested = false;
+    const loadScheduler = () => {
+      if (requested) return;
+      requested = true;
+      const script = document.createElement('script');
+      script.src = 'https://cdn.oncehub.com/mergedjs/so.js';
+      document.body.appendChild(script);
+    };
+    if ('IntersectionObserver' in window) {
+      const nearby = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) { loadScheduler(); nearby.disconnect(); }
+      }, { rootMargin: '800px 0px' });
+      nearby.observe(scheduler);
+    } else loadScheduler();
   }
 
   // Online booking: SENAVIA's booking engine, in its two-column layout (layout 'split', inline only). The widget is

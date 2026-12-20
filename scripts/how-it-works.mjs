@@ -61,7 +61,7 @@ ${eyebrow('How InterCredit works', true)}
 <p class="max-w-xl text-lg leading-relaxed text-white/85">Our credit and debt consulting process starts with a conversation. We learn about your goals, review the information behind your situation, and explain the options that may apply — so you understand your possible next steps.</p>
 <div class="hiw-hero-actions">${primary()}<a class="hiw-textlink is-dark" href="#process">See How It Works ${ico('arrow')}</a></div>
 <div class="hiw-proof">${googleBadge()}<span class="hiw-univision"><img alt="Univision" src="/assets/logo-univision.svg" width="88" height="22"/><span>Featured on<br/>Despierta América</span></span></div>
-<p class="hiw-meta">${ico('calendar')}<span><strong>First step:</strong> a 15, 30 or 60-minute consultation</span><span class="hiw-meta-sep">·</span><span>Online by Google Meet</span><span class="hiw-meta-sep">·</span><span>Mon–Fri, 9 AM–5 PM ET</span></p>
+<p class="hiw-meta">${ico('calendar')}<span><strong>First step:</strong> a 15, 30 or 60-minute consultation</span><span class="hiw-meta-sep">·</span><span>Mon–Fri, 9 AM–5 PM ET</span></p>
 </div>
 <div class="min-w-0">${serviceHeroArtwork(heroArt)}</div>
 </div>
@@ -186,8 +186,8 @@ const expect = `<section class="hiw-section bg-paper-100" id="first-consultation
 <p class="hiw-lead">A focused conversation to understand your goal and discuss viable next steps.</p></div>
 <ol class="hiw-photosteps" aria-label="How it works">
 ${[
-  ['photo-1654', 'An InterCredit team member preparing paperwork at the front desk', 'Pick a length and a time.', 'Choose 15, 30 or 60 minutes, English or Spanish, and a time between 9 AM and 5 PM ET, Monday to Friday.', 'calendar'],
-  ['photo-1646', 'InterCredit team members working at laptops at the front desk', 'Get your confirmation.', "You'll receive an email with your appointment details and a link to reschedule or cancel up to 24 hours before.", 'mail'],
+  ['photo-1654', 'An InterCredit team member preparing paperwork at the front desk', 'Pick a length and a time.', 'Choose 15, 30 or 60 minutes and a time between 9 AM and 5 PM ET, Monday to Friday.', 'calendar'],
+  ['photo-1646', 'InterCredit team members working at laptops at the front desk', 'Get your confirmation.', "You'll receive an email with your appointment details.", 'mail'],
   ['photo-1602', 'Jessica Sotolongo talking with two visitors across her desk at the InterCredit office', 'Talk it through.', 'We review your situation, discuss your goals, and explain the possible next steps that may apply.', 'chat'],
   ['photo-1608', 'Jessica Sotolongo explaining printed material across the table during a consultation', 'Leave with a next step.', "You'll understand your options before deciding how to move forward.", 'route'],
 ].map(([img, alt, t, d, ic], i) => `<li class="hiw-pstep">
@@ -213,7 +213,7 @@ ${[
 <p class="hiw-ticket-kicker">${ico('calendar')}Your next step</p>
 <p class="hiw-ticket-title">Consultation</p>
 <p class="hiw-ticket-lengths" aria-label="Available lengths: 15, 30 or 60 minutes"><span>15</span><span>30</span><span>60</span><em>min</em></p>
-<ul class="hiw-ticket-list"><li>${ico('chat')}Google Meet</li><li>${ico('globe')}English or Spanish</li><li>${ico('history')}Mon–Fri, 9 AM–5 PM ET</li><li>${ico('mail')}Reschedule from your email</li></ul>
+<ul class="hiw-ticket-list"><li>${ico('globe')}English or Spanish</li><li>${ico('history')}Mon–Fri, 9 AM–5 PM ET</li><li>${ico('mail')}Confirmation by email</li></ul>
 ${primary()}
 <span class="hiw-ticket-node" aria-hidden="true"></span>
 </div>
@@ -315,13 +315,13 @@ ${progress}
 const faqs = [
   ['What happens during my first consultation?', 'We review your situation, discuss your goals, and explain the possible next steps that may apply. The purpose is to help you understand the process before deciding how to move forward.'],
   ['Do I need to prepare anything?', "No. It helps to know your main goal and the questions you want to ask. If you have a recent copy of your credit report or letters you'd like to ask about, keep them handy. Please don't send Social Security numbers or account numbers through the booking form."],
-  ['Can I schedule a consultation remotely?', 'Yes. Consultations booked online take place over Google Meet, Monday to Friday from 9 AM to 5 PM ET.'],
+  ['Can I schedule a consultation remotely?', 'Yes. You can book online above, Monday to Friday from 9 AM to 5 PM ET, or call (786) 220-5838.'],
   ['How do I know which service may apply to me?', "You don't need to know before booking. Start with your goal and your situation; the consultation is designed to help clarify which options are relevant."],
   ['What happens after the consultation?', "You'll know the options that may apply and what the next step would be. If you choose a service, you'll receive a written contract and the disclosures required by law, including your right to cancel, before anything begins."],
   ['Are specific credit results guaranteed?', "No. InterCredit does not guarantee any score increase, approval, deletion, settlement, or timeline. Results depend on the facts of each case and on factors outside InterCredit's control. You also have the right to dispute inaccurate information on your credit report directly with the credit bureaus at no cost."],
   ['How long does it take to see results?', 'Timelines vary depending on the service, the complexity of the situation, third parties involved, and other individual factors. InterCredit does not promise a specific credit-score increase or fixed timeline.'],
   ['How much do your services cost?', 'Fees vary depending on the service and the complexity of the situation. All costs are explained thoroughly before you make any commitment to a service.'],
-  ['How can I reschedule or cancel my appointment?', 'Use the link in your confirmation email to reschedule or cancel up to 24 hours before your appointment. You can also call (786) 220-5838.'],
+  ['How can I reschedule or cancel my appointment?', 'Call us at (786) 220-5838 and we will help you find a new time or cancel.'],
 ];
 const faq = `<section class="w-full bg-porcelain-50 py-20 lg:py-28 border-t border-border-light" id="faq">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -348,10 +348,10 @@ const booking = (bookingCard) => `<section class="hiw-section bg-paper-100 hiw-b
 <div class="hiw-booking-head">
 <div>${eyebrow('Book a consultation')}
 <h2 class="hiw-h2" id="booking-title">Choose a time that works for you.</h2>
-<p class="hiw-lead">Pick 15, 30 or 60 minutes, choose English or Spanish, and select a day and time. You'll receive a confirmation by email.</p></div>
+<p class="hiw-lead">Pick 15, 30 or 60 minutes and select a day and time. You'll receive a confirmation by email.</p></div>
 <div class="hiw-booking-aside">${googleBadge(true)}<a class="booking-call" href="tel:+17862205838">Call (786)&nbsp;220-5838</a></div>
 </div>
-<ul class="hiw-facts"><li>${ico('chat')}Google Meet</li><li>${ico('history')}Monday–Friday, 9 AM–5 PM ET</li><li>${ico('mail')}Reschedule up to 24 hours before</li></ul>
+<ul class="hiw-facts"><li>${ico('history')}Monday–Friday, 9 AM–5 PM ET</li><li>${ico('mail')}Confirmation by email</li></ul>
 <p class="hiw-rights">${ico('shield')}<span>You have the right to dispute inaccurate information on your credit report directly with the credit bureaus at no cost. No one can legally remove accurate and timely negative information.</span></p>
 <p class="hiw-disclaimer">Exact recommendations, timing, fees, and service scope depend on your individual situation.</p>
 <div class="booking-wrap hiw-booking-card">

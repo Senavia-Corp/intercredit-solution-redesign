@@ -59,3 +59,16 @@ Pedido: «arregla el menú» (captura a 1920 px: menú asimétrico, «Contact» 
 - Mismo hueco entre enlaces (4 px a 1280–1439, 16 px desde 1440) y 28 px de cada lado entre los enlaces y la insignia.
 - Medido a 1920: insignia 882–1038 (centro 960), enlaces terminan en 854 y empiezan en 1066; teléfono empieza en 352 y el CTA termina en 1568 (352 desde el borde). Sin solapes de 1280 a 2560 px.
 - Capturas: screenshots/after/14-menu-*.png.
+
+## Revisión 20-dic: menú nuevo (plan aprobado por Sebastian)
+
+Plan completo: https://claude.ai/artifact/W8EZtPndhhhQh7MkLTHGqj
+
+- Izquierda (≥1280): Services ▾ · How It Works · About · Resources ▾ (Reviews, FAQ), repartidos del borde del contenedor al logo.
+- Derecha: Contact · teléfono (13 px, tinta) · [EN ▾] · Book a Consultation, repartidos con el mismo hueco (mín. 16 px); el CTA toca el borde.
+- Los tres menús se abren con clic, Enter o flecha abajo; ya no con el ratón encima ni al recibir el foco. Solo uno abierto a la vez (evento `site:menu`). Esc cierra y devuelve el foco.
+- Desplegables pequeños: 160 ms al abrir (opacidad, 4 px, 98 % → 100 %), 120 ms al cerrar; flecha gira 180°. Sin animación con movimiento reducido.
+- Selector de idioma: código hecho y probado, pero solo se genera con `SITE_LANG_SWITCH=1` (cuando exista /es/). Con el interruptor apagado no hay ningún enlace a /es/.
+- Móvil: menú lateral a ancho completo (400 px desde 640), entra en 280 ms y sale en 200 ms; Resources es un acordeón; texto de 16 px.
+- Pruebas: 18 (nueva la 18, Resources e idioma). Con `SITE_LANG_SWITCH=1` la 13 falla a propósito (enlaces a /es/ aún sin páginas).
+- Capturas: screenshots/after/15-*.

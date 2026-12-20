@@ -91,7 +91,7 @@ const tests = {
     const { context, page } = await newPage(browser, { width: 1280, height: 800 });
     await page.goto(BASE + '/');
     const links = await page.$$eval('.site-nav a.site-nav-link', (as) => as.map((a) => [a.textContent.trim(), a.getAttribute('href')]));
-    assert(JSON.stringify(links.map(([t]) => t)) === JSON.stringify(['How It Works', 'About', 'Reviews', 'FAQ', 'Contact']), 'links: ' + links);
+    assert(JSON.stringify(links.map(([t]) => t)) === JSON.stringify(['How It Works', 'About', 'Contact']), 'links: ' + links);
     for (const [, href] of links) assert(await page.isVisible(`.site-nav a[href="${href}"]`), href + ' visible');
     await page.click('.site-nav a[href="/about-us/"]');
     await page.waitForURL('**/about-us/');
@@ -102,6 +102,9 @@ const tests = {
     const { context, page } = await newPage(browser, { width: 1366, height: 800 });
     await page.goto(BASE + '/reviews/');
     await page.hover('#solutions-toggle');
+    await page.waitForTimeout(250);
+    assert(!(await page.$('#solutions-dropdown[data-open]')), 'hover alone does not open it');
+    await page.click('#solutions-toggle');
     await page.waitForSelector('#solutions-dropdown[data-open]');
     assert(await page.getAttribute('#solutions-toggle', 'aria-expanded') === 'true', 'aria-expanded true');
     const header = await box(page, '[data-site-header]');
@@ -133,7 +136,8 @@ const tests = {
     await page.click('#mobile-menu-close');
     await page.waitForSelector('#mobile-navigation.hidden', { state: 'attached' });
     await page.click('#mobile-menu-toggle');
-    await page.click('#mobile-navigation a.mnav-link[href="/reviews/"]');
+    await page.click('#mobile-navigation .mnav-group summary');
+    await page.click('#mobile-navigation .mnav-group a[href="/reviews/"]');
     await page.waitForURL('**/reviews/');
     assert(await page.isHidden('#mobile-navigation'), 'menu closed after navigating');
     await context.close();
@@ -144,8 +148,9 @@ const tests = {
     const tabTo = async (predicate, max = 12) => { for (let i = 0; i < max; i++) { await page.keyboard.press('Tab'); if (await page.evaluate(predicate)) return true; } return false; };
     assert(await tabTo(() => document.activeElement.matches('a[href="#main-content"]'), 2), 'skip link first');
     assert(await tabTo(() => document.activeElement.id === 'solutions-toggle'), 'reach Services');
-    await page.waitForSelector('#solutions-dropdown[data-open]');
+    assert(!(await page.$('#solutions-dropdown[data-open]')), 'focus alone does not open it');
     await page.keyboard.press('ArrowDown');
+    await page.waitForSelector('#solutions-dropdown[data-open]');
     assert(await page.evaluate(() => document.activeElement.getAttribute('role') === 'tab'), 'ArrowDown moves into the goals');
     await page.keyboard.press('Escape');
     assert(await page.evaluate(() => document.activeElement.id === 'solutions-toggle'), 'Escape returns to Services');
@@ -307,7 +312,7 @@ const tests = {
         const oneLine = items.every((b) => Math.abs(mid(b) - mid(items[0])) < 1 && b.height <= 30);
         // Symmetric: the visible items sit centred in the bar (±2px).
         const centreOff = Math.abs((items[0].left + items.at(-1).right) / 2 - innerWidth / 2);
-        const parts = ['.site-brand', '.logo-badge', '.site-nav-left', '.site-nav-right', '.site-phone', '.site-phone-xl', '.site-cta', '.site-burger'].map((s) => [s, rect(document.querySelector(s))]).filter(([, b]) => b && b.width);
+        const parts = ['.site-brand', '.logo-badge', '.site-nav-left', '.site-nav-right', '.site-phone', '.lang-pill', '.site-cta', '.site-burger'].map((s) => [s, rect(document.querySelector(s))]).filter(([, b]) => b && b.width);
         const overlaps = [];
         for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) {
           const [a, A] = parts[i]; const [b, B] = parts[j];
@@ -357,6 +362,55 @@ const tests = {
     assert((await box(page, '[data-site-header]')).bottom <= 0, 'gone without animating');
     await context.close();
   },
+  '18 Resources and language menus': async (browser) => {
+    const { context, page } = await newPage(browser, { width: 1440, height: 900 });
+    await page.goto(BASE + '/');
+    // Resources: click opens, under the header, Reviews and FAQ; one menu at a time; click outside closes.
+    await page.click('#resources-toggle');
+    await page.waitForSelector('#resources-menu[data-open]');
+    assert(await page.getAttribute('#resources-toggle', 'aria-expanded') === 'true', 'aria-expanded true');
+    const items = await page.$$eval('#resources-menu a', (as) => as.map((a) => a.textContent.trim() + ' ' + a.getAttribute('href')));
+    assert(JSON.stringify(items) === JSON.stringify(['Reviews /reviews/', 'FAQ /#faq']), 'items: ' + items);
+    await page.waitForTimeout(250);
+    const header = await box(page, '[data-site-header]');
+    const panel = await box(page, '#resources-menu');
+    const badge = await box(page, '.logo-badge');
+    assert(panel.top >= header.bottom - 1, 'panel under the header');
+    assert(panel.right <= badge.left + 1, `panel stays left of the logo (${panel.right} vs ${badge.left})`);
+    await page.click('#solutions-toggle');
+    await page.waitForSelector('#solutions-dropdown[data-open]');
+    assert(!(await page.$('#resources-menu[data-open]')), 'opening Services closes Resources');
+    await page.click('#resources-toggle');
+    assert(!(await page.$('#solutions-dropdown[data-open]')), 'opening Resources closes Services');
+    await page.mouse.click(5, 600);
+    await page.waitForFunction(() => !document.querySelector('#resources-menu[data-open]'));
+    // Keyboard: ArrowDown opens and focuses the first link, arrows move, Escape closes and returns focus.
+    await page.focus('#resources-toggle');
+    await page.keyboard.press('ArrowDown');
+    assert(await page.evaluate(() => document.activeElement.getAttribute('href')) === '/reviews/', 'ArrowDown → Reviews');
+    await page.keyboard.press('ArrowDown');
+    assert(await page.evaluate(() => document.activeElement.getAttribute('href')) === '/#faq', 'ArrowDown → FAQ');
+    await page.keyboard.press('Escape');
+    assert(await page.evaluate(() => document.activeElement.id) === 'resources-toggle', 'Escape returns focus');
+    assert(!(await page.$('#resources-menu[data-open]')), 'Escape closes');
+    await page.goto(BASE + '/reviews/');
+    assert(await page.evaluate(() => document.getElementById('resources-toggle').classList.contains('is-current')), 'Resources marked on Reviews');
+    // Language: hidden until the Spanish pages exist; when built with SITE_LANG_SWITCH=1 it works like Resources.
+    const lang = await page.$('#lang-toggle');
+    if (!lang) {
+      assert(await page.$$eval('a[href^="/es/"]', (as) => as.length) === 0, 'no links to /es/ while the switch is off');
+    } else {
+      await page.click('#lang-toggle');
+      await page.waitForSelector('#lang-menu[data-open]');
+      await page.waitForTimeout(250);
+      const menu = await box(page, '#lang-menu');
+      const pill = await box(page, '#lang-toggle');
+      assert(Math.abs(menu.right - pill.right) <= 1, 'language menu aligned to the pill');
+      assert(await page.getAttribute('#lang-menu a[hreflang="es"]', 'href') === '/es/reviews/', 'Spanish link keeps the page');
+    }
+    await context.close();
+  },
+
 };
 
 const engines = (process.env.BROWSERS || 'chromium,firefox,webkit').split(',');

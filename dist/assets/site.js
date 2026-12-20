@@ -1,5 +1,9 @@
 (() => {
-  // Services mega menu: opens on hover, keyboard focus or click; a click pins it open.
+  // Header menus (Services, Resources, language) open with a click, Enter or ArrowDown, never on hover, and only one
+  // is open at a time: each announces itself with a 'site:menu' event and the others close.
+  const announceMenu = (id) => document.dispatchEvent(new CustomEvent('site:menu', { detail: id }));
+
+  // Services mega menu.
   const solutionsNavigation = document.getElementById('solutions-navigation');
   const solutionsToggle = document.getElementById('solutions-toggle');
   const solutionsDropdown = document.getElementById('solutions-dropdown');
@@ -7,32 +11,16 @@
     // Closed state is handled in CSS (visibility), so the open/close transition can run.
     solutionsDropdown.hidden = false;
     solutionsDropdown.inert = true;
-    const hover = window.matchMedia('(hover: hover) and (pointer: fine)');
-    let pinned = false;
-    let closeTimer;
-    let quiet = false;
     const isOpen = () => solutionsDropdown.hasAttribute('data-open');
     const setSolutionsOpen = (open) => {
-      clearTimeout(closeTimer);
       solutionsDropdown.toggleAttribute('data-open', open);
       // inert takes the closed panel out of the tab order at once, without waiting for the fade.
       solutionsDropdown.inert = !open;
       solutionsToggle.setAttribute('aria-expanded', String(open));
-      if (!open) pinned = false;
+      if (open) announceMenu('services');
     };
-    solutionsToggle.addEventListener('click', () => {
-      if (isOpen() && pinned) setSolutionsOpen(false);
-      else { setSolutionsOpen(true); pinned = true; }
-    });
-    solutionsNavigation.addEventListener('pointerenter', () => { if (hover.matches) setSolutionsOpen(true); });
-    solutionsNavigation.addEventListener('pointerleave', () => {
-      if (!hover.matches || pinned || solutionsNavigation.contains(document.activeElement)) return;
-      // Short delay so a diagonal move towards the panel does not close it.
-      closeTimer = setTimeout(() => setSolutionsOpen(false), 140);
-    });
-    solutionsToggle.addEventListener('focus', () => {
-      if (!quiet && solutionsToggle.matches(':focus-visible')) setSolutionsOpen(true);
-    });
+    document.addEventListener('site:menu', (event) => { if (event.detail !== 'services' && isOpen()) setSolutionsOpen(false); });
+    solutionsToggle.addEventListener('click', () => setSolutionsOpen(!isOpen()));
     solutionsToggle.addEventListener('keydown', (event) => {
       if (event.key === 'ArrowDown') {
         event.preventDefault();
@@ -43,9 +31,7 @@
     solutionsNavigation.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && isOpen()) {
         setSolutionsOpen(false);
-        quiet = true;
         solutionsToggle.focus();
-        quiet = false;
       }
     });
     solutionsNavigation.addEventListener('focusout', (event) => {
@@ -62,6 +48,7 @@
 
     // Goals are vertical tabs: hover, focus or click shows that goal's services.
     const tabs = [...solutionsDropdown.querySelectorAll('[role="tab"]')];
+    const hover = window.matchMedia('(hover: hover) and (pointer: fine)');
     let intent;
     const selectGoal = (tab) => {
       tabs.forEach((other) => {
@@ -89,15 +76,55 @@
     });
   }
 
+  // Small header dropdowns (Resources, language): a button and a list of links (disclosure pattern).
+  document.querySelectorAll('[data-dd]').forEach((dd, index) => {
+    const button = dd.querySelector('button');
+    const panel = dd.querySelector('.nav-dd-panel');
+    if (!button || !panel) return;
+    const id = `dd-${index}`;
+    const links = () => [...panel.querySelectorAll('a')];
+    panel.inert = true;
+    const isOpen = () => panel.hasAttribute('data-open');
+    const setOpen = (open) => {
+      panel.toggleAttribute('data-open', open);
+      panel.inert = !open;
+      button.setAttribute('aria-expanded', String(open));
+      if (open) announceMenu(id);
+    };
+    document.addEventListener('site:menu', (event) => { if (event.detail !== id && isOpen()) setOpen(false); });
+    button.addEventListener('click', () => setOpen(!isOpen()));
+    button.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown') { event.preventDefault(); event.stopPropagation(); setOpen(true); links()[0]?.focus(); }
+    });
+    dd.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) { setOpen(false); button.focus(); return; }
+      const items = links();
+      const at = items.indexOf(document.activeElement);
+      if (at < 0 || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const next = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: items.length - 1 }[event.key];
+      items[(next + items.length) % items.length].focus();
+    });
+    dd.addEventListener('focusout', (event) => { if (!dd.contains(event.relatedTarget)) setOpen(false); });
+    panel.addEventListener('mousedown', (event) => event.preventDefault());
+    document.addEventListener('click', (event) => { if (!dd.contains(event.target) && isOpen()) setOpen(false); });
+  });
+
   // Mobile navigation drawer
   const mobileNavigation = document.getElementById('mobile-navigation');
   const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
   const mobileMenuClose = document.getElementById('mobile-menu-close');
   if (mobileNavigation && mobileMenuToggle && mobileMenuClose) {
     const background = [...document.body.children].filter((element) => element !== mobileNavigation && element.tagName !== 'SCRIPT');
-    const isOpen = () => !mobileNavigation.classList.contains('hidden');
+    const isOpen = () => !mobileNavigation.classList.contains('hidden') && !mobileNavigation.hasAttribute('data-closing');
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let closing;
     const setMobileNavigation = (open, restoreFocus = true) => {
-      mobileNavigation.classList.toggle('hidden', !open);
+      clearTimeout(closing);
+      if (open) mobileNavigation.classList.remove('hidden');
+      // Slides out for 200 ms before it is hidden (at once when reduced motion is asked for).
+      mobileNavigation.toggleAttribute('data-closing', !open);
+      if (!open) closing = setTimeout(() => { mobileNavigation.classList.add('hidden'); mobileNavigation.removeAttribute('data-closing'); }, calm.matches ? 0 : 200);
       mobileMenuToggle.setAttribute('aria-expanded', String(open));
       document.body.classList.toggle('overflow-hidden', open);
       background.forEach((element) => { element.inert = open; });

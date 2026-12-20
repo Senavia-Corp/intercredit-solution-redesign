@@ -9,6 +9,8 @@ Kit de origen: `docs/service-design-kit/` (00–08). Este directorio documenta l
 | `decisions.md` | Registro de decisiones: propuesta del kit vs. solución elegida, evidencia y motivo. |
 | `qa.md` | Reporte de pruebas PASS / FAIL / NOT TESTED. |
 | `rollout.md` | Plan para extender la plantilla a los otros 10 servicios. |
+| `process-microvideos.md` | Microvideos de «How we work»: componentes y escenas por servicio. |
+| `covers.md` | Portadas de «Related services»: capas y fotos por servicio. |
 
 ## Arquitectura (sin CMS externo)
 

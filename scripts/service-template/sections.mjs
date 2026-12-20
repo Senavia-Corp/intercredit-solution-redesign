@@ -5,7 +5,8 @@
 // Styles: dist/assets/service-template.css (source, not generated). Motion: service-template.js.
 // Order and rationale: docs/service-experience/decisions.md.
 import { decorativeIcon } from '../service-artwork.mjs';
-import { processScene, sectionArtwork } from './artwork.mjs';
+import { sectionArtwork } from './artwork.mjs';
+import { processScene } from './scenes.mjs';
 
 const esc = (value) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 // Headings allow one <em> accent (serif italic, gradient); everything else is escaped.
@@ -68,7 +69,7 @@ ${scope.limits.source ? `<a class="st-limits-source" href="${scope.limits.source
 };
 
 // ---------- 03 Process (artwork A3: three scenes on one drawn line) ----------
-export const processTimeline = ({ content }) => {
+export const processTimeline = ({ service, content }) => {
   const { process } = content;
   return `<section class="st-section st-process" aria-labelledby="st-process-title">
 <div class="st-container">
@@ -83,7 +84,7 @@ ${eyebrow(process.eyebrow)}
 <span aria-hidden="true" class="st-steps-line" data-st="line"></span>
 <ol class="st-steps">
 ${process.steps.map((step, index) => `<li class="st-step" style="--i:${index}">
-${processScene(step.key)}
+${processScene(service.slug, step.key, index * 300)}
 <p class="st-step-n"><span class="sr-only">Step </span>0${index + 1}</p>
 <h3>${esc(step.title)}</h3>
 <p class="st-step-body">${esc(step.body)}</p>
@@ -195,13 +196,21 @@ ${content.faqs.map(([question, answer]) => `<details class="group rounded-card b
 };
 
 // ---------- 08 Related services (mini artwork derived from each service's hero) ----------
-const miniArt = (other, ui) => {
+// Related-service cover: bank photo + brand shade + decoration + service icon + chapter + one UI chip
+// taken from that service's hero config. Decorative (the card's text names the service).
+const COVER_DECO = ['ring', 'arc', 'grid'];
+const cover = (other, ui) => {
   const art = ui.artworks[other.slug];
   const card = art.cards?.find((item) => item.variant === 'accent') || art.cards?.[0];
-  return `<span class="st-mini" aria-hidden="true">
-<span class="st-mini-ring"></span>
-<span class="st-mini-panel"><span class="st-mini-title">${ico(art.panel.rail[0])}<span>${esc(art.panel.title)}</span></span>${[82, 58, 70].map((w) => `<span class="st-skel" style="--w:${w}%"></span>`).join('')}</span>
-${card ? `<span class="st-mini-card"><span class="st-mini-card-icon">${ico(card.icon)}</span><span>${esc(card.title)}</span></span>` : ''}
+  const chapter = ui.chapters[other.chapter];
+  const deco = COVER_DECO[other.chapter % COVER_DECO.length];
+  return `<span class="st-cover st-cover-${deco}" aria-hidden="true" style="--t:${other.chapter / 3}">
+<img alt="" class="st-cover-photo" decoding="async" height="500" loading="lazy" sizes="(min-width: 768px) 30vw, 100vw" src="/assets/covers/${other.slug}-800.webp" srcset="/assets/covers/${other.slug}-480.webp 480w, /assets/covers/${other.slug}-800.webp 800w" width="800"/>
+<span class="st-cover-shade"></span>
+<span class="st-cover-deco"><i></i><i></i></span>
+<span class="st-cover-chapter">Chapter ${chapter.n} · ${esc(chapter.name)}</span>
+<span class="st-cover-badge">${ui.svcIcon(other.slug, 'svc-icon-light')}</span>
+${card ? `<span class="st-cover-ui"><span class="st-cover-ui-ico">${ico(card.icon)}</span><span>${esc(card.title)}</span></span>` : ''}
 </span>`;
 };
 export const related = ({ content, ui }) => {
@@ -215,7 +224,7 @@ ${textLink('All services', '/services/')}
 </div>
 <ul class="st-related-grid">
 ${others.map((other) => `<li data-reveal><a class="st-related-card" href="/services/${other.slug}/">
-${miniArt(other, ui)}
+${cover(other, ui)}
 <span class="st-related-body"><span class="st-related-name">${esc(other.name)}</span><span class="st-related-intro">${esc(other.intro)}</span><span class="st-related-cta">Explore service${arrowSvg('st-link-ico')}</span></span>
 </a></li>`).join('\n')}
 </ul>

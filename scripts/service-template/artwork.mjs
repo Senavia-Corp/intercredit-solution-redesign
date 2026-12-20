@@ -1,9 +1,9 @@
 // MASTER SERVICE TEMPLATE — section artwork.
 // A2 (situation / scope) reuses the hero's layered engine (scripts/service-artwork.mjs) with its own
 // composition and a short, finite sequence (no loop, no pause control needed: under 5 s, WCAG 2.2.2).
-// A3 (process) is three small scenes in plain HTML/CSS that share the hero's palette and icons.
+// A3 (process micro-videos) lives in scenes.mjs.
 // Content rules as in the hero: sample labels only, no scores, amounts, outcomes or personal data.
-import { decorativeIcon, serviceHeroArtwork } from '../service-artwork.mjs';
+import { serviceHeroArtwork } from '../service-artwork.mjs';
 
 const esc = (value) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -73,29 +73,4 @@ ${serviceHeroArtwork(config, { controls: false, eager: false, loop: false, stage
 </div>`;
 };
 
-// ---------- A3: process scenes ----------
-const skel = (width, cls = '') => `<span class="st-skel ${cls}" style="--w:${width}%"></span>`;
-const scenes = {
-  review: () => `<div class="st-scene st-scene-review" aria-hidden="true">
-<div class="st-doc" data-st="rise">
-<p class="st-doc-title">${decorativeIcon('report')}<span>Report</span></p>
-${skel(86)}${skel(64, 'st-skel-hi')}${skel(74)}${skel(52)}
-</div>
-<span class="st-lens" data-st="pop">${decorativeIcon('search')}</span>
-</div>`,
-  strategy: () => `<div class="st-scene st-scene-strategy" aria-hidden="true">
-<span class="st-hub" data-st="pop">${decorativeIcon('route')}</span>
-<svg class="st-branches" viewBox="0 0 100 60" preserveAspectRatio="none" focusable="false"><path data-st="draw" pathLength="1" d="M14 30 C 34 30, 36 10, 58 10"/><path data-st="draw" pathLength="1" d="M14 30 L 58 30"/><path data-st="draw" pathLength="1" d="M14 30 C 34 30, 36 50, 58 50"/></svg>
-<ul class="st-options">${['Option A', 'Option B', 'Option C'].map((label) => `<li data-st="rise">${skel(70)}<span>${label}</span></li>`).join('')}</ul>
-</div>`,
-  guidance: () => `<div class="st-scene st-scene-guidance" aria-hidden="true">
-<span class="st-bubble" data-st="rise">${decorativeIcon('chat')}<span>${skel(78)}${skel(52)}</span></span>
-<div class="st-plan" data-st="rise">
-<p class="st-doc-title">${decorativeIcon('plan')}<span>Your plan</span></p>
-<ul>${[0, 1, 2].map((index) => `<li><span class="st-tick${index === 2 ? ' st-tick-next' : ''}">${index === 2 ? '3' : decorativeIcon('check')}</span>${skel([72, 58, 66][index])}</li>`).join('')}</ul>
-</div>
-</div>`,
-};
-
-export const processScene = (key) => (scenes[key] || scenes.review)();
 export { esc };

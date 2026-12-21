@@ -10,25 +10,32 @@ const ORIGIN = 'https://www.intercreditsolution.com';
 const pairs = Object.entries(PHRASES_ES).sort((a, b) => b[0].length - a[0].length);
 const escAttr = (text) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 
-// A phrase is replaced where it stands as a whole text node or attribute value, or as the text right inside a tag
-// (`>Phrase<`), so a short word like «Home» never changes inside a longer sentence or a URL.
-const replacePhrases = (html) => {
+// A phrase is replaced where it stands as a whole text node (spaces and line breaks around it are kept, so keys are
+// written trimmed or not), as a whole attribute value, or as a JSON-LD name, so a short word like «Home» never
+// changes inside a longer sentence or a URL.
+const escRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const replacePhrases = (html, extra = {}) => {
   let out = html;
-  for (const [en, es] of pairs) {
-    const enHtml = en.replace(/&(?!amp;|nbsp;|#)/g, '&amp;');
-    const esHtml = es.replace(/&(?!amp;|nbsp;|#)/g, '&amp;');
-    out = out.split(`>${enHtml}<`).join(`>${esHtml}<`);
+  const list = [...Object.entries(extra), ...pairs].sort((x, y) => y[0].length - x[0].length);
+  for (const [en, es] of list) {
+    const key = en.trim() || en;
+    const value = en.trim() ? es.trim() : es;
+    const enHtml = key.replace(/&(?!amp;|nbsp;|#)/g, '&amp;');
+    const esHtml = value.replace(/&(?!amp;|nbsp;|#)/g, '&amp;').replace(/\$/g, '$$$$');
+    out = out.replace(new RegExp(`>(\\s*)${escRe(enHtml)}(\\s*)<`, 'g'), `>$1${esHtml}$2<`);
     out = out.split(`="${escAttr(en)}"`).join(`="${escAttr(es)}"`);
-    out = out.split(`"name":"${en}"`).join(`"name":"${es}"`);
+    for (const field of ['name', 'text', 'description']) out = out.split(`"${field}":${JSON.stringify(en)}`).join(`"${field}":${JSON.stringify(es)}`);
   }
   return out;
 };
 
 // Internal links: every path with a Spanish pair, with or without a hash, in href and in JSON-LD URLs.
 const relink = (html) => html
-  .replace(/href="(\/[^"#?]*)(#[^"]*)?"/g, (match, path, hash = '') => (alternatesOf(path) ? `href="${pathIn('es', path)}${hash}"` : match))
+  // The language switch's English option keeps its English URL (hreflang="en").
+  .replace(/href="(\/[^"#?]*)(#[^"]*)?"(?! hreflang="en")/g, (match, path, hash = '') => (alternatesOf(path) ? `href="${pathIn('es', path)}${hash}"` : match))
   // JSON-LD: page URLs and the page's own @id (#service…); the site-wide /#organization stays one entity.
   .replace(new RegExp(`"${ORIGIN.replace(/[.]/g, '\\.')}(/[^"#]*)(#[^"]*)?"`, 'g'), (match, path, hash = '') => (alternatesOf(path) && !(path === '/' && hash) ? `"${ORIGIN}${pathIn('es', path)}${hash}"` : match));
 
-export const toSpanish = (html) => relink(replacePhrases(html))
-  .replace('<html class="scroll-smooth" lang="en">', '<html class="scroll-smooth" lang="es">');
+// `extra`: phrases of one page (its own hand-authored copy), applied together with the shared ones.
+export const toSpanish = (html, extra = {}) => relink(replacePhrases(html, extra))
+  .replace('<html class="scroll-smooth" lang="en">', '<html class="scroll-smooth" lang="es">').replaceAll('"inLanguage":"en"', '"inLanguage":"es"');

@@ -168,7 +168,7 @@
     const syncHeroVideoState = () => {
       const playing = !heroVideo.paused;
       heroVideoToggleIcon.textContent = playing ? 'pause' : 'play_arrow';
-      heroVideoToggle.setAttribute('aria-label', playing ? 'Pause the office video' : 'Play the office video');
+      heroVideoToggle.setAttribute('aria-label', document.documentElement.lang === 'es' ? (playing ? 'Pausar el video de la oficina' : 'Reproducir el video de la oficina') : (playing ? 'Pause the office video' : 'Play the office video'));
     };
     const playHero = () => heroVideo.play().catch(syncHeroVideoState);
     heroVideo.addEventListener('play', syncHeroVideoState);
@@ -214,8 +214,9 @@
       selectedStory = (index + storyIds.length) % storyIds.length;
       const id = storyIds[selectedStory];
       const number = String(selectedStory + 1).padStart(2, '0');
-      storyPlayer.innerHTML = '<a id="testimonial-play" aria-label="Play client story ' + number + '" href="https://www.youtube.com/watch?v=' + id + '"><img src="https://i.ytimg.com/vi/' + id + '/maxresdefault.jpg" alt="" width="1280" height="720"/>' + playIcon + '</a>';
-      storyTitle.textContent = 'Client story ' + number;
+      const es = document.documentElement.lang === 'es';
+      storyPlayer.innerHTML = '<a id="testimonial-play" aria-label="' + (es ? 'Reproducir la historia de cliente ' : 'Play client story ') + number + '" href="https://www.youtube.com/watch?v=' + id + '"><img src="https://i.ytimg.com/vi/' + id + '/maxresdefault.jpg" alt="" width="1280" height="720"/>' + playIcon + '</a>';
+      storyTitle.textContent = (es ? 'Historia de cliente ' : 'Client story ') + number;
       storyCount.textContent = number + ' / 03';
       storyLink.href = 'https://www.youtube.com/watch?v=' + id;
       storyChoices.forEach((button, i) => button.setAttribute('aria-pressed', String(i === selectedStory)));
@@ -450,7 +451,7 @@
       const { id, title, meta } = choice.dataset;
       player.dataset.youtube = id;
       player.dataset.title = title;
-      player.innerHTML = '<a aria-label="Play video: ' + title.replace(/"/g, '&quot;') + '" href="https://www.youtube.com/watch?v=' + id + '"><img alt="" height="720" src="https://i.ytimg.com/vi/' + id + '/maxresdefault.jpg" width="1280"/>' + playIcon + '</a>';
+      player.innerHTML = '<a aria-label="' + (document.documentElement.lang === 'es' ? 'Reproducir video: ' : 'Play video: ') + title.replace(/"/g, '&quot;') + '" href="https://www.youtube.com/watch?v=' + id + '"><img alt="" height="720" src="https://i.ytimg.com/vi/' + id + '/maxresdefault.jpg" width="1280"/>' + playIcon + '</a>';
       const heading = set.querySelector('[data-video-title]');
       const details = set.querySelector('[data-video-meta]');
       const link = set.querySelector('[data-video-link]');

@@ -44,15 +44,12 @@ const chrome = {
   '3 services': '3 servicios',
   '2 services': '2 servicios',
   '1 service': '1 servicio',
-  '76 reviews': '76 reseñas',
   'First step:': 'Primer paso:',
   ' a 15, 30 or 60-minute consultation': ' una consulta de 15, 30 o 60 minutos',
   'In person & remote': 'En persona y a distancia',
   'InterCredit at a glance': 'InterCredit en resumen',
   'Pause the moving announcements': 'Pausar los anuncios en movimiento',
   'Play the moving announcements': 'Reanudar los anuncios en movimiento',
-  'Rated 5.0 out of 5 on Google, 76 reviews': 'Calificación de 5.0 de 5 en Google, 76 reseñas',
-  'Rated 5.0 out of 5 on Google, 76 reviews (opens Google)': 'Calificación de 5.0 de 5 en Google, 76 reseñas (abre Google)',
   'InterCredit Solution home': 'InterCredit Solution, inicio',
   ' (opens in a new tab)': ' (se abre en una pestaña nueva)',
   // Service template chrome
@@ -282,6 +279,7 @@ const numbered = Object.fromEntries(['01', '02', '03', '04', '05'].flatMap((n) =
 
 // Header, widgets, accessibility panel, service template chrome (second pass of check:i18n).
 const chrome2 = {
+  'Language / Idioma': 'Idioma / Language',
   'Mon–Fri, 9 AM – 5 PM': 'Lunes a viernes, 9 a. m. – 5 p. m.',
   'Breadcrumb': 'Ruta de navegación',
   'Close': 'Cerrar',

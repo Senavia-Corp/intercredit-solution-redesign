@@ -19,10 +19,15 @@ const walk = (dir) => readdirSync(dir).flatMap((name) => { const p = join(dir, n
 const ENGLISH = /(?<![\p{L}])(the|and|your|you|with|for|from|this|that|our|what|how|book|call|view|learn|step|service|services|credit report|review|chapter|stage|home|about|contact|reviews|opens|new tab|settings|before|after|not|are|is|of|to|in|on|at|by|or)(?![\p{L}])/iu;
 // Text that only Spanish copy has (accents, ñ, ¿ ¡).
 const SPANISH_MARK = /[áéíóúñÁÉÍÓÚÑ¿¡]/;
-const ALLOWED = [/InterCredit Solution/g, /Despierta América/g, /Senavia Corp\.?/g, /AnnualCreditReport\.com/g, /RobodeIdentidad\.gov/g, /\(en inglés\)/g, /Google/g, /WhatsApp/g, /Univision/g, /TransUnion|Experian|Equifax/g, /LLC/g, /SW 134th Ave, Suite 203, Miami, FL( 33186)?/g, /Team login/g, /Miami, FL/g, /intercreditsolutions@gmail\.com/g];
+const ALLOWED = [/InterCredit Solution/g, /Despierta América/g, /Senavia Corp\.?/g, /AnnualCreditReport\.com/g, /RobodeIdentidad\.gov/g, /\(en inglés\)/g, /Google/g, /WhatsApp/g, /Univision/g, /TransUnion|Experian|Equifax/g, /LLC/g, /SW 134th Ave, Suite 203, Miami, FL( 33186)?/g, /Team login/g, /Miami, FL/g, /intercreditsolutions@gmail\.com/g,
+  // People's names (team, client stories) and the language switch's own label.
+  /Jessica Sotolongo|Ashley Sotolongo|Angie Sotolongo|Gabriel Murga|Roxana Murga|Laura Delgado|Nataly|Jerry L|Sebastian N\./g, /^English$/g,
+  ...JSON.parse(readFileSync(new URL('../src/data/reviews.json', import.meta.url), 'utf8')).reviews.map((review) => new RegExp(review.author.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'))];
 
 const visibleText = (html) => {
-  const body = html.replace(/<span[^>]*material-symbols-outlined[^>]*>[a-z_]+<\/span>/g, ' ').replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<noscript[\s\S]*?<\/noscript>/g, ' ');
+  // Skipped: icon ligatures, and text marked as another language or not to translate (English option of the language
+  // switch, Google reviews kept as written, people's names).
+  const body = html.replace(/<span[^>]*material-symbols-outlined[^>]*>[a-z_]+<\/span>/g, ' ').replace(/<(\w+)[^>]*\s(?:lang="en"|translate="no")[^>]*>[\s\S]*?<\/\1>/g, ' ').replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<noscript[\s\S]*?<\/noscript>/g, ' ');
   // Text in an element marked lang="en" (none expected) or lang="es" is skipped / kept by its own mark.
   const texts = [...body.matchAll(/>([^<>]+)</g)].map((m) => m[1]);
   const attrs = [...body.matchAll(/\s(?:alt|aria-label|title|placeholder|data-title)="([^"]+)"/g)].map((m) => m[1]);
@@ -46,7 +51,7 @@ for (const file of pages) {
   }
   const en = fileOf(pair.en);
   if (!existsSync(en) || !readFileSync(en, 'utf8').includes(`<link href="${ORIGIN}${pair.es}" hreflang="es" rel="alternate"/>`)) problems.push(`${pair.en}: does not point back to ${url}`);
-  for (const [, href] of html.matchAll(/href="(\/[^"#?]*)/g)) {
+  for (const [, href] of html.matchAll(/href="(\/[^"#?]*)[^"]*"(?! hreflang="en")/g)) {
     const target = alternatesOf(href);
     if (target && target.en === href && href !== target.es && existsSync(fileOf(target.es))) problems.push(`${url}: links to the English ${href}`);
   }

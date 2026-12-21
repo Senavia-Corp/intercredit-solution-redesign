@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { artworks, decorativeIcon, serviceHeroArtwork } from './service-artwork.mjs';
 import { serviceContent, renderMasterService } from './service-template/index.mjs';
+import { howItWorksBody, howItWorksFaqs, howItWorksHero } from './how-it-works.mjs';
 
 const PHONE = '(786) 220-5838';
 const PHONE_HREF = 'tel:+17862205838';
@@ -248,12 +249,26 @@ const bookingSteps = [
   ['review', 'Review the situation', 'We review it'],
   ['options', 'Understand your options', 'Know your options'],
 ];
-// One widget per page, in its two-column layout (calendar spec §1.3–§1.4). site.js mounts it into
-// [data-booking-widget], replacing the phone fallback inside, which is what shows without JavaScript or when the
-// widget cannot load. Length and language are chosen inside the widget. The card carries the anchor (no
-// scroll-margin: html's scroll-padding-top places it) and clips instead of hiding overflow, so the widget's docked
-// bar can stay sticky. The fallback reserves the widget's height while it loads; site.js drops that on mount.
-const bookingCard = () => `<div class="booking-card" id="book-consultation">
+// Booking provider. 'oncehub' = the live OnceHub (ScheduleOnce) page, used while SENAVIA's own engine is finished
+// (Sebastian, 20-dic). 'native' = the engine's two-column widget (PR #2). site.js loads whichever the card carries.
+const BOOKING_PROVIDER = 'oncehub';
+const BOOKING_URL = 'https://go.oncehub.com/InterCreditSolution';
+// Native: site.js mounts the widget into [data-booking-widget], replacing the phone fallback inside, which is what
+// shows without JavaScript or when the widget cannot load. The card carries the anchor (no scroll-margin: html's
+// scroll-padding-top places it) and clips instead of hiding overflow, so the widget's docked bar can stay sticky.
+// OnceHub: one scheduler per page, keyed by a fixed element id; site.js loads its script when the card nears the
+// screen. The link and the phone under it cover a calendar that does not load.
+const bookingCard = () => BOOKING_PROVIDER === 'oncehub' ? `<div class="booking-card" id="book-consultation">
+<div aria-hidden="true" class="h-1 brand-gradient-line"></div>
+<div class="p-4 sm:p-6 space-y-4">
+<div class="min-h-[550px]">
+<!-- ScheduleOnce embed START -->
+<div id="SOIDIV_InterCreditSolution" data-so-page="InterCreditSolution" data-height="550" data-style="border: 1px solid #d8d8d8; min-width: 290px; max-width: 900px;" data-psz="00"></div>
+<!-- ScheduleOnce embed END -->
+</div>
+<p class="text-xs text-text-muted">If the calendar does not load, <a class="font-bold text-teal-600 underline underline-offset-4 hover:text-green-600" href="${BOOKING_URL}" rel="noopener" target="_blank">open the booking page<span class="sr-only"> (opens in a new tab)</span></a> or call <a class="font-bold text-teal-600 underline underline-offset-4 hover:text-green-600" href="${PHONE_HREF}">${PHONE}</a>.</p>
+</div>
+</div>` : `<div class="booking-card" id="book-consultation">
 <div aria-hidden="true" class="h-1 brand-gradient-line"></div>
 <div class="booking-mount booking-mount-fallback" data-booking-widget>
 <div class="booking-fallback">
@@ -388,14 +403,40 @@ const officeCard = `<div class="p-8 rounded-card-lg bg-white border border-borde
 </div>`;
 
 const navLinks = [
-  ['How It Works', '/#personalized-strategy'],
+  ['How It Works', '/how-it-works/'],
   ['About', '/about-us/'],
+];
+// Resources groups the proof and answers pages; Contact stands on its own beside the logo.
+const resourceLinks = [
   ['Reviews', '/reviews/'],
   ['FAQ', '/#faq'],
-  ['Contact', '/contact-us/'],
 ];
+const contactLink = ['Contact', '/contact-us/'];
 
-const navLink = (current) => ([label, href]) => `<a class="nav-item-link min-h-11 inline-flex items-center whitespace-nowrap font-semibold text-sm ${href === current ? 'text-ink-950' : 'text-text-secondary'} hover:text-ink-950 transition-colors" href="${href}"${href === current ? ' aria-current="page"' : ''}>${label}</a>`;
+// Language switch: designed and wired, but only rendered once the Spanish pages exist (/es/…). A switch that leads
+// nowhere costs trust, and a link to a missing /es/ page would be crawled. Turn on with SITE_LANG_SWITCH=1.
+const LANG_SWITCH = process.env.SITE_LANG_SWITCH === '1';
+const langs = [['en', 'EN', 'English'], ['es', 'ES', 'Español']];
+const langHref = (code, current) => (code === 'es' ? `/es${current}` : current);
+const globe = '<svg aria-hidden="true" class="lang-globe" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg>';
+const langMenu = (current) => !LANG_SWITCH ? '' : `<div class="nav-dd lang-dd hidden lg:block" data-dd>
+<button type="button" class="lang-pill" id="lang-toggle" aria-expanded="false" aria-controls="lang-menu" aria-label="Change language / Cambiar idioma">${globe}<span>EN</span>${icon('expand_more', 'nav-dd-chevron text-[16px]')}</button>
+<ul class="nav-dd-panel nav-dd-panel-end" id="lang-menu">
+${langs.map(([code, short, name]) => `<li><a class="nav-dd-link" href="${langHref(code, current)}" hreflang="${code}" lang="${code}"${code === 'en' ? ' aria-current="true"' : ''}><span class="lang-code">${short}</span><span>${name}</span>${code === 'en' ? icon('check', 'nav-dd-check text-[18px]') : ''}</a></li>`).join('\n')}
+</ul>
+</div>`;
+const langSegmented = (current) => !LANG_SWITCH ? '' : `<div class="mnav-lang" role="group" aria-label="Language / Idioma">
+${langs.map(([code, , name]) => `<a class="mnav-lang-opt" href="${langHref(code, current)}" hreflang="${code}" lang="${code}"${code === 'en' ? ' aria-current="true"' : ''}>${name}</a>`).join('')}
+</div>`;
+
+const navLink = (current) => ([label, href]) => `<a class="nav-item-link site-nav-link${href === current ? ' is-current' : ''}" href="${href}"${href === current ? ' aria-current="page"' : ''}>${label}</a>`;
+const inResources = (current) => resourceLinks.some(([, href]) => href === current);
+const resourcesMenu = (current) => `<div class="nav-dd" data-dd>
+<button type="button" id="resources-toggle" aria-expanded="false" aria-controls="resources-menu" class="nav-item-link site-nav-link${inResources(current) ? ' is-current' : ''}">Resources${icon('expand_more', 'nav-dd-chevron text-[16px] text-text-muted')}</button>
+<ul class="nav-dd-panel nav-dd-panel-end" id="resources-menu">
+${resourceLinks.map(([label, href]) => `<li><a class="nav-dd-link" href="${href}"${href === current ? ' aria-current="page"' : ''}>${label}</a></li>`).join('\n')}
+</ul>
+</div>`;
 
 // Services mega menu. Geometry is anchored to the header (centred, content width), not to the trigger.
 // Left: the four goals as vertical tabs. Right: only the active goal's services. Behaviour lives in site.js.
@@ -425,44 +466,48 @@ ${services.filter((service) => service.chapter === index).map((service) => `<li>
 
 const header = (current) => `
 <a class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-btn focus:bg-white focus:px-4 focus:py-3 focus:font-bold focus:text-ink-950 focus:shadow-xl" href="#main-content">Skip to main content</a>
-<aside class="utility-bar text-xs py-2 px-4 relative z-50">
-<div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-<div class="flex items-center gap-2 mx-auto sm:mx-0"><span class="w-1.5 h-1.5 rounded-full bg-ink-950"></span><span class="font-semibold tracking-wide">15, 30 or 60-Minute Consultations • Personalized Credit &amp; Financial Guidance • Miami-Based</span></div>
-<div class="hidden md:flex items-center gap-6 font-medium">
-<span class="flex items-center gap-1.5">${icon('location_on', 'text-[15px]')}13590 SW 134th Ave, Suite 203, Miami, FL</span>
-<a class="inline-block py-3.5 -my-3.5 font-bold underline-offset-4 hover:underline" href="${PHONE_HREF}">Direct: ${PHONE}</a>
-</div>
-</div>
+<aside class="utility-bar" aria-label="Consultations and office">
+<ul class="ub-list max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+<li class="ub-item"><span aria-hidden="true" class="ub-ico">${icon('schedule')}</span><span class="ub-t-long">15, 30 or 60-Minute Consultations</span><span class="ub-t-short">15, 30 or 60-Min Consultations</span></li>
+<li class="ub-item ub-guidance"><span aria-hidden="true" class="ub-ico">${icon('verified_user')}</span><span>Personalized Credit &amp; Financial Guidance</span></li>
+<li class="ub-item"><a class="ub-link" href="${DIRECTIONS_HREF}" rel="noopener" target="_blank"><span aria-hidden="true" class="ub-ico">${icon('location_on')}</span><span class="ub-t-long ub-address">13590 SW 134th Ave, Suite 203, Miami, FL</span><span class="ub-t-short ub-city">Miami, FL</span></a></li>
+</ul>
 </aside>
-<header class="sticky top-0 z-40 bg-porcelain-50/95 backdrop-blur-md border-b border-border-light transition-all duration-200">
-<a aria-label="InterCredit Solution — home" class="logo-badge" href="/"><img alt="" height="87" src="/assets/intercredit-logo.svg" width="124"/></a>
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 xl:h-[84px] flex items-center justify-between gap-4">
-<a class="xl:hidden flex shrink-0 items-center focus:outline-none focus:ring-2 focus:ring-teal-600 rounded-lg py-1 pr-2" href="/"><div class="h-12 flex items-center"><img alt="InterCredit Solution — home" class="site-logo" height="159" src="/assets/intercredit-logo.svg" width="226"/></div></a>
-<nav aria-label="Primary" class="hidden xl:flex flex-1 items-center justify-between pr-[116px]">
+<header class="site-header" data-site-header>
+<a aria-label="InterCredit Solution — home" class="logo-badge" href="/"><img alt="" height="159" src="/assets/intercredit-logo.svg" width="226"/></a>
+<div class="site-header-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<a aria-label="InterCredit Solution — home" class="site-brand" href="/"><img alt="" class="site-brand-logo" height="159" src="/assets/intercredit-logo.svg" width="226"/></a>
+<div class="site-left">
+<nav aria-label="Primary" class="site-nav site-nav-left">
 <div id="solutions-navigation">
-<button type="button" id="solutions-toggle" aria-expanded="false" aria-controls="solutions-dropdown" class="nav-item-link min-h-11 inline-flex items-center gap-1 whitespace-nowrap font-semibold text-sm ${current === '/services/' ? 'text-ink-950' : 'text-text-secondary'} hover:text-ink-950 transition-colors">Services${icon('expand_more', 'text-[16px] text-text-muted')}</button>
+<button type="button" id="solutions-toggle" aria-expanded="false" aria-controls="solutions-dropdown" class="nav-item-link site-nav-link${current === '/services/' || current.startsWith('/services/') ? ' is-current' : ''}">Services${icon('expand_more', 'text-[16px] text-text-muted')}</button>
 ${megaMenu(current)}
 </div>
-${navLinks.slice(0, 3).map(navLink(current)).join('\n')}
+${navLinks.map(navLink(current)).join('\n')}
+${resourcesMenu(current)}
 </nav>
-<div class="flex xl:flex-1 items-center justify-end gap-4 xl:gap-[74px] xl:pl-[116px]">
-<nav aria-label="Secondary" class="hidden xl:flex items-center gap-[74px]">
-${navLinks.slice(3).map(navLink(current)).join('\n')}
+</div>
+<div class="site-right">
+<nav aria-label="Contact" class="site-nav site-nav-right">
+${navLink(current)(contactLink)}
 </nav>
-<a class="hidden sm:inline-flex xl:hidden min-h-11 items-center gap-1.5 whitespace-nowrap font-semibold text-xs tracking-wide text-text-secondary hover:text-teal-600 transition-colors" href="${PHONE_HREF}">${icon('call', 'text-[16px] text-teal-600')}${PHONE}</a>
-<a class="brand-gradient-btn hidden sm:inline-flex min-h-11 items-center justify-center whitespace-nowrap px-5 py-3 rounded-btn text-ink-950 font-bold text-xs tracking-wider uppercase shadow-sm" href="${bookHref(current)}">Book a Consultation</a>
-<button aria-controls="mobile-navigation" aria-expanded="false" aria-label="Open navigation menu" class="xl:hidden w-11 h-11 rounded-btn bg-white border border-border-light text-ink-950 flex items-center justify-center shadow-sm" id="mobile-menu-toggle" type="button">${icon('menu')}</button>
+<div class="site-actions">
+<a class="site-phone hidden sm:inline-flex" href="${PHONE_HREF}">${icon('call', 'text-[16px] text-teal-600')}<span>${PHONE}</span></a>
+${langMenu(current)}
+<a class="site-cta brand-gradient-btn hidden sm:inline-flex" href="${bookHref(current)}">Book a Consultation</a>
+<button aria-controls="mobile-navigation" aria-expanded="false" aria-label="Open navigation menu" class="site-burger xl:hidden" id="mobile-menu-toggle" type="button">${icon('menu')}</button>
+</div>
 </div>
 </div>
 </header>
 <div class="fixed inset-0 z-[60] bg-ink-950/45 backdrop-blur-sm hidden xl:hidden" id="mobile-navigation" role="dialog" aria-modal="true" aria-label="Site menu">
-<nav aria-label="Mobile navigation" class="absolute inset-y-0 right-0 w-[min(88vw,360px)] bg-porcelain-50 shadow-2xl p-6 flex flex-col overflow-y-auto">
-<div class="flex items-center justify-between pb-6 border-b border-border-light">
-<img alt="InterCredit Solution" class="h-12 w-auto object-contain" height="159" src="/assets/intercredit-logo.svg" width="226"/>
+<nav aria-label="Mobile navigation" class="mnav absolute inset-y-0 right-0 bg-porcelain-50 shadow-2xl flex flex-col overflow-y-auto overscroll-contain">
+<div class="mnav-head">
+<img alt="InterCredit Solution" class="h-10 w-auto object-contain" height="159" src="/assets/intercredit-logo.svg" width="226"/>
 <button aria-label="Close navigation menu" class="w-11 h-11 rounded-btn bg-white border border-border-light text-ink-950 flex items-center justify-center" id="mobile-menu-close" type="button">${icon('close')}</button>
 </div>
-<div class="flex flex-col py-6 divide-y divide-border-light text-sm font-semibold">
-<a class="py-4" href="/"${current === '/' ? ' aria-current="page"' : ''}>Home</a>
+<div class="flex flex-col py-2 divide-y divide-border-light text-base font-semibold">
+<a class="mnav-link" href="/"${current === '/' ? ' aria-current="page"' : ''}>Home</a>
 <div class="py-3">
 <p class="pt-2 pb-1 text-[11px] font-bold uppercase tracking-widest text-teal-700">Services</p>
 ${chapters.map((chapter, index) => `<details class="group" name="mobile-goals">
@@ -473,11 +518,21 @@ ${services.filter((service) => service.chapter === index).map((service) => `<li>
 </details>`).join('\n')}
 <a class="flex min-h-[44px] items-center gap-1.5 text-[13px] font-bold text-teal-700" href="/services/"><span>View all services</span>${arrow}</a>
 </div>
-${navLinks.map(([label, href]) => `<a class="py-4" href="${href}"${href === current ? ' aria-current="page"' : ''}>${label}</a>`).join('\n')}
+${navLinks.map(([label, href]) => `<a class="mnav-link" href="${href}"${href === current ? ' aria-current="page"' : ''}>${label}</a>`).join('\n')}
+<details class="group mnav-group"${inResources(current) ? ' open' : ''}>
+<summary class="mnav-link justify-between cursor-pointer list-none"><span>Resources</span>${icon('expand_more', 'text-text-muted group-open:rotate-180 transition-transform')}</summary>
+<ul class="pb-2 pl-4 text-[15px] font-medium text-text-secondary">
+${resourceLinks.map(([label, href]) => `<li><a class="flex min-h-[44px] items-center" href="${href}"${href === current ? ' aria-current="page"' : ''}>${label}</a></li>`).join('')}
+</ul>
+</details>
+<a class="mnav-link" href="${contactLink[1]}"${contactLink[1] === current ? ' aria-current="page"' : ''}>${contactLink[0]}</a>
 </div>
+${langSegmented(current)}
 <p class="mt-auto flex flex-wrap gap-x-6 pb-2 text-xs text-text-muted"><a class="inline-flex min-h-[44px] items-center hover:text-ink-950" href="/privacy-policy/">Privacy Policy</a><a class="inline-flex min-h-[44px] items-center hover:text-ink-950" href="/terms-and-conditions/">Terms &amp; Conditions</a></p>
-<a class="mb-3 flex min-h-[48px] items-center justify-center gap-2 rounded-btn border border-border-light bg-white text-sm font-bold text-ink-950" href="${PHONE_HREF}">${icon('call', 'text-[18px] text-teal-600')}<span>Call ${PHONE}</span></a>
-<a class="brand-gradient-btn shrink-0 inline-flex items-center justify-center px-5 py-4 rounded-btn text-ink-950 font-bold text-xs tracking-wider uppercase shadow-sm" href="${bookHref(current)}">Book a Consultation</a>
+<div class="mnav-actions">
+<a class="flex min-h-[48px] items-center justify-center gap-2 rounded-btn border border-border-light bg-white text-sm font-bold text-ink-950" href="${PHONE_HREF}">${icon('call', 'text-[18px] text-teal-600')}<span>Call ${PHONE}</span></a>
+<a class="brand-gradient-btn shrink-0 inline-flex min-h-[48px] items-center justify-center px-5 rounded-btn text-ink-950 font-bold text-xs tracking-wider uppercase shadow-sm" href="${bookHref(current)}">Book a Consultation</a>
+</div>
 </nav>
 </div>`;
 
@@ -488,7 +543,7 @@ const footerContact = (name, content) => `<li class="flex items-start gap-3"><sp
 
 // The sticky mobile call bar's «Book Consultation» link; `callBar: 'phone-only'` pages drop it. On a page with the
 // booking card, site.js slides the bar away ([data-site-bar][data-off]) while the card is on screen.
-const CALL_BAR_BOOK = '<a class="brand-gradient-btn flex-1 inline-flex min-h-[48px] items-center justify-center px-4 rounded-btn text-ink-950 font-bold text-xs uppercase tracking-wider text-center shadow-sm" href="/contact-us/#book-consultation">Book Consultation</a>';
+const CALL_BAR_BOOK = '<a class="site-bar-book brand-gradient-btn" href="/contact-us/#book-consultation">Book Consultation</a>';
 
 const footer = `
 <footer class="site-footer relative w-full overflow-hidden bg-ink-900 text-white/80 pb-12 text-xs">
@@ -518,7 +573,7 @@ ${footerHeading('Company')}
 </div>
 <div class="lg:col-span-2 space-y-3">
 ${footerHeading('Resources &amp; Legal')}
-<ul>${footerLink('FAQ', '/#faq')}${footerLink('Privacy Policy', '/privacy-policy/')}${footerLink('Terms &amp; Conditions', '/terms-and-conditions/')}${footerLink('Team login', '/admin/')}</ul>
+<ul>${footerLink('FAQ', '/#faq')}${footerLink('Privacy Policy', '/privacy-policy/')}${footerLink('Terms &amp; Conditions', '/terms-and-conditions/')}<li><button class="footer-link inline-flex min-h-[44px] items-center text-sm text-white/75 hover:text-white transition-colors" data-consent-open type="button">Cookie settings</button></li>${footerLink('Team login', '/admin/')}</ul>
 </div>
 </div>
 <div class="pt-8 border-t border-border-dark flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-white/60">
@@ -527,13 +582,65 @@ ${footerHeading('Resources &amp; Legal')}
 </div>
 </div>
 </footer>
-<div class="fixed bottom-0 inset-x-0 z-50 p-3 bg-white/95 backdrop-blur-md border-t border-border-light sm:hidden flex items-center justify-between gap-3 shadow-lg" data-site-bar>
-<a class="w-12 h-12 rounded-btn bg-mist-100 flex items-center justify-center text-teal-700 flex-shrink-0" href="${PHONE_HREF}" aria-label="Call ${PHONE}">${icon('call', 'text-[20px]')}</a>
+<div class="fixed bottom-0 inset-x-0 z-50 site-bar sm:hidden" data-site-bar>
+<a class="site-bar-call" href="${PHONE_HREF}" aria-label="Call ${PHONE}">${icon('call', 'text-[20px]')}</a>
 ${CALL_BAR_BOOK}
 </div>`;
 
 // UserWay accessibility widget (client account). Loaded on every page, including the homepage, except module pages.
 const USERWAY = '<script src="https://cdn.userway.org/widget.js" data-account="PIK3aqaQIW"></script>';
+
+// ---------- Analytics: GA4 through Google Tag Manager (docs/analytics-search-console/) ----------
+// One container, GTM-MPLLV5F6 (account «Intercredit Solution»); its Google tag sends to GA4 G-1G52C47BTK. Not installed:
+// GTM-PSCDNZ88, the Google-tag container GA4 created for that stream (installing both would double every page_view).
+// The snippet runs first in <head>: Consent Mode defaults (advertising always denied, analytics denied until the visitor
+// accepts), the page context, and a loader that fetches gtm.js only after consent, only on the production host (or a
+// preview with ?ic_analytics=preview, kept for the tab in sessionStorage). No <noscript> iframe: without JavaScript there
+// is no consent, so nothing loads. Pages that carry a module (the manage page keeps a bearer token) get none of this.
+const SITE_ORIGIN = 'https://www.intercreditsolution.com';
+const GTM_ID = 'GTM-MPLLV5F6';
+const pageTypeOf = (path) => {
+  if (path === 'index.html') return 'home';
+  if (path === '404.html') return 'not_found';
+  if (path === 'services/index.html') return 'services_index';
+  if (path.startsWith('services/')) return 'service';
+  return { 'about-us/index.html': 'about', 'contact-us/index.html': 'contact', 'reviews/index.html': 'reviews',
+    'privacy-policy/index.html': 'legal', 'terms-and-conditions/index.html': 'legal' }[path] || 'other';
+};
+const urlPathOf = (path) => (path === 'index.html' ? '/' : `/${path.replace(/index\.html$/, '')}`);
+const analyticsHead = (path) => `<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+(function(){var s=null;try{s=localStorage.getItem('ic_consent_v1')}catch(e){}
+var prod=location.hostname==='www.intercreditsolution.com',dbg=false;
+try{if(/[?&]ic_analytics=preview\\b/.test(location.search))sessionStorage.setItem('ic_analytics','preview');dbg=sessionStorage.getItem('ic_analytics')==='preview'}catch(e){}
+gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:s==='granted'?'granted':'denied',functionality_storage:'denied',personalization_storage:'denied',security_storage:'granted'});
+gtag('set','ads_data_redaction',true);
+dataLayer.push({page_type:'${pageTypeOf(path)}',language:document.documentElement.lang||'en',site_env:prod?'production':'preview'});
+var ia=window.icAnalytics={id:'${GTM_ID}',enabled:prod||dbg,loaded:false,load:function(){if(ia.loaded||!ia.enabled)return;ia.loaded=true;
+dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});var j=document.createElement('script');j.async=true;
+j.src='https://www.googletagmanager.com/gtm.js?id='+ia.id;document.head.appendChild(j)}};
+if(s==='granted')ia.load();})();
+</script>`;
+const CONSENT_BANNER = `<!-- consent:start -->
+<div class="consent-banner" data-consent-banner hidden role="region" aria-label="Cookie preferences">
+<p>We use Google Analytics cookies to understand how visitors use this site, only if you allow it. We do not use advertising cookies. <a href="/privacy-policy/">Privacy Policy</a></p>
+<div class="consent-actions"><button class="consent-btn consent-btn-primary" data-consent-accept type="button">Allow analytics</button><button class="consent-btn" data-consent-decline type="button">Decline</button></div>
+</div>
+<!-- consent:end -->`;
+// Indexable pages get a canonical URL on www (the host every other variant redirects to) and go in the sitemap.
+const withAnalytics = (path, html) => {
+  const indexable = !/<meta content="noindex[^"]*" name="robots"\/>/.test(html);
+  const canonical = indexable ? `\n<link href="${SITE_ORIGIN}${urlPathOf(path)}" rel="canonical"/>\n<meta content="${SITE_ORIGIN}${urlPathOf(path)}" property="og:url"/>` : '';
+  let out = html.replace(/\n<link href="https:\/\/www\.intercreditsolution\.com[^"]*" rel="canonical"\/>\n<meta content="[^"]*" property="og:url"\/>/, '');
+  out = out.replace(/<script>\nwindow\.dataLayer=[\s\S]*?<\/script>\n/, '').replace(/\n<!-- consent:start -->[\s\S]*?<!-- consent:end -->/, '')
+    .replace(/\n<script src="\/assets\/analytics\.js[^"]*" defer><\/script>/, '');
+  out = out.replace(/(<meta content="width=device-width, initial-scale=1\.0" name="viewport"\/>)/, `$1${canonical}`);
+  // Module pages load no analytics, so their footer has no «Cookie settings» button to open a banner that is not there.
+  if (out.includes('type="module"')) return out.replace(/<li><button [^>]*data-consent-open[^>]*>Cookie settings<\/button><\/li>/, '');
+  out = out.replace(/(<meta charset="utf-8"\/>\n)/, `$1${analyticsHead(path)}\n`);
+  out = out.replace(/(<script src="\.?\/assets\/site\.js[^"]*" defer><\/script>)/, `$1\n<script src="/assets/analytics.js?v=${ASSET_VERSION}" defer></script>`);
+  return out.replace('</body>', `${CONSENT_BANNER}\n</body>`);
+};
 
 // Cache-buster for site.css / site.js: browsers keep unversioned assets, so a returning visitor would run
 // new markup with old behaviour. ponytail: build timestamp; switch to content hashes if builds must be reproducible.
@@ -638,7 +745,6 @@ const heroMeta = () => `<p class="flex flex-wrap items-center gap-x-4 gap-y-2 pt
 
 // Master Service Template (docs/service-experience/): opt-in per service. A service with a content module whose
 // designVariant is 'master-v1' renders with the new template; every other service keeps the layout below unchanged.
-const SITE_ORIGIN = 'https://www.intercreditsolution.com';
 const templateUi = () => ({ hero, heroMeta, primaryButton, callButton, bookingCard, googleBadge, youtubeCard, icon, svcIcon,
   chapters, services, segments, stages, stageText, artworks, serviceHeroArtwork, PHONE, PHONE_HREF, SITE_ORIGIN });
 
@@ -1067,6 +1173,28 @@ const manageBooking = page({
 </section>`,
 });
 
+// ---------- How It Works (docs/how-it-works/, sections in scripts/how-it-works.mjs) ----------
+const howItWorksSchema = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebPage', '@id': 'https://www.intercreditsolution.com/how-it-works/#webpage', url: 'https://www.intercreditsolution.com/how-it-works/',
+      name: 'How Credit Repair Consulting Works | InterCredit Solution', inLanguage: 'en',
+      about: { '@type': 'FinancialService', name: 'InterCredit Solution', telephone: '+1-786-220-5838',
+        address: { '@type': 'PostalAddress', streetAddress: '13590 SW 134th Ave, Suite 203', addressLocality: 'Miami', addressRegion: 'FL', postalCode: '33186', addressCountry: 'US' } } },
+    { '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.intercreditsolution.com/' },
+      { '@type': 'ListItem', position: 2, name: 'How It Works', item: 'https://www.intercreditsolution.com/how-it-works/' }] },
+    { '@type': 'FAQPage', mainEntity: howItWorksFaqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  ],
+}).replace(/</g, '\\u003c');
+const howItWorks = page({
+  title: 'How Credit Repair Consulting Works | InterCredit Solution',
+  description: 'How InterCredit works: book a 15, 30 or 60-minute consultation, review your situation with our Miami team, and leave with a clear next step.',
+  current: '/how-it-works/',
+  head: `\n<link rel="stylesheet" href="/assets/artwork.css?v=${ASSET_VERSION}"/>\n<link rel="stylesheet" href="/assets/how-it-works.css?v=${ASSET_VERSION}"/>\n<link rel="preload" as="image" href="${howItWorksHero.human.src}" imagesrcset="${howItWorksHero.human.srcset}" imagesizes="${howItWorksHero.human.sizes}" type="image/webp"/>\n<script src="/assets/artwork.js?v=${ASSET_VERSION}" defer></script>\n<script src="/assets/how-it-works.js?v=${ASSET_VERSION}" defer></script>\n<script type="application/ld+json">${howItWorksSchema}</script>`,
+  body: `<div class="hiw">\n${howItWorksBody({ bookingCard })}\n</div>`,
+});
+
 // ---------- Write ----------
 
 const pages = {
@@ -1074,6 +1202,7 @@ const pages = {
   'contact-us/index.html': contact,
   'reviews/index.html': reviews,
   'services/index.html': servicesIndex,
+  'how-it-works/index.html': howItWorks,
   'privacy-policy/index.html': privacy,
   'terms-and-conditions/index.html': terms,
   '404.html': notFound,
@@ -1104,13 +1233,31 @@ for (const html of [home, ...Object.values(pages)]) {
 }
 const iconFont = `https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&amp;icon_names=${[...used].sort().join(',')}&amp;display=block`;
 home = home.replace(/https:\/\/fonts\.googleapis\.com\/css2\?family=Material\+Symbols\+Outlined[^"]*/, iconFont);
-writeFileSync(homePath, home);
+writeFileSync(homePath, withAnalytics('index.html', home));
 
 for (const [path, html] of Object.entries(pages)) {
   const target = new URL(path, dist);
   mkdirSync(dirname(target.pathname), { recursive: true });
   // Pages that carry the scheduler book in place instead of sending visitors to Contact.
   const local = html.includes('id="book-consultation"') ? html.replaceAll('href="/contact-us/#book-consultation"', 'href="#book-consultation"') : html;
-  writeFileSync(target, local.replace(FONT_ICONS, iconFont));
+  writeFileSync(target, withAnalytics(path, local.replace(FONT_ICONS, iconFont)));
 }
+
+// robots.txt and sitemap.xml: every indexable page, on www. No lastmod (a build date would claim changes that did not
+// happen). The manage page and /admin/ (a redirect to the booking engine's admin) are not for search.
+const indexablePaths = ['index.html', ...Object.keys(pages)].filter((path) => {
+  const html = path === 'index.html' ? home : pages[path];
+  return !/<meta content="noindex[^"]*" name="robots"\/>/.test(html);
+});
+writeFileSync(new URL('sitemap.xml', dist), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${indexablePaths.map((path) => `<url><loc>${SITE_ORIGIN}${urlPathOf(path)}</loc></url>`).join('\n')}
+</urlset>
+`);
+writeFileSync(new URL('robots.txt', dist), `User-agent: *
+Disallow: /booking/manage/
+Disallow: /admin/
+
+Sitemap: ${SITE_ORIGIN}/sitemap.xml
+`);
 console.log(`Built ${Object.keys(pages).length} pages, ${used.size} icons.`);

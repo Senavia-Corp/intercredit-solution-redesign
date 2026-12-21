@@ -1,0 +1,63 @@
+{
+  "_note": "Copia de seguridad de GTM-MPLLV5F6 antes de los cambios. El contenedor estaba vacío (versión 1 «Empty Container», publicada el 19-dic-2026 por la cuenta de la clienta). La versión 1 sigue en el historial de GTM y se puede volver a publicar para revertir. El campo importedWorkspace resume lo que se importó (sin publicar); el JSON completo está en gtm-import-GTM-MPLLV5F6.json.",
+  "capturedAt": "2026-12-19",
+  "accountId": "6439227023",
+  "containerId": "328660111",
+  "publicId": "GTM-MPLLV5F6",
+  "liveVersionBeforeChanges": {
+    "containerVersionId": "1",
+    "name": "Empty Container",
+    "tag": [],
+    "trigger": [],
+    "variable": [],
+    "folder": [],
+    "builtInVariable": []
+  },
+  "importedWorkspace": {
+    "workspace": "Default Workspace",
+    "mode": "merge, rename conflicts",
+    "published": false,
+    "folders": [
+      "01 — Core Configuration",
+      "02 — Consent",
+      "03 — Navigation",
+      "04 — Lead Tracking",
+      "05 — Booking",
+      "06 — Engagement",
+      "07 — Media",
+      "08 — Debug & Testing"
+    ],
+    "tags": [
+      "Google tag | GA4 | Production",
+      "GA4 | Event | Contact",
+      "GA4 | Event | Navigation",
+      "GA4 | Event | Engagement",
+      "GA4 | Event | Video",
+      "GA4 | Event | Booking"
+    ],
+    "triggers": [
+      "Init | All Pages | Production",
+      "CE | Contact",
+      "CE | Navigation",
+      "CE | Engagement",
+      "CE | Media",
+      "CE | Booking widget",
+      "CE | Consent update"
+    ],
+    "variables": [
+      "CONST | GA4 Measurement ID",
+      "DLV | page_type",
+      "DLV | language",
+      "DLV | site_env",
+      "DLV | cta_location",
+      "DLV | navigation_location",
+      "DLV | link_path",
+      "DLV | menu_name",
+      "DLV | faq_id",
+      "DLV | video_type",
+      "DLV | event_type",
+      "LT | booking_duration",
+      "LT | GA4 booking event name"
+    ]
+  }
+}

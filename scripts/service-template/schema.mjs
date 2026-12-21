@@ -15,6 +15,8 @@ const list = (slug, value, field, min, max) => {
 // Words that promise outcomes (CROA / FTC). A limit that *negates* them is allowed, so the check
 // runs on the persuasive fields only (titles, intros, scope, process, consultation, CTA).
 const PROMISE = /\b(guarantee[sd]?|increase your score|raise your score|boost|delete|erase|remove (all|negative)|fix your credit|100%|instant|fast results)\b/i;
+// The same words in Spanish (content/es/). \b does not see accented letters, so these are matched without it.
+const PROMISE_ES = /(garantiz|sube su puntaje|subir su puntaje|aumentar su puntaje|aumenta su puntaje|borrar|eliminar (toda|lo negativo|la información negativa)|limpiar su crédito|arreglar su crédito|resultados (rápidos|inmediatos)|al instante)/i;
 
 export const DESIGN_VARIANTS = ['legacy', 'master-v1'];
 export const EDITORIAL_STATUS = ['draft', 'review', 'approved'];
@@ -65,7 +67,7 @@ export const validateServiceContent = (content, { services, segments, artworkKey
   const persuasive = [content.seo.title, content.seo.description, content.hero.lead, content.situation.title, content.situation.body,
     content.scope.intro, ...content.scope.items.map((item) => `${item.title} ${item.body}`), content.process.title, content.process.lead,
     ...content.process.steps.map((step) => step.body), content.consultation.body, content.finalCta.title, content.finalCta.body].join(' \n ');
-  const promise = persuasive.match(PROMISE);
+  const promise = persuasive.match(PROMISE) || persuasive.match(PROMISE_ES);
   if (promise) fail(slug, `outcome promise «${promise[0]}» in persuasive copy (CROA/FTC)`);
   return content;
 };

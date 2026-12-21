@@ -28,7 +28,7 @@ const textLink = (label, href, dark = false) => `<a class="st-link${dark ? ' st-
 // ---------- 01 Hero: the approved hero, unchanged (shared component) ----------
 export const serviceHero = ({ service, content, ui }) => ui.hero({
   trail: [['Home', '/'], ['Services', '/services/'], [esc(service.name)]],
-  label: `CHAPTER ${ui.chapters[service.chapter].n} • ${esc(ui.chapters[service.chapter].name).toUpperCase()}`,
+  label: `${(ui.chapterWord || 'Chapter').toUpperCase()} ${ui.chapters[service.chapter].n} • ${esc(ui.chapters[service.chapter].name).toUpperCase()}`,
   title: `<span class="flex items-center gap-4">${ui.svcIcon(service.slug, 'svc-icon-light text-[0.9em]')}<span>${esc(service.name)}</span></span>`,
   lead: esc(content.hero.lead),
   actions: `${ui.primaryButton('Book a Consultation')}${ui.callButton(true)}`,
@@ -224,7 +224,7 @@ const cover = (other, ui) => {
 <img alt="" class="st-cover-photo" decoding="async" height="500" loading="lazy" sizes="(min-width: 768px) 30vw, 100vw" src="/assets/covers/${other.slug}-800.webp" srcset="/assets/covers/${other.slug}-480.webp 480w, /assets/covers/${other.slug}-800.webp 800w" width="800"/>
 <span class="st-cover-shade"></span>
 <span class="st-cover-deco"><i></i><i></i></span>
-<span class="st-cover-chapter">Chapter ${chapter.n} · ${esc(chapter.name)}</span>
+<span class="st-cover-chapter">${ui.chapterWord || 'Chapter'} ${chapter.n} · ${esc(chapter.name)}</span>
 <span class="st-cover-badge">${ui.svcIcon(other.slug, 'svc-icon-light')}</span>
 ${card ? `<span class="st-cover-ui"><span class="st-cover-ui-ico">${ico(card.icon)}</span><span>${esc(card.title)}</span></span>` : ''}
 </span>`;

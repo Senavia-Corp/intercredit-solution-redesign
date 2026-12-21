@@ -24,7 +24,8 @@
     const setPaused = (paused) => {
       if (!button) return;
       button.setAttribute('aria-pressed', String(paused));
-      label.textContent = paused ? 'Play animation' : 'Pause animation';
+      const es = document.documentElement.lang === 'es';
+      label.textContent = paused ? (es ? 'Reproducir animación' : 'Play animation') : (es ? 'Pausar animación' : 'Pause animation');
     };
 
     // Pause = jump to the finished composition and stop. Play = replay the sequence from the start.

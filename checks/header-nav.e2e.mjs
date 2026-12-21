@@ -145,7 +145,8 @@ const tests = {
   '05 Keyboard navigation': async (browser) => {
     const { context, page } = await newPage(browser, { width: 1440, height: 900 });
     await page.goto(BASE + '/contact-us/');
-    const tabTo = async (predicate, max = 12) => { for (let i = 0; i < max; i++) { await page.keyboard.press('Tab'); if (await page.evaluate(predicate)) return true; } return false; };
+    // max 24: the utility bar ticker puts its links and pause button before the header (plan of 21-dic).
+    const tabTo = async (predicate, max = 24) => { for (let i = 0; i < max; i++) { await page.keyboard.press('Tab'); if (await page.evaluate(predicate)) return true; } return false; };
     assert(await tabTo(() => document.activeElement.matches('a[href="#main-content"]'), 2), 'skip link first');
     assert(await tabTo(() => document.activeElement.id === 'solutions-toggle'), 'reach Services');
     assert(!(await page.$('#solutions-dropdown[data-open]')), 'focus alone does not open it');
@@ -298,11 +299,12 @@ const tests = {
     }
     assert(bad.length === 0, bad.join('; '));
   },
-  '15 No overlaps, one-line utility bar': async (browser) => {
+  // The still utility bar (reduced motion, no JavaScript) keeps the one-line, centred layout; the ticker is checked in 19–22.
+  '15 No overlaps, one-line still utility bar': async (browser) => {
     const widths = [320, 360, 375, 390, 393, 400, 414, 430, 480, 600, 768, 820, 1024, 1279, 1280, 1366, 1440, 1536, 1920, 2560];
     const bad = [];
     for (const width of widths) {
-      const { context, page } = await newPage(browser, { width, height: 800 });
+      const { context, page } = await newPage(browser, { width, height: 800 }, { reducedMotion: 'reduce' });
       await page.goto(BASE + '/contact-us/');
       const r = await page.evaluate(() => {
         const rect = (el) => el && el.getClientRects().length ? el.getBoundingClientRect() : null;
@@ -411,6 +413,132 @@ const tests = {
     await context.close();
   },
 
+
+  // Utility bar ticker (plan of 21-dic).
+  '19 Ticker: same height, one line, loop built for assistive tech': async (browser) => {
+    const bad = [];
+    for (const width of [320, 375, 390, 768, 1024, 1280, 1440, 1920]) {
+      const { context, page } = await newPage(browser, { width, height: 800 });
+      await page.goto(BASE + '/contact-us/');
+      await page.waitForSelector('.utility-bar[data-ticker="on"]');
+      const r = await page.evaluate(() => {
+        const bar = document.querySelector('.utility-bar');
+        const lists = [...bar.querySelectorAll('.ub-list')];
+        const rail = bar.querySelector('.ub-rail');
+        const toggle = bar.querySelector('[data-ub-toggle]');
+        const b = bar.getBoundingClientRect();
+        const t = toggle.getBoundingClientRect();
+        const items = [...lists[0].children].map((li) => li.getBoundingClientRect());
+        return {
+          height: b.height, lists: lists.length, cloneHidden: lists[1]?.getAttribute('aria-hidden') === 'true' && lists[1]?.inert === true,
+          railHalf: Math.abs(rail.scrollWidth - 2 * lists[0].offsetWidth), oneLine: items.every((i) => i.height <= 30 && Math.abs(i.top + i.height / 2 - items[0].top - items[0].height / 2) < 1),
+          toggle: [t.width, t.height, t.top >= b.top && t.bottom <= b.bottom && t.right <= innerWidth], overflow: document.documentElement.scrollWidth > innerWidth,
+          ids: lists[1] ? lists[1].querySelectorAll('[id]').length : 0,
+        };
+      });
+      const want = width >= 1280 ? 30 : 28;
+      if (r.height !== want) bad.push(`${width}: bar ${r.height}px, want ${want}`);
+      if (r.lists !== 2 || !r.cloneHidden) bad.push(`${width}: clone missing or not hidden from assistive tech`);
+      if (r.ids) bad.push(`${width}: clone repeats ids`);
+      if (r.railHalf > 1) bad.push(`${width}: rail is not two equal halves (${r.railHalf}px off)`);
+      if (!r.oneLine) bad.push(`${width}: an item wraps`);
+      if (r.toggle[0] < 24 || r.toggle[1] < 24 || !r.toggle[2]) bad.push(`${width}: pause button ${r.toggle}`);
+      if (r.overflow) bad.push(`${width}: page overflows horizontally`);
+      await context.close();
+    }
+    assert(bad.length === 0, bad.join('; '));
+  },
+  '20 Ticker moves and pauses (hover, button, visit)': async (browser) => {
+    const { context, page } = await newPage(browser, { width: 1440, height: 900 });
+    await page.goto(BASE + '/about-us/');
+    await page.waitForSelector('.utility-bar[data-ticker="on"]');
+    await page.mouse.move(700, 600); // Playwright's pointer starts at 0,0, over the bar
+    const x = () => page.$eval('.ub-rail', (el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+    const moved = async () => { const a = await x(); await page.waitForTimeout(400); return Math.abs((await x()) - a); };
+    assert(await moved() > 5, 'moves');
+    await page.hover('.ub-viewport');
+    await page.waitForTimeout(100);
+    assert(await moved() < 0.5, 'pauses on hover');
+    await page.mouse.move(700, 600);
+    assert(await moved() > 5, 'moves again after hover');
+    await page.click('[data-ub-toggle]');
+    await page.mouse.move(700, 600);
+    assert(await page.getAttribute('[data-ub-toggle]', 'aria-pressed') === 'true', 'aria-pressed true');
+    assert(await moved() < 0.5, 'paused by the button');
+    await page.goto(BASE + '/reviews/');
+    await page.mouse.move(700, 620);
+    assert(await page.$eval('.utility-bar', (el) => el.hasAttribute('data-paused')), 'pause lasts for the visit');
+    await page.click('[data-ub-toggle]');
+    await page.mouse.move(700, 600);
+    assert(await page.getAttribute('[data-ub-toggle]', 'aria-pressed') === 'false', 'aria-pressed false');
+    assert(await moved() > 5, 'plays again');
+    assert(page.errors.length === 0, page.errors.join('; '));
+    await context.close();
+  },
+  '21 Ticker keyboard: each link once, in view, paused': async (browser) => {
+    const { context, page } = await newPage(browser, { width: 375, height: 812 });
+    await page.goto(BASE + '/about-us/');
+    await page.waitForSelector('.utility-bar[data-ticker="on"]');
+    const links = await page.$$eval('.utility-bar a', (as) => as.filter((a) => !a.closest('[inert]')).length);
+    const seen = [];
+    await page.keyboard.press('Tab'); // skip link
+    for (let i = 0; i < links + 1; i++) {
+      await page.keyboard.press('Tab');
+      const r = await page.evaluate(() => {
+        const el = document.activeElement;
+        const bar = document.querySelector('.utility-bar');
+        if (!bar.contains(el)) return null;
+        const b = el.getBoundingClientRect();
+        const before = new DOMMatrix(getComputedStyle(bar.querySelector('.ub-rail')).transform).m41;
+        return { label: el.dataset.ubToggle !== undefined ? 'toggle' : el.closest('[data-ub]').dataset.ub, inView: b.left >= 0 && b.right <= innerWidth + 1, scroll: bar.querySelector('.ub-viewport').scrollLeft, before };
+      });
+      if (!r) break;
+      await page.waitForTimeout(150);
+      const after = await page.$eval('.ub-rail', (el) => new DOMMatrix(getComputedStyle(el).transform).m41);
+      assert(r.label === 'toggle' || r.inView, `${r.label} focused out of view`);
+      assert(r.scroll === 0 || r.label === 'toggle', `${r.label}: viewport scrolled ${r.scroll}px`);
+      if (r.label !== 'toggle') assert(Math.abs(after - r.before) < 0.5, `${r.label}: still moving while focused`);
+      seen.push(r.label);
+    }
+    assert(seen.length === links + 1 && seen.at(-1) === 'toggle', 'tab order: ' + seen.join(','));
+    assert(new Set(seen).size === seen.length, 'a link is reached twice: ' + seen.join(','));
+    await context.close();
+  },
+  '22 Ticker stays still for reduced motion, the accessibility panel and no JavaScript': async (browser) => {
+    const still = async (page, why) => {
+      const r = await page.evaluate(() => {
+        const bar = document.querySelector('.utility-bar');
+        return { mode: bar.dataset.ticker || '', lists: bar.querySelectorAll('.ub-list').length, toggle: bar.querySelector('[data-ub-toggle]').hidden,
+          moving: bar.querySelector('.ub-rail').getAnimations?.().length || 0, keys: [...bar.querySelectorAll('.ub-item')].filter((li) => li.getClientRects().length).map((li) => li.dataset.ub) };
+      });
+      assert(r.mode !== 'on' && r.lists === 1 && r.toggle && !r.moving, `${why}: ${JSON.stringify(r)}`);
+      assert(r.keys.every((k) => ['consultations', 'guidance', 'office'].includes(k)) && r.keys.length >= 2, `${why}: shows ${r.keys}`);
+    };
+    let { context, page } = await newPage(browser, { width: 1440, height: 900 }, { reducedMotion: 'reduce' });
+    await page.goto(BASE + '/');
+    await still(page, 'system reduced motion');
+    await context.close();
+    ({ context, page } = await newPage(browser, { width: 1440, height: 900 }));
+    await page.goto(BASE + '/');
+    await page.evaluate(() => localStorage.setItem('ic_a11y_v1', JSON.stringify({ motion: 1 })));
+    await page.reload();
+    await page.evaluate(() => document.fonts.ready);
+    await still(page, 'panel setting on load');
+    await page.evaluate(() => localStorage.removeItem('ic_a11y_v1'));
+    await page.reload();
+    await page.waitForSelector('.utility-bar[data-ticker="on"]');
+    await page.evaluate(() => document.documentElement.classList.add('a11y-motion'));
+    await page.waitForTimeout(50);
+    await still(page, 'panel switched on while open');
+    await page.evaluate(() => document.documentElement.classList.remove('a11y-motion'));
+    await page.waitForSelector('.utility-bar[data-ticker="on"]');
+    assert(page.errors.length === 0, page.errors.join('; '));
+    await context.close();
+    ({ context, page } = await newPage(browser, { width: 1440, height: 900 }, { javaScriptEnabled: false }));
+    await page.goto(BASE + '/');
+    await still(page, 'no JavaScript');
+    await context.close();
+  },
 };
 
 const engines = (process.env.BROWSERS || 'chromium,firefox,webkit').split(',');

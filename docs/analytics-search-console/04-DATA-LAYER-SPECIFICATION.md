@@ -30,16 +30,18 @@ window.icAnalytics.trackEvent(eventName, params) // devuelve true/false
 |---|---|---|
 | booking_cta_click | cta_location | enlace a `#book-consultation` |
 | phone_click | cta_location | enlace `tel:` |
+| whatsapp_click | cta_location | enlace a `https://wa.me/…` (widget de contacto o barra móvil) |
 | email_click | cta_location | enlace `mailto:` |
 | contact_cta_click | cta_location | enlace a /contact-us/ |
 | navigation_click | navigation_location, link_path | enlace interno en header, menú móvil, menú de servicios o footer |
-| menu_open | menu_name | se abre el menú móvil o el de servicios |
+| menu_open | menu_name | se abre el menú móvil, el de servicios, el widget de contacto (`contact_widget`) o el de accesibilidad (`accessibility_widget`) |
 | faq_expand | faq_id (faq_N) | el usuario abre una pregunta (no la que viene abierta) |
 | review_link_click | cta_location | enlace a reseñas de Google o /reviews/ |
 | media_video_start | video_type | clic en un vídeo de YouTube (lite embed) |
 | consent_update | analytics_consent | el usuario acepta o rechaza |
+| accessibility_change | a11y_feature | cambia un ajuste del panel de accesibilidad: `text_size_100`…`text_size_150`, `<ajuste>_on` / `<ajuste>_off` (high_contrast, readable_font, text_spacing, highlight_links, reduce_motion, strong_focus, large_cursor) o `reset` |
 
-cta_location: hero, header, mobile_bar, mobile_menu, services_menu, booking_card, faq, reviews, footer, body.
+cta_location: hero, header, mobile_bar, mobile_menu, services_menu, contact_widget, booking_card, faq, reviews, footer, body.
 
 ## Eventos del widget de citas (motor senavia-scheduling, ya existentes)
 El widget hace `dataLayer.push` con su propia lista blanca (event, event_type, widget_mode, cta_location, days_ahead, guest_tz_offset_bucket, event_id). GTM los traduce:

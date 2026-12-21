@@ -8,7 +8,9 @@
     "check": "node --check dist/assets/motion.js && node checks/motion-check.mjs && node checks/booking-check.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test checks/booking-manage.test.mjs",
     "e2e:header": "node checks/header-nav.e2e.mjs",
     "e2e:analytics": "node --test checks/analytics.e2e.mjs",
-    "e2e:hiw": "node --test checks/how-it-works.e2e.mjs"
+    "e2e:hiw": "node --test checks/how-it-works.e2e.mjs",
+    "e2e:motion": "node checks/motion.e2e.mjs",
+    "e2e:hero": "node --test checks/home-hero.e2e.mjs"
   },
   "devDependencies": {
     "tailwindcss": "^3.4.17"

@@ -23,7 +23,7 @@ const MAP_HREF = 'https://www.google.com/maps/search/?api=1&query=13590+SW+134th
 const MAPS_KEY = 'AIzaSyCxwsW4Z0-822FOReEvxm4PgooiI_je4l4';
 const PLACE_ID = 'ChIJI1GYFL-52YgRWzvybUaloZg';
 const DIRECTIONS_HREF = `https://www.google.com/maps/dir/?api=1&destination=13590+SW+134th+Ave+Suite+203+Miami+FL+33186&destination_place_id=${PLACE_ID}`;
-const officeMap = () => `<div data-reveal class="relative overflow-hidden rounded-card-lg border border-border-light bg-white shadow-xl">
+const officeMap = () => `<div data-reveal="fade" class="relative overflow-hidden rounded-card-lg border border-border-light bg-white shadow-xl">
 <div class="h-1 brand-gradient-line"></div>
 <iframe class="block w-full h-[360px] sm:h-[440px]" title="Map showing the InterCredit Solution office at ${ADDRESS}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen src="https://www.google.com/maps/embed/v1/place?key=${MAPS_KEY}&amp;q=place_id:${PLACE_ID}&amp;zoom=15"></iframe>
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6">
@@ -143,11 +143,11 @@ const photo = (file, alt, { width = 1280, height = 720, classes = '', eager = fa
   return `<img alt="${alt}" class="w-full h-full object-cover ${classes}" ${eager ? 'fetchpriority="high"' : 'decoding="async" loading="lazy"'} height="${pro ? 900 : height}"${responsive} src="/assets/${file}.jpg" width="${pro ? 1600 : width}"/>`;
 };
 
-const framed = (file, alt, options = {}) => `<figure ${options.reveal === false ? '' : 'data-reveal '}class="rounded-card-lg overflow-hidden border border-border-light bg-white shadow-xl ${options.aspect || 'aspect-video'}">${photo(file, alt, options)}</figure>`;
+const framed = (file, alt, options = {}) => `<figure ${options.reveal === false ? '' : 'data-reveal="fade" '}class="rounded-card-lg overflow-hidden border border-border-light bg-white shadow-xl ${options.aspect || 'aspect-video'}">${photo(file, alt, options)}</figure>`;
 
 // The office walkthrough video, framed like a photo. It plays muted while on screen (see site.js),
 // never for visitors who prefer reduced motion, and keeps native controls so it can be paused.
-const officeVideo = (label) => `<figure data-reveal class="rounded-card-lg overflow-hidden border border-border-light bg-ink-950 shadow-xl aspect-video"><video aria-label="${label}" class="w-full h-full object-cover" controls data-ambient-video loop muted playsinline poster="/assets/hero-background-poster.jpg" preload="none"><source src="/assets/hero-background.mp4" type="video/mp4"/><source src="/assets/hero-background.webm" type="video/webm"/></video></figure>`;
+const officeVideo = (label) => `<figure data-reveal="fade" class="rounded-card-lg overflow-hidden border border-border-light bg-ink-950 shadow-xl aspect-video"><video aria-label="${label}" class="w-full h-full object-cover" controls data-ambient-video loop muted playsinline poster="/assets/hero-background-poster.jpg" preload="none"><source src="/assets/hero-background.mp4" type="video/mp4"/><source src="/assets/hero-background.webm" type="video/webm"/></video></figure>`;
 
 const heroPhoto = (file, alt, options = {}) => `<figure class="rounded-card-lg overflow-hidden border border-white/20 bg-ink-900 shadow-2xl ${options.aspect || 'aspect-video'}">${photo(file, alt, { ...options, eager: true })}</figure>`;
 
@@ -170,6 +170,8 @@ const primaryButton = (label, href = '/contact-us/#book-consultation') => `<a cl
 
 const callButton = (dark) => `<a class="inline-flex items-center justify-center gap-2 whitespace-nowrap px-6 py-4 rounded-btn ${dark ? 'bg-white/10 hover:bg-white/20 text-white border border-border-dark' : 'bg-white hover:bg-mist-100 text-text-primary border border-border-light shadow-sm'} font-bold text-sm transition-colors" href="${PHONE_HREF}">${icon('call', 'text-[18px]')}<span>Call ${PHONE}</span></a>`;
 
+// Motion (docs/motion-design-system/): adds a data-reveal variant to the first tag of a fragment.
+const reveal = (html, variant) => html.replace(/^(\s*<[a-z0-9]+)/i, `$1 data-reveal="${variant}"`);
 const textLink = (label, href) => `<a class="inline-flex items-center gap-1.5 font-bold text-xs uppercase tracking-wider text-teal-600 hover:text-green-600 transition-colors py-3.5 -my-3.5" href="${href}"><span>${label}</span>${arrow}</a>`;
 
 const breadcrumb = (trail) => `<nav aria-label="Breadcrumb" class="text-xs text-white/60"><ol class="flex flex-wrap items-center gap-x-2">${trail.map(([label, href], index) => `<li class="flex items-center gap-2">${index ? '<span aria-hidden="true">/</span>' : ''}${href ? `<a class="inline-block py-3.5 -my-3.5 hover:text-white transition-colors" href="${href}">${label}</a>` : `<span aria-current="page" class="text-white/90">${label}</span>`}</li>`).join('')}</ol></nav>`;
@@ -178,37 +180,37 @@ const breadcrumb = (trail) => `<nav aria-label="Breadcrumb" class="text-xs text-
 // kept behind an ink wash so the text contrast never depends on the picture. `artwork`: a layered
 // hero artwork (scripts/service-artwork.mjs) that takes the right column at about 55%, with no photo
 // behind it; `meta` is a short line under the actions.
-const hero = ({ trail, label, title, lead, actions = '', aside = '', background = '', artwork = '', meta = '' }) => `
+const hero = ({ trail, label, title, lead, actions = '', aside = '', background = '', artwork = '', meta = '', motion = false }) => `
 <section class="relative isolate overflow-hidden bg-ink-950 ${artwork ? 'ic-hero py-12 text-white sm:py-16 lg:py-20' : 'py-14 text-white sm:py-20'}">
 ${background && !artwork ? `<img alt="" class="absolute inset-0 -z-20 h-full w-full object-cover" fetchpriority="high" height="624" src="${background}" width="1920"/>
 <div aria-hidden="true" class="absolute inset-0 -z-10 bg-ink-950/80 lg:bg-transparent lg:bg-gradient-to-r lg:from-ink-950/90 lg:via-ink-950/65 lg:to-ink-950/30"></div>` : ''}
 <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 <div class="grid grid-cols-1 ${artwork ? 'lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] gap-10 lg:gap-10' : 'lg:grid-cols-12 gap-12 lg:gap-8'} items-center">
-<div class="${artwork ? '' : aside ? 'lg:col-span-7' : 'lg:col-span-9'} flex flex-col items-start space-y-6">
+<div${motion ? ' data-reveal-group="sequence"' : ''} class="${artwork ? '' : aside ? 'lg:col-span-7' : 'lg:col-span-9'} flex flex-col items-start space-y-6">
 ${breadcrumb(trail)}
-${eyebrow(label, true)}
+${motion ? reveal(eyebrow(label, true), 'subtle') : eyebrow(label, true)}
 <h1 class="text-4xl sm:text-5xl leading-[1.08] font-bold text-white tracking-tight">${title}</h1>
-<p class="max-w-xl text-lg leading-relaxed text-white/85">${lead}</p>
+<p${motion ? ' data-reveal="subtle"' : ''} class="max-w-xl text-lg leading-relaxed text-white/85">${lead}</p>
 ${actions ? `<div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-4 pt-2 w-full sm:w-auto">${actions}</div>
-<div>${googleBadge()}</div>` : ''}${meta ? `\n${meta}` : ''}
+<div${motion ? ' data-reveal="subtle"' : ''}>${googleBadge()}</div>` : ''}${meta ? `\n${motion ? reveal(meta, 'subtle') : meta}` : ''}
 </div>
-${artwork ? `<div class="min-w-0">${artwork}</div>` : aside ? `<div class="lg:col-span-5">${aside}</div>` : ''}
+${artwork ? `<div class="min-w-0">${artwork}</div>` : aside ? `<div${motion ? ' data-reveal="fade"' : ''} class="lg:col-span-5">${aside}</div>` : ''}
 </div>
 </div>
 </section>`;
 
-const sectionIntro = (label, title, lead = '', dark = false) => `<div class="max-w-2xl space-y-3">
-${eyebrow(label, dark)}
-<h2 class="text-3xl sm:text-4xl font-bold ${dark ? 'text-white' : 'text-ink-950'} leading-tight">${title}</h2>
-${lead ? `<p class="text-sm ${dark ? 'text-white/70' : 'text-text-secondary'} leading-relaxed">${lead}</p>` : ''}
+const sectionIntro = (label, title, lead = '', dark = false) => `<div data-reveal-group="sequence" class="max-w-2xl space-y-3">
+${reveal(eyebrow(label, dark), 'subtle')}
+<h2 data-reveal="editorial" class="text-3xl sm:text-4xl font-bold ${dark ? 'text-white' : 'text-ink-950'} leading-tight">${title}</h2>
+${lead ? `<p data-reveal="rise" class="text-sm ${dark ? 'text-white/70' : 'text-text-secondary'} leading-relaxed">${lead}</p>` : ''}
 </div>`;
 
 const approachSection = (background = 'bg-paper-100', image = null) => `
 <section class="w-full ${background} py-20 lg:py-28">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
 ${image ? '<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center"><div class="lg:col-span-6">' : ''}${sectionIntro('HOW WE WORK', 'A strategy built around your situation.', 'Credit and debt challenges rarely come from one isolated issue. InterCredit starts by understanding your goals, reviewing the situation, and identifying the options that are most relevant to you.')}${image ? `</div><div class="lg:col-span-6">${framed(image[0], image[1])}</div></div>` : ''}
-<ol class="grid grid-cols-1 md:grid-cols-3 gap-6">
-${approach.map(([name, text], index) => `<li data-reveal class="group relative overflow-hidden p-8 rounded-card bg-white border border-border-light shadow-sm hover:shadow-md transition-shadow space-y-4">
+<ol data-reveal-group class="grid grid-cols-1 md:grid-cols-3 gap-6">
+${approach.map(([name, text], index) => `<li data-reveal="rise" class="group relative overflow-hidden p-8 rounded-card bg-white border border-border-light shadow-sm hover:shadow-md transition-shadow space-y-4">
 <span aria-hidden="true" class="absolute inset-x-0 top-0 h-1 brand-gradient-line"></span>
 <div class="flex items-start justify-between gap-4">
 <span class="service-icon" aria-hidden="true"><span class="svc-icon" style="--icon:url('/assets/icons/approach-${name.toLowerCase()}.svg')"></span></span>
@@ -231,13 +233,13 @@ const faqSection = (items = faqs) => `
 <section class="w-full bg-white py-20 lg:py-28 border-t border-border-light" id="faq">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-<div class="lg:col-span-4 space-y-4 lg:sticky lg:top-28">
-${eyebrow('CLARITY BEFORE COMMITMENT')}
-<h2 class="text-3xl sm:text-4xl font-bold text-ink-950 leading-tight">Frequently Asked Questions</h2>
-<p class="text-sm text-text-secondary leading-relaxed">Have questions about working with InterCredit? We believe in transparency before you decide on any next step.</p>
+<div data-reveal-group="sequence" class="lg:col-span-4 space-y-4 lg:sticky lg:top-28">
+${reveal(eyebrow('CLARITY BEFORE COMMITMENT'), 'subtle')}
+<h2 data-reveal="editorial" class="text-3xl sm:text-4xl font-bold text-ink-950 leading-tight">Frequently Asked Questions</h2>
+<p data-reveal="rise" class="text-sm text-text-secondary leading-relaxed">Have questions about working with InterCredit? We believe in transparency before you decide on any next step.</p>
 ${textLink('Speak with an Advisor', '/contact-us/')}
 </div>
-<div class="lg:col-span-8 space-y-4">
+<div data-reveal="fade" class="lg:col-span-8 space-y-4">
 ${items.map(([question, answer]) => `<details class="group rounded-card bg-porcelain-50 border border-border-light open:bg-white open:shadow-[inset_4px_0_0_#2D8F85] transition-all">
 <summary class="flex items-center justify-between gap-4 p-6 rounded-card cursor-pointer font-bold text-sm text-ink-950 list-none"><span>${question}</span>${icon('expand_more', 'text-text-muted group-open:rotate-180 transition-transform')}</summary>
 <p class="-mt-3 px-6 pb-6 max-w-prose text-sm text-text-secondary leading-relaxed">${esc(answer)}</p>
@@ -353,7 +355,7 @@ ${reviewsSummaryBody()}
 </div>`;
 
 // summary: false leaves only the controls above the reviews (the summary card is placed elsewhere).
-const reviewsComponent = ({ layout = 'carousel', data = reviewsData, summary = true } = {}) => `<div class="${summary ? 'space-y-8' : 'space-y-4'}" id="google-reviews"${layout === 'carousel' ? ' data-carousel' : ''}>
+const reviewsComponent = ({ layout = 'carousel', data = reviewsData, summary = true, reveal = '' } = {}) => `<div${reveal ? ` data-reveal="${reveal}"` : ''} class="${summary ? 'space-y-8' : 'space-y-4'}" id="google-reviews"${layout === 'carousel' ? ' data-carousel' : ''}>
 <div class="flex flex-col lg:flex-row lg:items-end ${summary ? 'justify-between' : 'justify-end'} gap-6">
 ${summary ? `<div class="space-y-3">
 ${reviewsSummaryBody(data)}
@@ -789,7 +791,7 @@ ${module ? `<script type="module" src="${module}?v=${ASSET_VERSION}"></script>` 
 
 // ---------- Pages ----------
 
-const serviceCard = (service) => `<a data-reveal class="group flex flex-col gap-4 p-6 rounded-card bg-white border border-border-light shadow-sm hover:border-teal-500/50 hover:shadow-md transition-all" href="/services/${service.slug}/">
+const serviceCard = (service) => `<a data-reveal="rise" class="group flex flex-col gap-4 p-6 rounded-card bg-white border border-border-light shadow-sm hover:border-teal-500/50 hover:shadow-md transition-all" href="/services/${service.slug}/">
 ${svcTile(service.slug)}
 <span class="space-y-2">
 <span class="block font-bold text-base text-ink-950">${esc(service.name)}</span>
@@ -802,7 +804,7 @@ const segmentBand = (segment) => `
 <section class="w-full bg-ink-950 text-white py-16 lg:py-24">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-<div data-reveal class="lg:col-span-7">${youtubeCard(segment.id, segment.title, `Play video: ${segment.title}`).replace('border-border-light', 'border-border-dark')}</div>
+<div data-reveal="fade" class="lg:col-span-7">${youtubeCard(segment.id, segment.title, `Play video: ${segment.title}`).replace('border-border-light', 'border-border-dark')}</div>
 <div class="lg:col-span-5 space-y-4">
 ${eyebrow(`ON DESPIERTA AMÉRICA (UNIVISION) · ${segment.year}`, true)}
 <h2 class="text-2xl sm:text-3xl font-bold text-white leading-tight" lang="es">${segment.title}</h2>
@@ -905,7 +907,7 @@ ${sectionIntro('WHAT THIS SERVICE COVERS', 'What we help you with.')}
 </div>
 <div class="lg:col-span-5 space-y-6">
 ${framed(servicePhotos[service.slug][0], servicePhotos[service.slug][1], servicePhotos[service.slug][2] ? { width: servicePhotos[service.slug][2], height: servicePhotos[service.slug][3], aspect: servicePhotos[service.slug][3] / servicePhotos[service.slug][2] > 0.6 ? 'aspect-[4/3]' : 'aspect-video' } : {})}
-<div data-reveal class="p-8 rounded-card-lg bg-white border border-border-light shadow-sm space-y-4">
+<div data-reveal="rise" class="p-8 rounded-card-lg bg-white border border-border-light shadow-sm space-y-4">
 <h3 class="font-bold text-base text-ink-950">Situations where this may apply</h3>
 <ul class="space-y-3 text-sm text-text-secondary">
 ${service.scenarios.map((scenario) => `<li class="flex items-start gap-3">${icon('check_circle', 'text-[20px] text-teal-600')}<span>${esc(scenario)}</span></li>`).join('\n')}
@@ -924,7 +926,7 @@ ${approachSection()}
 <section class="w-full bg-white border-y border-border-light py-20 lg:py-28">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-<figure data-reveal class="photo-offset lg:col-span-6">
+<figure data-reveal="fade" class="photo-offset lg:col-span-6">
 <span aria-hidden="true" class="photo-offset-frame"></span>
 <div class="relative rounded-card-lg overflow-hidden border border-border-light bg-white shadow-xl aspect-[4/3]">
 <img alt="${stagePhotoAlt[service.slug]}" class="w-full h-full object-cover" decoding="async" height="900" loading="lazy" sizes="(min-width: 1024px) 45vw, 100vw" src="/assets/stage-${service.slug}.jpg" srcset="/assets/stage-${service.slug}-600.jpg 600w, /assets/stage-${service.slug}.jpg 1200w" width="1200"/>
@@ -956,7 +958,7 @@ const servicesIndex = page({
   title: 'Services — InterCredit Solution',
   description: 'Nine credit and debt services organized around four goals: improve your credit, resolve debt, protect your profile, and build credit in the U.S.',
   current: '/services/',
-  body: `${hero({
+  body: `${hero({ motion: true,
     trail: [['Home', '/'], ['Services']],
     label: 'SOLUTIONS DIRECTORY',
     title: 'Solutions organized around <span class="font-serif-italic font-normal brand-gradient-text">what you actually need</span>.',
@@ -967,7 +969,7 @@ const servicesIndex = page({
 ${chapters.map((chapter, index) => `<section class="w-full ${index % 2 ? 'bg-white border-y border-border-light' : 'bg-porcelain-50'} py-16 lg:py-24" id="${chapter.id}">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
 ${sectionIntro(`CHAPTER ${chapter.n}`, esc(chapter.name), chapter.blurb)}
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+<div data-reveal-group class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 ${services.filter((service) => service.chapter === index).map(serviceCard).join('\n')}
 </div>
 </div>
@@ -979,7 +981,7 @@ const about = page({
   title: 'About Us — InterCredit Solution',
   description: 'Meet InterCredit Solution: a Miami-based team led by Jessica Sotolongo that provides personalized credit and debt guidance.',
   current: '/about-us/',
-  body: `${hero({
+  body: `${hero({ motion: true,
     trail: [['Home', '/'], ['About Us']],
     label: 'ABOUT INTERCREDIT',
     title: 'Your goal is <span class="font-serif-italic font-normal brand-gradient-text">our mission</span>.',
@@ -989,14 +991,14 @@ const about = page({
   })}
 <section class="w-full bg-porcelain-50 py-20 lg:py-28">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-<div data-reveal class="p-8 rounded-card-lg bg-white border border-border-light shadow-sm space-y-3 relative overflow-hidden">
+<div data-reveal-group class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div data-reveal="rise" class="p-8 rounded-card-lg bg-white border border-border-light shadow-sm space-y-3 relative overflow-hidden">
 <div class="absolute top-0 left-0 w-full h-1 brand-gradient-line"></div>
 <span class="service-icon" aria-hidden="true"><span aria-hidden="true" class="svc-icon" style="--icon:url('/assets/icons/benefit-handshake.svg')"></span></span>
 <h2 class="text-2xl font-bold text-ink-950">Our Mission</h2>
 <p class="text-sm text-text-secondary leading-relaxed">At InterCredit Solution, our mission is to empower individuals and families to take control of their financial future. Through personalized credit solutions and expert guidance, we help our clients build healthy financial habits and work through challenges. We are committed to delivering trusted support with integrity, dedication, and a focus on long-term success for every client we serve.</p>
 </div>
-<div data-reveal class="p-8 rounded-card-lg bg-white border border-border-light shadow-sm space-y-3 relative overflow-hidden">
+<div data-reveal="rise" class="p-8 rounded-card-lg bg-white border border-border-light shadow-sm space-y-3 relative overflow-hidden">
 <div class="absolute top-0 left-0 w-full h-1 brand-gradient-line"></div>
 <span class="service-icon" aria-hidden="true"><span aria-hidden="true" class="svc-icon" style="--icon:url('/assets/icons/benefit-idea.svg')"></span></span>
 <h2 class="text-2xl font-bold text-ink-950">Our Vision</h2>
@@ -1019,9 +1021,9 @@ ${framed('photo-1605', 'A consultation seen from behind Jessica Sotolongo, facin
 <div class="rounded-hero overflow-hidden shadow-2xl bg-white border border-border-light aspect-[3/4]"><img alt="Jessica Sotolongo at her desk in the InterCredit office" class="w-full h-full object-cover" decoding="async" height="1600" loading="lazy" src="/assets/jessica-at-desk.jpg" width="1200"/></div>
 </div>
 <div class="lg:col-span-7 flex flex-col space-y-6">
-<div class="space-y-3">
-${eyebrow('LEADERSHIP &amp; PHILOSOPHY')}
-<h2 class="text-3xl sm:text-4xl font-bold text-ink-950 leading-tight">Financial guidance is better when you know who is behind it.</h2>
+<div data-reveal-group="sequence" class="space-y-3">
+${reveal(eyebrow('LEADERSHIP &amp; PHILOSOPHY'), 'subtle')}
+<h2 data-reveal="editorial" class="text-3xl sm:text-4xl font-bold text-ink-950 leading-tight">Financial guidance is better when you know who is behind it.</h2>
 </div>
 <div class="p-6 rounded-card bg-white border border-border-light shadow-sm">
 <p class="font-serif-italic text-lg sm:text-xl text-ink-950 leading-relaxed">The first step is understanding what is actually holding you back — then building a strategy around your situation, not someone else’s.</p>
@@ -1052,16 +1054,16 @@ ${youtubeCard(segments[0].id, segments[0].title, `Play video: ${segments[0].titl
 ${segments.map((segment, index) => `<li><button type="button" class="video-choice" data-video-choice data-id="${segment.id}" data-title="${segment.title}" data-meta="${segmentMeta(segment)}" aria-pressed="${index === 0}"><img alt="" decoding="async" height="360" loading="lazy" src="https://i.ytimg.com/vi/${segment.id}/hqdefault.jpg" width="480"/><span><span class="block text-sm font-bold text-white">${segment.topic}</span><span class="block text-xs text-white/60">${segment.year} · In Spanish</span></span></button></li>`).join('\n')}
 </ul>
 </div>
-<ul class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 ">
-${[['gallery-8', 'Jessica Sotolongo on the Despierta América set during a back-to-school segment'], ['gallery-13', 'Jessica Sotolongo with a host on a television studio set'], ['gallery-10', 'Jessica Sotolongo with two television hosts'], ['gallery-16', 'Jessica Sotolongo hosting a Facebook Live broadcast'], ['office-magazine', 'A magazine cover featuring Jessica Sotolongo, displayed at the office', 1280, 720]].map(([file, alt, width = 850, height = 637]) => `<li data-reveal class="rounded-card overflow-hidden border border-border-dark bg-ink-900 aspect-[4/3]">${photo(file, alt, { width, height })}</li>`).join('\n')}
+<ul data-reveal-group class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 ">
+${[['gallery-8', 'Jessica Sotolongo on the Despierta América set during a back-to-school segment'], ['gallery-13', 'Jessica Sotolongo with a host on a television studio set'], ['gallery-10', 'Jessica Sotolongo with two television hosts'], ['gallery-16', 'Jessica Sotolongo hosting a Facebook Live broadcast'], ['office-magazine', 'A magazine cover featuring Jessica Sotolongo, displayed at the office', 1280, 720]].map(([file, alt, width = 850, height = 637]) => `<li data-reveal="rise" class="rounded-card overflow-hidden border border-border-dark bg-ink-900 aspect-[4/3]">${photo(file, alt, { width, height })}</li>`).join('\n')}
 </ul>
 </div>
 </section>
 <section class="w-full bg-white py-20 lg:py-28 border-b border-border-light" id="team">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
 ${sectionIntro('MEET OUR TEAM', 'The people you will work with.', 'A Miami-based team that looks at the main aspects of your finances, offers a tailored plan, and guides you through each step.')}
-<ul class="grid grid-cols-2 md:grid-cols-3 gap-6">
-${team.map(([name, role, file]) => `<li data-reveal class="rounded-card overflow-hidden bg-porcelain-50 border border-border-light">
+<ul data-reveal-group class="grid grid-cols-2 md:grid-cols-3 gap-6">
+${team.map(([name, role, file]) => `<li data-reveal="rise" class="rounded-card overflow-hidden bg-porcelain-50 border border-border-light">
 <img alt="${name}, ${role}" class="w-full h-auto" decoding="async" height="450" loading="lazy" src="/assets/team-${file}.jpg" width="450"/>
 <div class="p-5"><h3 class="font-bold text-base text-ink-950">${name}</h3><p class="text-xs text-text-secondary">${role}</p></div>
 </li>`).join('\n')}
@@ -1071,8 +1073,8 @@ ${team.map(([name, role, file]) => `<li data-reveal class="rounded-card overflow
 <section class="w-full bg-paper-100 py-20 lg:py-28" id="community">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
 ${sectionIntro('BEYOND THE OFFICE', 'Events and recognitions.', 'Moments from events the team has taken part in, and recognitions displayed at the office.')}
-<ul class="grid grid-cols-2 lg:grid-cols-12 gap-4 lg:gap-6">
-${[['gallery-1', 'Jessica Sotolongo with a group of women at an event', 'lg:col-span-7 aspect-[4/3] lg:aspect-[16/10]', 850, 637], ['gallery-7', 'The InterCredit team at an event booth with the company banner', 'lg:col-span-5 aspect-[4/3] lg:aspect-auto', 850, 638], ['gallery-11', 'Jessica Sotolongo with fellow attendees at a community event', 'lg:col-span-6 aspect-[4/3] lg:aspect-video', 850, 638], ['office-recognitions', 'Certificates and recognitions displayed at the InterCredit office', 'lg:col-span-6 aspect-[4/3] lg:aspect-video', 1280, 720]].map(([file, alt, span, width, height]) => `<li data-reveal class="rounded-card overflow-hidden border border-border-light bg-white shadow-sm ${span}">${photo(file, alt, { width, height })}</li>`).join('\n')}
+<ul data-reveal-group class="grid grid-cols-2 lg:grid-cols-12 gap-4 lg:gap-6">
+${[['gallery-1', 'Jessica Sotolongo with a group of women at an event', 'lg:col-span-7 aspect-[4/3] lg:aspect-[16/10]', 850, 637], ['gallery-7', 'The InterCredit team at an event booth with the company banner', 'lg:col-span-5 aspect-[4/3] lg:aspect-auto', 850, 638], ['gallery-11', 'Jessica Sotolongo with fellow attendees at a community event', 'lg:col-span-6 aspect-[4/3] lg:aspect-video', 850, 638], ['office-recognitions', 'Certificates and recognitions displayed at the InterCredit office', 'lg:col-span-6 aspect-[4/3] lg:aspect-video', 1280, 720]].map(([file, alt, span, width, height]) => `<li data-reveal="rise" class="rounded-card overflow-hidden border border-border-light bg-white shadow-sm ${span}">${photo(file, alt, { width, height })}</li>`).join('\n')}
 </ul>
 </div>
 </section>
@@ -1096,7 +1098,7 @@ const contact = page({
   title: 'Contact Us — InterCredit Solution',
   description: 'Call or visit InterCredit Solution in Miami to start with a consultation about your credit or debt situation.',
   current: '/contact-us/',
-  body: `${hero({
+  body: `${hero({ motion: true,
     trail: [['Home', '/'], ['Contact']],
     label: 'CONTACT &amp; CONSULTATION',
     title: 'Let’s talk about <span class="font-serif-italic font-normal brand-gradient-text">your goal</span>.',
@@ -1126,7 +1128,7 @@ const reviews = page({
   title: 'Client Reviews — InterCredit Solution',
   description: 'Watch InterCredit Solution clients describe their experience in their own words.',
   current: '/reviews/',
-  body: `${hero({
+  body: `${hero({ motion: true,
     trail: [['Home', '/'], ['Reviews']],
     label: 'REAL EXPERIENCES',
     title: 'See what clients say about <span class="font-serif-italic font-normal brand-gradient-text">working with InterCredit</span>.',
@@ -1135,8 +1137,8 @@ const reviews = page({
 <section class="w-full bg-porcelain-50 py-20 lg:py-28">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
 ${sectionIntro('CLIENT VIDEO STORIES', 'In their own words.')}
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-${stories.map(([name, headline, id]) => `<article data-reveal class="space-y-4">
+<div data-reveal-group class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+${stories.map(([name, headline, id]) => `<article data-reveal="rise" class="space-y-4">
 ${youtubeCard(id, `InterCredit client story: ${name}`, `Play client story from ${name}`)}
 <div><h3 class="font-bold text-lg text-ink-950">${name}</h3><p class="text-sm text-text-secondary">${headline}</p></div>
 <a class="inline-block py-3.5 -my-3.5 text-sm text-teal-600 underline underline-offset-4 hover:text-green-600 transition-colors" href="https://www.youtube.com/watch?v=${id}" rel="noopener" target="_blank">Watch on YouTube</a>
@@ -1153,10 +1155,10 @@ ${reviewsComponent({ layout: 'grid' })}
 <section class="w-full bg-ink-950 text-white py-20 lg:py-28 relative overflow-hidden">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-<div class="lg:col-span-5 space-y-4">
-${eyebrow('EXPERIENCE YOU CAN SEE', true)}
-<h2 class="text-3xl sm:text-4xl font-bold text-white leading-tight">Credit guidance should be backed by more than promises.</h2>
-<p class="text-sm text-white/70 leading-relaxed">InterCredit combines hands-on client work with public financial education. Univision has featured Jessica Sotolongo in segments covering credit myths, credit reports, and rebuilding credit.</p>
+<div data-reveal-group="sequence" class="lg:col-span-5 space-y-4">
+${reveal(eyebrow('EXPERIENCE YOU CAN SEE', true), 'subtle')}
+<h2 data-reveal="editorial" class="text-3xl sm:text-4xl font-bold text-white leading-tight">Credit guidance should be backed by more than promises.</h2>
+<p data-reveal="rise" class="text-sm text-white/70 leading-relaxed">InterCredit combines hands-on client work with public financial education. Univision has featured Jessica Sotolongo in segments covering credit myths, credit reports, and rebuilding credit.</p>
 <a class="inline-flex items-center gap-1.5 font-bold text-xs uppercase tracking-wider text-green-400 hover:text-white transition-colors py-3.5 -my-3.5" href="/about-us/#media"><span>About our media appearances</span>${arrow}</a>
 </div>
 <div class="lg:col-span-7"><div class="rounded-card-lg overflow-hidden bg-ink-900 border border-border-dark shadow-2xl aspect-video">${photo('photo-1640', 'An InterCredit advisor and a visitor reviewing documents together in the office')}</div></div>
@@ -1360,13 +1362,18 @@ home = home.replace(/<footer[\s\S]*?<\/footer>/, () => footer.slice(0, footer.in
 // And the same mobile call bar (site.js finds it by data-site-bar); the card is on this page, so it books in place.
 const siteBar = footer.slice(footer.indexOf('</footer>') + 9).trim().replaceAll('href="/contact-us/#book-consultation"', 'href="#book-consultation"');
 home = home.replace(/(<!-- MOBILE STICKY CTA[^>]*-->\n)<div class="fixed bottom-0[\s\S]*?\n<\/div>/, (_, comment) => `${comment}${siteBar}`);
-home = home.replace(/<!-- google-badge:start -->[\s\S]*?<!-- google-badge:end -->/, () => `<!-- google-badge:start -->\n<div>${googleBadge({ href: '#google-reviews' })}</div>\n<!-- google-badge:end -->`);
+// The homepage hero carries the Google rating inside its trust card (with Univision), not as a stand-alone badge.
+const heroGoogle = () => {
+  const rating = reviewsData.averageRating.toFixed(1);
+  return `<a class="hero-trust-cell hero-trust-google" href="#google-reviews" aria-label="Rated ${rating} out of 5 on Google, ${reviewsData.totalReviews} reviews"><span class="hero-trust-score"><img alt="" height="41" src="/assets/google-reviews.svg" width="100"/><strong>${rating}</strong></span><span class="hero-trust-note"><span aria-hidden="true" class="hero-trust-stars">★★★★★</span> ${reviewsData.totalReviews} Google reviews</span></a>`;
+};
+home = home.replace(/<!-- google-badge:start -->[\s\S]*?<!-- google-badge:end -->/, () => `<!-- google-badge:start -->\n${heroGoogle()}\n<!-- google-badge:end -->`);
 home = home.replace(/<!-- booking-chips:start -->[\s\S]*?<!-- booking-chips:end -->/, () => `<!-- booking-chips:start -->\n${bookingStepChips()}\n<!-- booking-chips:end -->`);
 home = home.replace(/<script src="https:\/\/cdn\.userway\.org\/widget\.js"[^>]*><\/script>\n?/g, '');
 home = home.replace(/<!-- widgets:start -->[\s\S]*?<!-- widgets:end -->\n?/, '').replace('</body>', `${WIDGETS}\n</body>`);
 home = home.replace(/(\.\/assets\/site\.(?:css|js))(?:\?v=[a-z0-9]+)?"/g, `$1?v=${ASSET_VERSION}"`);
 home = home.replace(/<!-- booking:start -->[\s\S]*?<!-- booking:end -->/, () => `<!-- booking:start -->\n${bookingSection()}\n<!-- booking:end -->`);
-home = home.replace(/<!-- reviews:start -->[\s\S]*?<!-- reviews:end -->/, () => `<!-- reviews:start -->\n${reviewsComponent({ summary: false })}\n<!-- reviews:end -->`);
+home = home.replace(/<!-- reviews:start -->[\s\S]*?<!-- reviews:end -->/, () => `<!-- reviews:start -->\n${reviewsComponent({ summary: false, reveal: 'fade' })}\n<!-- reviews:end -->`);
 home = home.replace(/<!-- reviews-summary:start -->[\s\S]*?<!-- reviews-summary:end -->/, () => `<!-- reviews-summary:start -->\n${reviewsSummaryCard()}\n<!-- reviews-summary:end -->`);
 const used = new Set(['pause', 'play_arrow']);
 for (const html of [home, ...Object.values(pages)]) {

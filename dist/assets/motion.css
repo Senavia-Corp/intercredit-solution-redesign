@@ -1,9 +1,44 @@
+/* Motion tokens: the single source of truth. motion.js reads the stagger tokens from here;
+   artwork.css, service-template.css and how-it-works.css can read the ease and durations.
+   Docs: docs/motion-design-system/. */
 :root {
+  --motion-ease: cubic-bezier(.22,1,.36,1);
+  /* Premium tokens, used by the data-reveal API. */
+  --motion-micro: 180ms;
+  --motion-dur-fast: 350ms;
+  --motion-dur-fade: 400ms;
+  --motion-dur-standard: 550ms;
+  --motion-dur-editorial: 650ms;
+  --motion-dur-media: 750ms;
+  --motion-shift-subtle: 12px;
+  --motion-shift: 20px;
+  --motion-shift-max: 24px;
+  --motion-stagger: 80ms;
+  --motion-stagger-max: 240ms;
+  --motion-media-scale: 1.04;
+  /* Content already on screen when the script runs never starts below this opacity (no flash). */
+  --motion-load-opacity: .35;
+  /* Legacy tokens: selector-based reveals of pages not yet migrated to data-reveal. */
   --motion-fast: 160ms;
   --motion-ui: 220ms;
   --motion-reveal: 620ms;
-  --motion-ease: cubic-bezier(.22,1,.36,1);
   --motion-distance: 24px;
+}
+@media (max-width:767px) {
+  :root {
+    --motion-micro: 150ms;
+    --motion-dur-fast: 250ms;
+    --motion-dur-fade: 300ms;
+    --motion-dur-standard: 400ms;
+    --motion-dur-editorial: 450ms;
+    --motion-dur-media: 500ms;
+    --motion-shift-subtle: 6px;
+    --motion-shift: 10px;
+    --motion-shift-max: 12px;
+    --motion-stagger: 50ms;
+    --motion-stagger-max: 150ms;
+    --motion-media-scale: 1.02;
+  }
 }
 /* Only JS-prepared, offscreen content can be hidden. Layout remains intact. */
 .motion-pending {
@@ -16,6 +51,22 @@
 .motion-revealing {
   transition: opacity var(--motion-reveal) var(--motion-ease),
     translate var(--motion-reveal) var(--motion-ease);
+  transition-delay: var(--motion-delay, 0ms);
+}
+/* data-reveal API (opt-in, per element). Variants set a duration and a starting offset. */
+[data-reveal="rise"] { --motion-dur: var(--motion-dur-standard); --motion-from: var(--motion-shift); }
+[data-reveal="editorial"] { --motion-dur: var(--motion-dur-editorial); --motion-from: var(--motion-shift); }
+[data-reveal="subtle"] { --motion-dur: var(--motion-dur-fast); --motion-from: var(--motion-shift-subtle); }
+[data-reveal="fade"] { --motion-dur: var(--motion-dur-fade); --motion-from: 0px; }
+[data-reveal="media"] { --motion-dur: var(--motion-dur-media); --motion-from: 0px; }
+[data-reveal="line"] { --motion-dur: var(--motion-dur-standard); --motion-from: 0px; transform-origin: left center; }
+.motion-pending[data-reveal]:not([data-reveal=""]) { translate: 0 var(--motion-from, 0px); }
+/* Media scales inside a frame that already clips it (motion.js falls back to fade otherwise). */
+.motion-pending[data-reveal="media"] { scale: var(--motion-media-scale); }
+/* Lines draw from the left; they are never transparent. */
+.motion-pending[data-reveal="line"] { opacity: 1; scale: 0 1; }
+.motion-revealing[data-reveal]:not([data-reveal=""]) {
+  transition: opacity var(--motion-dur) var(--motion-ease), translate var(--motion-dur) var(--motion-ease), scale var(--motion-dur) var(--motion-ease);
   transition-delay: var(--motion-delay, 0ms);
 }
 .motion-revealing .service-icon,
@@ -53,11 +104,14 @@
   .motion-pending[data-motion="left"],.motion-pending[data-motion="right"] { translate: 0 var(--motion-distance); }
 }
 @media(prefers-reduced-motion:reduce) {
-  .motion-pending,.motion-revealing { opacity: 1 !important; translate: none !important; transition: none !important; }
+  .motion-pending,.motion-revealing { opacity: 1 !important; translate: none !important; scale: none !important; transition: none !important; }
   .motion-card:hover,.brand-gradient-btn:hover,a:hover > .icon-nudge { translate: none !important; }
   .brand-gradient-btn:active,.testimonial-arrows button:active,.testimonial-choice:active { transform: none !important; }
   html { scroll-behavior: auto !important; }
 }
+/* Global kill switch: <html data-motion-off> or ?motion=off. motion.js hides nothing then; this stops hover motion too. */
+:root[data-motion-off] .motion-card:hover,:root[data-motion-off] .brand-gradient-btn:hover,:root[data-motion-off] a:hover > .icon-nudge { translate: none !important; }
+:root[data-motion-off] .brand-gradient-btn:active { transform: none !important; }
 @media print {
-  .motion-pending { opacity: 1 !important; translate: none !important; }
+  .motion-pending { opacity: 1 !important; translate: none !important; scale: none !important; }
 }

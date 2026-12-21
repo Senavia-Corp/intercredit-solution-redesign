@@ -6,6 +6,8 @@
   // Authored sequence length; data-pace="brisk" (heroes) plays it at --art-tempo (.34) in artwork.css.
   const SEQUENCE_MS = { base: 8200, brisk: 2800 };
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // Global motion switch (see motion.css): no ambient loop.
+  const off = document.documentElement.hasAttribute('data-motion-off') || /[?&]motion=off(&|$)/.test(location.search);
   const arts = document.querySelectorAll('.ic-art');
   if (!arts.length) return;
 
@@ -17,7 +19,7 @@
     const scheduleAmbient = () => {
       clearTimeout(timer);
       art.removeAttribute('data-ambient');
-      if (reduce.matches || art.dataset.loop === 'off') return;
+      if (off || reduce.matches || art.dataset.loop === 'off') return;
       timer = setTimeout(() => art.setAttribute('data-ambient', 'on'), SEQUENCE_MS[art.dataset.pace] || SEQUENCE_MS.base);
     };
 

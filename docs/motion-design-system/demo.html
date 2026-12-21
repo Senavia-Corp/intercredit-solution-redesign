@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="robots" content="noindex"/>
+<title>Motion system demo (not a public route)</title>
+<!-- Served only by checks/motion.e2e.mjs at /__motion-demo/. Not in dist, not deployed. -->
+<link rel="stylesheet" href="/assets/motion.css"/>
+<style>
+  body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #0f1720; }
+  main > section { padding: 64px 24px; max-width: 1100px; margin: 0 auto; }
+  .spacer { height: 140vh; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 767px) { .grid { grid-template-columns: 1fr; } }
+  .card { padding: 24px; border: 1px solid #d8dee4; border-radius: 12px; background: #fff; }
+  .frame { overflow: hidden; border-radius: 12px; aspect-ratio: 16 / 9; }
+  .frame img, .loose { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .loose { height: 200px; }
+  .line { height: 4px; background: linear-gradient(90deg, #0b7da6, #7ab51d); }
+  .tall { height: 220vh; background: #f3f6f8; border-radius: 12px; padding: 24px; }
+</style>
+</head>
+<body>
+<main>
+  <section id="above">
+    <p data-reveal="subtle" id="above-eyebrow">Above the fold</p>
+    <h1 data-reveal="rise" id="above-h1">The h1 is never animated</h1>
+    <div data-reveal="line" class="line" id="above-line"></div>
+  </section>
+  <div class="spacer"></div>
+  <section id="intro" data-reveal-group="sequence">
+    <p data-reveal="subtle" id="intro-eyebrow">Eyebrow</p>
+    <h2 data-reveal="editorial" id="intro-title">Editorial heading</h2>
+    <p data-reveal="rise" id="intro-copy">Description</p>
+    <div data-reveal="line" class="line" id="intro-line"></div>
+  </section>
+  <section id="cards">
+    <div class="grid" data-reveal-group>
+      <div class="card" data-reveal="rise" id="card-1"><a href="#cards" id="card-link">Focusable link</a></div>
+      <div class="card" data-reveal="rise" id="card-2">Two</div>
+      <div class="card" data-reveal="rise" id="card-3">Three</div>
+      <div class="card" data-reveal="rise" id="card-4">Four</div>
+      <div class="card" data-reveal="rise" id="card-5">Five</div>
+      <div class="card" data-reveal="rise" id="card-6" data-motion-off>Opted out</div>
+    </div>
+  </section>
+  <section id="media">
+    <figure class="frame"><img data-reveal="media" id="media-framed" alt="" width="1600" height="900" src="/assets/journey-understand-480.jpg"/></figure>
+    <img data-reveal="media" class="loose" id="media-loose" alt="" width="1600" height="900" src="/assets/journey-correct-480.jpg"/>
+    <p data-reveal="fade" id="fade-copy">Fade only</p>
+    <p data-reveal="sparkle" id="unknown-variant">Unknown variants stay static</p>
+  </section>
+  <section id="tall-section">
+    <div class="tall" data-reveal="fade" id="tall">A block taller than the screen</div>
+  </section>
+  <div class="spacer"></div>
+  <section id="end"><p data-reveal="rise" id="last">End</p></section>
+</main>
+<script src="/assets/motion.js" defer></script>
+</body>
+</html>

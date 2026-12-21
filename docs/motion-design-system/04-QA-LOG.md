@@ -1,0 +1,39 @@
+# Registro de QA
+
+## Gate 02 — sistema base (21-dic-2026, contenedor en la nube, Chromium 1243)
+
+| Prueba | Resultado |
+|---|---|
+| `npm run build` | OK. Solo cambia los `?v=` de los HTML (revertidos; no son parte del cambio). `site.css` idéntico |
+| `npm run check` | PASS (motion-check, booking-check, 17/17 de booking-manage) |
+| `node checks/motion.e2e.mjs` | 12/12 PASS en Chromium; Firefox y WebKit NOT TESTED (no instalados) |
+| `node checks/header-nav.e2e.mjs` | 18 PASS (Chromium) |
+| `npm run e2e:analytics` | 7/7 |
+| `npm run e2e:hiw` | 7/7 |
+| Huella de registro (variante, retraso y estado de cada objeto, animaciones del hero) en 12 rutas × 390 y 1440 px | 24/24 idénticas a `main` |
+| Capturas de página completa con animaciones terminadas, 12 rutas × 2 tamaños | 24/24 idénticas al píxel |
+| Presupuesto JS | motion.js 4,0 KB gzip (prompt: ≤5 KB). Por encima de los 3,5 KB estimados por los comentarios (≈3,0 KB sin ellos) |
+
+Pruebas del e2e: sin JS nada oculto; H1 sin tocar y sin arranque transparente; variantes, exclusión, variante desconocida y caída de `media` a `fade`; retrasos en secuencia y por fila (escritorio y móvil); revelado limpio al hacer scroll; bloques altos; scroll rápido, anclas y limpieza de observers; foco con teclado; movimiento reducido (también al cambiar durante la visita); `?motion=off`; arranque tardío; todas las páginas sin errores, sin contenido oculto y sin cambio de ancho.
+
+Errores encontrados y corregidos durante la fase: con un hero que declara variantes, `visual?.getBoundingClientRect` lanzaba un error (un `false` en lugar de `null`) y el script lo reseteaba todo; el texto `'ease-out'` del script generaba una clase de Tailwind sin uso en `site.css`.
+
+No verificado: Safari, Firefox, Edge, dispositivos reales, lector de pantalla, zoom al 200 %, producción.
+
+## Gate 03 — portada (21-dic-2026, contenedor en la nube, Chromium)
+
+| Prueba | Resultado |
+|---|---|
+| `npm run check` (incluye motion-check contra HEAD) | Verde |
+| `npm run e2e:motion` | 12/12 |
+| `e2e:header` / `e2e:analytics` / `e2e:hiw` | 18 / 7 / 7 en verde |
+| Capturas de estado final, 12 rutas × 390 y 1440 | 24/24 idénticas píxel a píxel a HEAD (portada incluida) |
+| Huella de registro | Solo cambia la portada: 77 declarados, 77 registrados, 0 heredados, 0 errores; H1 y CTA sin animación |
+| Lighthouse portada, mediana de 3 (antes → después) | Móvil P 92 → 92, A 100, LCP 2854 → 2854 ms; escritorio P 100 → 100, LCP 636 → 609 ms |
+| CLS móvil Lighthouse, 7 corridas | Antes 0–.034 (mediana .016); después .025–.037 (mediana ~.028). Con `?motion=off`: .034–.038 en `hero-mf-actions`/H1 → cambio de fuente previo que la animación vieja tapaba; no lo causa el sistema |
+| CLS Playwright, CPU ×4, 5 corridas | 0 antes y 0 después |
+| `motion.js` | 4,0 KB gzip (2,6 antes); ~3,0 KB sin comentarios |
+
+No verificado: Safari, Firefox, dispositivos reales, lector de pantalla, producción. Terceros (YouTube, UserWay, OnceHub, GTM) bloqueados en el contenedor.
+
+Recomendación aparte: métricas de fuente de reserva (`size-adjust`) para quitar el salto de la fuente en el hero.

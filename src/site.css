@@ -716,15 +716,24 @@
     @media (min-width:1024px) and (max-width:1279px) { .hero-rail-item {padding:16px 14px;} .hero-rail-icon {display:none;} }
     @media (min-width:1280px) { :root {--hero-top:103px;} }
 
-    /* Analytics consent (dist/assets/analytics.js): bottom-left card above the mobile call bar; [hidden] until needed. */
-    .consent-banner {position:fixed;left:16px;right:16px;bottom:calc(81px + env(safe-area-inset-bottom));z-index:60;max-width:420px;padding:16px 18px;border-radius:16px;background:#fff;color:#102531;border:1px solid rgba(16,37,49,.12);box-shadow:0 24px 48px -20px rgba(11,23,32,.35);font-size:14px;line-height:1.55;}
+    /* Analytics consent (dist/assets/analytics.js); [hidden] until needed. It never covers the hero's Book a
+       Consultation button: on phones it drops from the top over the header and the video (a bottom card would sit on
+       the button on 360–375 px screens); from 640px it is a slim full-width bar at the bottom, over the trust rail. */
+    .consent-banner {position:fixed;top:0;left:0;right:0;z-index:60;padding:12px 16px 14px;border-radius:0 0 16px 16px;background:#fff;color:#102531;border-bottom:1px solid rgba(16,37,49,.12);box-shadow:0 18px 40px -20px rgba(11,23,32,.45);font-size:13px;line-height:1.45;}
     .consent-banner[hidden] {display:none;}
     .consent-banner a {color:#0B7DA6;text-decoration:underline;text-underline-offset:3px;}
-    .consent-actions {display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
-    .consent-btn {min-height:44px;padding:0 18px;border-radius:10px;border:1px solid rgba(16,37,49,.2);background:#fff;color:#102531;font-weight:700;font-size:13px;}
+    .consent-actions {display:flex;gap:8px;margin-top:10px;}
+    .consent-btn {flex:1 1 0;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid rgba(16,37,49,.2);background:#fff;color:#102531;font-weight:700;font-size:13px;}
     .consent-btn-primary {background:var(--ic-grad-primary);border-color:transparent;}
     .consent-btn:focus-visible {outline:2px solid #0B7DA6;outline-offset:2px;}
-    @media (min-width:640px) { .consent-banner {right:auto;bottom:24px;} }
+    @media (min-width:640px) {
+      .consent-banner {top:auto;bottom:0;display:flex;align-items:center;gap:24px;padding:12px max(24px, calc((100vw - 1216px) / 2));border-radius:0;border-bottom:0;border-top:1px solid rgba(16,37,49,.12);box-shadow:0 -18px 40px -24px rgba(11,23,32,.4);font-size:14px;}
+      .consent-banner p {flex:1 1 auto;}
+      .consent-actions {flex:none;margin-top:0;}
+      .consent-btn {flex:none;}
+      /* The launchers wait above the bar until the visitor chooses. */
+      body:has(.consent-banner:not([hidden])) .fw {bottom:96px;}
+    }
 
     /* ---------- Floating widgets (WIDGETS in build-pages.mjs, dist/assets/widgets.js) ----------
        Contact bottom left and accessibility bottom right from 640 px. On phones both live in the bottom bar, and the
@@ -793,7 +802,7 @@
       .fw-a11y .fw-panel {width:auto;max-height:85vh;max-height:85dvh;padding-bottom:env(safe-area-inset-bottom);border-radius:20px 20px 0 0;animation-name:fw-sheet-in;}
       html.fw-sheet-open, html.fw-sheet-open body {overflow:hidden;}
     }
-    @media (min-width:640px) { .fw-backdrop {display:none !important;} body:has(.fw-contact) .consent-banner {bottom:96px;} }
+    @media (min-width:640px) { .fw-backdrop {display:none !important;} }
     /* Phones: the bottom bar carries WhatsApp and the accessibility settings too. */
     .site-bar-wa {background:#E4F5EA;color:#128C3E;}
     .site-bar-a11y {background:#0B1720;color:#fff;}

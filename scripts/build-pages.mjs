@@ -467,15 +467,53 @@ ${services.filter((service) => service.chapter === index).map((service) => `<li>
 <div class="mega-rail"><span>Not sure which path fits your situation?</span><a class="mega-rail-link" href="${bookHref(current)}"><span>Book a Consultation</span>${arrow}</a></div>
 </div>`;
 
+// Utility bar: a ticker of differentiators, service keywords and calls to action (plan of 21-dic). The HTML carries
+// one copy only; site.js clones it for the loop (aria-hidden, inert) and starts it only when motion is welcome, so
+// without JavaScript, with reduced motion (system or the accessibility panel) the bar shows the three `key` items,
+// still and centred, as before. Copy is CROA/FTC-safe: no score promises, no guarantees, no "free" until the lawyer
+// signs off. `es` is ready for /es/ and not used yet.
+const tickerItems = (current) => [
+  { id: 'univision', icon: 'live_tv', href: current === '/' ? '#authority-proof' : '/#authority-proof', en: 'As seen on Univision’s <em>Despierta América</em>', es: 'Como en <em>Despierta América</em> de Univision' },
+  { id: 'experience', icon: 'workspace_premium', en: '17+ years in credit &amp; financial guidance', es: 'Más de 17 años en asesoría de crédito y finanzas' },
+  { id: 'book', icon: 'event_available', href: bookHref(current), cta: true, en: 'Book a consultation', es: 'Agende una consulta' },
+  { id: 'credit_repair', icon: 'credit_score', href: '/services/credit-repair/', en: 'Credit Repair &amp; Consulting', es: 'Reparación y asesoría de crédito' },
+  { id: 'reviews', icon: 'star', href: '/reviews/', en: '5-star Google reviews', es: 'Reseñas de 5 estrellas en Google' },
+  { id: 'debt', icon: 'handshake', href: '/services/debts-negotiation/', en: 'Debt Negotiation', es: 'Negociación de deudas' },
+  { id: 'consultations', icon: 'schedule', key: true, en: '15, 30 or 60-Minute Consultations', short: '15, 30 or 60-Min Consultations', es: 'Consultas de 15, 30 o 60 minutos' },
+  { id: 'in_person_remote', icon: 'meeting_room', en: 'In person in Miami or remote', es: 'En persona en Miami o a distancia' },
+  { id: 'foreign_investors', icon: 'public', href: '/services/establishing-credit-for-foreign-investors/', en: 'Credit for Foreign Investors', es: 'Crédito para inversionistas extranjeros' },
+  { id: 'call', icon: 'call', href: PHONE_HREF, cta: true, en: `Call ${PHONE}`, es: `Llame al ${PHONE}` },
+  { id: 'fraud', icon: 'gpp_good', href: '/services/fraud-alert-system/', en: 'Fraud Alert Protection', es: 'Alertas de fraude' },
+  { id: 'monitoring', icon: 'monitoring', href: '/services/credit-monitoring-report/', en: 'Credit Monitoring', es: 'Monitoreo de crédito' },
+  { id: 'guidance', icon: 'verified_user', key: true, en: 'Personalized Credit &amp; Financial Guidance', es: 'Orientación personalizada, sin planes genéricos' },
+  { id: 'office', icon: 'location_on', key: true, href: DIRECTIONS_HREF, external: true, en: '13590 SW 134th Ave, Suite 203, Miami, FL', short: 'Miami, FL', es: 'Visítenos: 13590 SW 134th Ave, Suite 203, Miami, FL' },
+  { id: 'hours', icon: 'calendar_month', en: 'Mon–Fri, 9 AM – 5 PM', es: 'Lunes a viernes, 9 AM – 5 PM' },
+];
+const utilityBar = (current) => {
+  const item = (it) => {
+    const ico = `<span aria-hidden="true" class="ub-ico">${icon(it.icon)}</span>`;
+    const text = it.short
+      ? `<span class="ub-t-long${it.id === 'office' ? ' ub-address' : ''}">${it.en}</span><span class="ub-t-short${it.id === 'office' ? ' ub-city' : ''}">${it.short}</span>`
+      : `<span>${it.en}</span>`;
+    const arrowOut = it.cta ? `<span aria-hidden="true" class="ub-arrow">→</span>` : '';
+    const body = it.href
+      ? `<a class="ub-link${it.cta ? ' ub-cta' : ''}" href="${it.href}"${it.external ? ' rel="noopener" target="_blank"' : ''}>${ico}${text}${arrowOut}</a>`
+      : `${ico}${text}`;
+    return `<li class="ub-item${it.key ? ' ub-key' : ''}${it.id === 'guidance' ? ' ub-guidance' : ''}" data-ub="${it.id}">${body}</li>`;
+  };
+  return `<aside class="utility-bar" aria-label="InterCredit at a glance" data-ticker>
+<div class="ub-viewport"><div class="ub-rail">
+<ul class="ub-list max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+${tickerItems(current).map(item).join('\n')}
+</ul>
+</div></div>
+<button type="button" class="ub-toggle" data-ub-toggle hidden aria-pressed="false" aria-label="Pause the moving announcements">${icon('pause', 'ub-toggle-pause')}${icon('play_arrow', 'ub-toggle-play')}</button>
+</aside>`;
+};
+
 const header = (current) => `
 <a class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-btn focus:bg-white focus:px-4 focus:py-3 focus:font-bold focus:text-ink-950 focus:shadow-xl" href="#main-content">Skip to main content</a>
-<aside class="utility-bar" aria-label="Consultations and office">
-<ul class="ub-list max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-<li class="ub-item"><span aria-hidden="true" class="ub-ico">${icon('schedule')}</span><span class="ub-t-long">15, 30 or 60-Minute Consultations</span><span class="ub-t-short">15, 30 or 60-Min Consultations</span></li>
-<li class="ub-item ub-guidance"><span aria-hidden="true" class="ub-ico">${icon('verified_user')}</span><span>Personalized Credit &amp; Financial Guidance</span></li>
-<li class="ub-item"><a class="ub-link" href="${DIRECTIONS_HREF}" rel="noopener" target="_blank"><span aria-hidden="true" class="ub-ico">${icon('location_on')}</span><span class="ub-t-long ub-address">13590 SW 134th Ave, Suite 203, Miami, FL</span><span class="ub-t-short ub-city">Miami, FL</span></a></li>
-</ul>
-</aside>
+${utilityBar(current)}
 <header class="site-header" data-site-header>
 <a aria-label="InterCredit Solution — home" class="logo-badge" href="/"><img alt="" height="159" src="/assets/intercredit-logo.svg" width="226"/></a>
 <div class="site-header-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

@@ -57,30 +57,62 @@
        phone bottom bar 56px + safe area. Everything that moves uses transform only (no layout shift, no CLS). */
     :root { --hdr-h: 56px; --hdr-compact: 56px; --hdr-ease: cubic-bezier(.2,0,0,1); --hdr-speed: 220ms; --bar-h: 57px; }
     @media (min-width: 1280px) { :root { --hdr-h: 72px; --hdr-compact: 60px; } }
-    /* One line at every width, items centred with equal gaps and thin dividers. Icons are white on an ink disc:
-       the contrast holds across the whole gradient (decorative, the text carries the meaning). */
-    .utility-bar { position: relative; z-index: 50; background: var(--ic-grad-primary); color: #0B1720; font-size: 12px; line-height: 1; }
-    .utility-bar :focus-visible { outline-color: #0B1720; outline-offset: 2px; }
+    /* Utility bar (ticker plan, 21-dic). Background: the brand pair with less light (#147190 → #606d28), so white text
+       reads at 5.5:1 (AA); the light gradient only reaches 2.4:1 with white. Two modes:
+       - still (no JS, reduced motion from the system or the accessibility panel): the three .ub-key items, one line,
+         centred with thin dividers, as before;
+       - ticker ([data-ticker="on"], set by site.js): every item in a loop, moving with transform only; it pauses on
+         hover, on keyboard focus inside it and with the pause button. Height never changes: 28px, 30px from 1280. */
+    .utility-bar { position: relative; z-index: 50; display: flex; align-items: center; background: linear-gradient(90deg, #147190 0%, #606d28 100%); color: #fff; font-size: 12px; line-height: 1; }
+    .utility-bar :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .ub-viewport { flex: 1 1 auto; min-width: 0; overflow: hidden; }
     .ub-list { display: flex; align-items: center; justify-content: center; height: 28px; white-space: nowrap; }
     .ub-item { display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: 600; letter-spacing: .01em; }
-    .ub-item + .ub-item::before { content: ""; flex: none; width: 1px; height: 12px; margin: 0 6px 0 12px; background: rgba(11, 23, 32, .3); }
-    .ub-ico { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 9999px; background: #0B1720; color: #fff; box-shadow: 0 1px 2px rgba(11, 23, 32, .25); }
-    .ub-ico .material-symbols-outlined { font-size: 12px; line-height: 1; font-variation-settings: 'FILL' 1, 'wght' 500; }
-    .ub-link { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; text-underline-offset: 3px; }
-    .ub-link:hover > span:last-child, .ub-link:hover .ub-address { text-decoration: underline; }
+    .ub-ico { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 16px; height: 16px; color: #fff; }
+    .ub-ico .material-symbols-outlined { font-size: 14px; line-height: 1; font-variation-settings: 'FILL' 1, 'wght' 500; }
+    .ub-link { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+    .ub-link:hover > span:not(.ub-ico):not(.ub-arrow) { text-decoration: underline; }
+    .ub-cta > span:not(.ub-ico):not(.ub-arrow) { text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .55); }
+    .ub-cta:hover > span:not(.ub-ico):not(.ub-arrow) { text-decoration-color: #fff; }
+    .ub-arrow { margin-left: -2px; transition: transform .2s var(--hdr-ease); }
+    .ub-cta:hover .ub-arrow { transform: translateX(2px); }
+    .ub-item em { font-style: italic; }
+    .ub-toggle { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin: 0 4px 0 2px; border-radius: 9999px; color: #fff; background: rgba(255, 255, 255, .14); transition: background-color .15s; }
+    .ub-toggle[hidden] { display: none; }
+    .ub-toggle:hover { background: rgba(255, 255, 255, .26); }
+    .ub-toggle .material-symbols-outlined { font-size: 16px; line-height: 1; font-variation-settings: 'FILL' 1, 'wght' 500; }
+    .ub-toggle[aria-pressed="false"] .ub-toggle-play, .ub-toggle[aria-pressed="true"] .ub-toggle-pause { display: none; }
+    /* Still mode */
+    .utility-bar:not([data-ticker="on"]) .ub-item:not(.ub-key) { display: none; }
+    .ub-key ~ .ub-key::before { content: ""; flex: none; width: 1px; height: 12px; margin: 0 6px 0 12px; background: rgba(255, 255, 255, .4); }
     .ub-t-long, .ub-guidance { display: none; }
-    @media (max-width: 359px) { .utility-bar { font-size: 11px; } .ub-item { letter-spacing: 0; gap: 5px; } .ub-link { gap: 5px; } .ub-item + .ub-item::before { margin: 0 4px 0 9px; } .ub-ico { width: 16px; height: 16px; } }
+    @media (max-width: 359px) { .utility-bar { font-size: 11px; } .ub-item { letter-spacing: 0; gap: 5px; } .ub-link { gap: 5px; } .ub-key ~ .ub-key::before { margin: 0 4px 0 9px; } .ub-ico { width: 14px; height: 14px; } }
     @media (min-width: 640px) {
       .ub-list { gap: 0; }
-      .ub-item + .ub-item::before { margin: 0 10px 0 16px; }
+      .ub-key ~ .ub-key::before { margin: 0 10px 0 16px; }
       .ub-item .ub-t-long:not(.ub-address) { display: inline; } .ub-item > .ub-t-short { display: none; }
     }
     @media (min-width: 1024px) { .ub-guidance { display: flex; } }
     @media (min-width: 1280px) {
       .ub-list { height: 30px; }
-      .ub-item + .ub-item::before { margin: 0 16px 0 22px; }
+      .ub-key ~ .ub-key::before { margin: 0 16px 0 22px; }
       .ub-address { display: inline; } .ub-city { display: none; }
     }
+    /* Ticker mode. The rail holds the list and its clone side by side; moving it by half its width loops seamlessly.
+       Each item ends with a dot, the last one too, so the seam has the same spacing as every other gap. */
+    @keyframes ub-marquee { to { transform: translate3d(-50%, 0, 0); } }
+    .utility-bar[data-ticker="on"] .ub-viewport { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%); }
+    .utility-bar[data-ticker="on"] .ub-rail { display: flex; width: max-content; animation: ub-marquee var(--ub-dur, 120s) linear infinite; will-change: transform; }
+    .utility-bar[data-ticker="on"] .ub-list { flex: none; max-width: none; margin: 0; padding: 0; justify-content: flex-start; }
+    .utility-bar[data-ticker="on"] .ub-item { display: flex; }
+    .utility-bar[data-ticker="on"] .ub-item::before { content: none; }
+    .utility-bar[data-ticker="on"] .ub-item::after { content: ""; flex: none; width: 4px; height: 4px; margin: 0 18px 0 12px; border-radius: 9999px; background: rgba(255, 255, 255, .55); }
+    .utility-bar[data-ticker="on"] .ub-t-long { display: inline; }
+    .utility-bar[data-ticker="on"] .ub-t-short { display: none; }
+    .utility-bar[data-paused] .ub-rail, .ub-viewport:hover .ub-rail, .ub-rail:focus-within { animation-play-state: paused; }
+    @media (min-width: 1280px) { .utility-bar[data-ticker="on"] { font-size: 13px; } .utility-bar[data-ticker="on"] .ub-item::after { margin: 0 22px 0 16px; } }
+    @media (prefers-reduced-motion: reduce) { .ub-rail { animation: none !important; } }
+    html.a11y-motion .ub-rail { animation: none !important; }
     /* Sticky header. Below 1280 it slides away while reading down and comes back on any scroll up (site.js);
        from 1280 it stays and tucks into a 60px bar: the box keeps its height and moves up 12px, so nothing below it
        moves. */

@@ -94,6 +94,7 @@
     if (el.closest('[data-contact-widget]')) return 'contact_widget';
     if (el.closest('#mobile-navigation')) return 'mobile_menu';
     if (el.closest('#solutions-dropdown')) return 'services_menu';
+    if (el.closest('.utility-bar')) return 'utility_bar';
     if (el.closest('header')) return 'header';
     if (el.closest('footer')) return 'footer';
     if (el.closest('#book-consultation')) return 'booking_card';
@@ -133,7 +134,7 @@
     }
     if (url.pathname === '/reviews/' || url.hash === '#google-reviews') trackEvent('review_link_click', { cta_location: where });
     if (url.pathname === '/contact-us/' && !url.hash) trackEvent('contact_cta_click', { cta_location: where });
-    if (['header', 'mobile_menu', 'services_menu', 'footer'].includes(where)) {
+    if (['header', 'utility_bar', 'mobile_menu', 'services_menu', 'footer'].includes(where)) {
       trackEvent('navigation_click', { navigation_location: where, link_path: pathOf(url.href) });
     }
   }, { capture: true });

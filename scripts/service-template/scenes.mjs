@@ -206,6 +206,27 @@ Object.assign(sceneConfigs, {
   },
 });
 
+Object.assign(sceneConfigs, {
+  'negotiation-of-collection-accounts-in-court': {
+    review: reviewScene({ label: 'A collection account and a court notice are checked; the notice deadline is marked and the questions about it are noted.', doc: 'What You Received',
+      rows: [{ icon: 'folder', w: 62, state: 'flag', tag: 'Review' }, { icon: 'report', w: 66, state: 'flag', tag: 'Deadline' }, { icon: 'building', w: 52, state: 'ok' }, { icon: 'calendar', w: 58, state: 'ok' }],
+      notes: { title: 'Questions', items: ['What is the deadline?', 'Who sent it?'] }, chip: { label: 'Deadline noted', icon: 'calendar' } }),
+    strategy: strategyScene({ label: 'The roles branch out: attorney referral, collector conversations and service scope; the attorney referral comes first.', hub: 'route', selected: 0,
+      options: [{ icon: 'user', label: 'Attorney referral', w: 70 }, { icon: 'chat', label: 'Collector talks', w: 56 }, { icon: 'report', label: 'Service scope', w: 64 }],
+      chip: { label: 'Roles made clear', icon: 'check' } }),
+    guidance: guidanceScene({ label: 'A conversation turns into ordered next steps, with the deadline at the top.', plan: 'Your next steps', chip: { label: 'Deadline first', icon: 'calendar' } }),
+  },
+  'add-existing-credit-cards-to-credit-history': {
+    review: reviewScene({ label: 'The cards a person already holds are compared with a sample report; one card is not reported and is marked to follow up.', doc: 'Cards You Hold',
+      rows: [{ icon: 'card', w: 58, state: 'ok' }, { icon: 'card', w: 64, state: 'flag', tag: 'Missing' }, { icon: 'user', w: 54, state: 'flag', tag: 'Review' }, { icon: 'report', w: 60, state: 'ok' }],
+      notes: { title: 'Questions', items: ['Does it report?', 'Which bureaus?'] }, chip: { label: '1 card to follow up', icon: 'card' } }),
+    strategy: strategyScene({ label: 'Truthful follow-up options branch out: ask the issuer, check each bureau, review the account role; one is chosen together.', hub: 'card', selected: 0,
+      options: [{ icon: 'chat', label: 'Ask the issuer', w: 70 }, { icon: 'report', label: 'Check each bureau', w: 56 }, { icon: 'user', label: 'Account role', w: 64 }],
+      chip: { label: 'Cards you hold only', icon: 'check' } }),
+    guidance: guidanceScene({ label: 'A conversation turns into a short follow-up list for each card, with a check-in date set.', plan: 'Card follow-up', chip: { label: 'Next check-in', icon: 'calendar' } }),
+  },
+});
+
 export const hasScenes = (slug) => Boolean(sceneConfigs[slug]);
 
 export const processScene = (slug, key, offset = 0) => {

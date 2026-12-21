@@ -94,6 +94,37 @@ const a2 = ({ id, name, description, title, rail, events, history, notes, review
 });
 
 Object.assign(sectionArtworks, {
+  'negotiation-of-collection-accounts-in-court': a2({
+    id: 'collection-case-review', name: 'Collection Case Review',
+    description: 'Illustration: a sample review of a collection account connected to a court notice, with the deadline marked and the question of when an attorney is needed.',
+    title: 'Collection Case Review', rail: ['folder', 'calendar', 'user'],
+    events: { title: 'What You Received', icon: 'folder', items: [
+      { icon: 'folder', label: 'Collection Account', tag: 'To review', state: 'new' },
+      { icon: 'report', label: 'Court Notice', tag: 'Deadline', state: 'new' },
+      { icon: 'building', label: 'Collection Agency', tag: 'Noted' },
+      { icon: 'calendar', label: 'Key Dates', tag: 'Noted', compact: false },
+    ] },
+    history: { title: 'Account History', icon: 'history' }, notes: { title: 'Your Notes', icon: 'chat' },
+    review: { title: 'Act Promptly', icon: 'calendar', items: ['What is the deadline?', 'Who sent the notice?'] },
+    questions: { title: 'Roles', icon: 'user', items: ['Attorney for legal advice', 'Not legal representation'] },
+  }),
+  'add-existing-credit-cards-to-credit-history': a2({
+    id: 'existing-cards-review', name: 'Existing Cards Review',
+    description: 'Illustration: a sample review of the cards a person already holds, where one card is missing from a report and is marked to follow up with the issuer.',
+    title: 'Your Existing Cards', rail: ['card', 'report', 'user'],
+    events: { title: 'Cards You Hold', icon: 'card', items: [
+      { icon: 'card', label: 'Card A', tag: 'Reported' },
+      { icon: 'card', label: 'Card B', tag: 'Not reported', state: 'new' },
+      { icon: 'user', label: 'Authorized User', tag: 'To review', state: 'new' },
+      { icon: 'report', label: 'Bureau Reports', tag: 'Reviewed', compact: false },
+    ] },
+    history: { title: 'Payment History', icon: 'history' }, notes: { title: 'Your Notes', icon: 'chat' },
+    review: { title: 'Ask the Issuer', icon: 'card', items: ['Does it report?', 'To which bureaus?'] },
+    questions: { title: 'Good to Know', icon: 'shield', items: ['Cards you hold only', 'No tradeline sales'] },
+  }),
+});
+
+Object.assign(sectionArtworks, {
   'debts-negotiation': a2({
     id: 'debts-account-review', name: 'Outstanding Accounts Review',
     description: 'Illustration: a sample list of outstanding accounts where two are marked to discuss, next to the terms to understand before any arrangement.',

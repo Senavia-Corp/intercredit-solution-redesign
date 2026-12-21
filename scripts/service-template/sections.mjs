@@ -14,6 +14,13 @@ const rich = (value) => esc(value).replace(/&lt;em&gt;/g, '<em>').replace(/&lt;\
 const plain = (value) => String(value).replace(/<\/?em>/g, '');
 const ico = (name, cls = '') => decorativeIcon(name, cls);
 
+// 3D clay icons for «A review focused on your situation» (Spline, approved 21-dic). Static WebP in
+// dist/assets/scope-icons/<key>-{192,288}.webp. Any key not listed here falls back to the SVG icon.
+const SCOPE_ICONS_3D = new Set(['report', 'search', 'factors', 'accounts', 'chat', 'plan', 'route', 'history', 'shield', 'building', 'folder', 'globe', 'bell', 'user', 'check', 'card', 'scale']);
+const scopeIcon = (key) => SCOPE_ICONS_3D.has(key)
+  ? `<span class="st-scope-icon st-scope-icon-3d" aria-hidden="true"><img alt="" decoding="async" height="96" loading="lazy" sizes="(min-width: 640px) 96px, 72px" src="/assets/scope-icons/${key}-192.webp" srcset="/assets/scope-icons/${key}-192.webp 192w, /assets/scope-icons/${key}-288.webp 288w" width="96"/></span>`
+  : `<span class="st-scope-icon" aria-hidden="true">${ico(key)}</span>`;
+
 const eyebrow = (text, dark = false) => `<p class="st-eyebrow${dark ? ' st-eyebrow-dark' : ''}"><span aria-hidden="true"></span>${esc(text)}</p>`;
 const arrowSvg = (cls) => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const textLink = (label, href, dark = false) => `<a class="st-link${dark ? ' st-link-dark' : ''}" href="${href}"><span>${esc(label)}</span>${arrowSvg('st-link-ico')}</a>`;
@@ -53,7 +60,7 @@ ${situation.items.map((item) => `<li><span class="st-check" aria-hidden="true">$
 </div>
 <ol class="st-scope-list">
 ${scope.items.map((item, index) => `<li data-reveal>
-<span class="st-scope-top"><span class="st-scope-icon" aria-hidden="true">${ico(item.icon)}</span><span class="st-scope-n" aria-hidden="true" data-n="0${index + 1}"></span></span>
+<span class="st-scope-top">${scopeIcon(item.icon)}<span class="st-scope-n" aria-hidden="true" data-n="0${index + 1}"></span></span>
 <h4>${esc(item.title)}</h4>
 <p>${esc(item.body)}</p>
 </li>`).join('\n')}
@@ -141,10 +148,15 @@ ${textLink('More media appearances', '/about-us/#media', true)}
 };
 
 // ---------- 06 Journey (stage navigator; the active stage comes from the catalogue) ----------
-// Stage photos: image bank with known origin only (AI by the client, Unsplash, Pexels). Illustrative:
-// nobody shown is presented as a client or team member. Sources in docs/service-experience/README.md.
+// Stage photos: no AI images (Sebastian, 21-dic). 01–03 are the stock photos Sebastian supplied for the
+// home page journey (journey-*.jpg), 04–05 Pexels. Illustrative: nobody shown is presented as a client.
+// Sources in docs/service-experience/README.md. The "-r3" suffix keeps caches from serving earlier sets.
 const STAGE_PHOTOS = ['understand', 'correct', 'resolve', 'protect', 'grow'];
+const STAGE_PHOTO_REV = 'r3';
 
+// The journey rail: each stage has a node; the segment after a node joins it to the next one. Segments
+// before the active stage are the travelled path (solid, drawn once on entry), the rest stay dashed.
+// Decorative numbers are painted from data-n (::before) so axe does not count them as text.
 export const journey = ({ service, content, ui }) => {
   if (!content.journey) return '';
   const active = service.stage;
@@ -157,14 +169,18 @@ ${eyebrow('A clearer financial path')}
 </div>
 <div class="st-head-aside"><p>${esc(content.journey.body)}</p>${textLink(content.journey.link.label, content.journey.link.href)}</div>
 </div>
-<ol class="st-stages" aria-label="The five stages of the InterCredit journey">
+<ol class="st-stages" aria-label="The five stages of the InterCredit journey" data-st-motion style="--active:${active}">
 ${ui.stages.map((stage, index) => {
-  const photo = STAGE_PHOTOS[index];
+  const photo = `${STAGE_PHOTOS[index]}-${STAGE_PHOTO_REV}`;
   const n = `0${index + 1}`;
+  const state = index < active ? 'is-done' : index === active ? 'is-active' : 'is-next';
   const isActive = index === active;
-  return `<li class="st-stage${isActive ? ' is-active' : ''}"${isActive ? ' aria-current="step"' : ''} style="--t:${index / 4}">
-<div class="st-stage-media"><img alt="" decoding="async" height="540" loading="lazy" sizes="(min-width: 1024px) 18vw, (min-width: 640px) 40vw, 112px" src="/assets/stages/stage-${n}-${photo}-720.webp" srcset="/assets/stages/stage-${n}-${photo}-440.webp 440w, /assets/stages/stage-${n}-${photo}-720.webp 720w" width="720"/><span class="st-stage-node" aria-hidden="true">${n}</span></div>
-<div class="st-stage-text">${isActive ? `<span class="st-stage-tag">This service · Stage ${n}</span>` : `<span class="st-stage-num">Stage ${n}</span>`}<h3 class="st-stage-name">${stage}</h3><p class="st-stage-desc">${esc(ui.stageText[index])}</p></div>
+  return `<li class="st-stage ${state}"${isActive ? ' aria-current="step"' : ''} style="--i:${index}">
+<span class="st-stage-rail" aria-hidden="true"><span class="st-stage-node" data-n="${n}"></span>${index < 4 ? '<span class="st-stage-seg"><i></i></span>' : ''}</span>
+<div class="st-stage-card">
+<div class="st-stage-media"><img alt="" decoding="async" height="540" loading="lazy" sizes="(min-width: 1024px) 18vw, (min-width: 640px) 200px, 112px" src="/assets/stages/stage-${n}-${photo}-720.webp" srcset="/assets/stages/stage-${n}-${photo}-440.webp 440w, /assets/stages/stage-${n}-${photo}-720.webp 720w" width="720"/></div>
+<div class="st-stage-text"><span class="st-stage-big" data-n="${n}" aria-hidden="true"></span>${isActive ? `<span class="st-stage-tag">This service<span class="sr-only"> · Stage ${n}</span></span>` : `<span class="st-stage-num">Stage ${n}</span>`}<h3 class="st-stage-name">${stage}</h3><p class="st-stage-desc">${esc(ui.stageText[index])}</p></div>
+</div>
 </li>`;
 }).join('\n')}
 </ol>

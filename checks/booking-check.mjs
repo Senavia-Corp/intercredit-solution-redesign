@@ -40,7 +40,8 @@ const anchorTarget = (html) => {
   return html.slice(open.index, match ? tag.lastIndex : html.length);
 };
 // CROA: no promise of results next to the booking form (calendar spec §1.4).
-const DISCLAIMER = /depend on your individual situation/;
+// English pages and their Spanish pairs (/es/, scripts/i18n/phrases-es.mjs) carry the same disclaimer.
+const DISCLAIMER = /depend on your individual situation|dependen de su situación particular/;
 
 const failures = [];
 const files = [...walk('dist'), ...walk('scripts')].filter((file) => TEXT_FILES.has(extname(file)));
@@ -99,7 +100,7 @@ for (const entry of redirects.filter((r) => r.source.startsWith('/admin') && r !
 for (const file of files.filter((path) => path.startsWith('dist') && path.endsWith('.html'))) {
   const page = readFileSync(file, 'utf8');
   const footer = page.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? '';
-  const portalLink = /<a\b[^>]*href="\/admin\/"[^>]*>\s*Team login\s*<\/a>/;
+  const portalLink = /<a\b[^>]*href="\/admin\/"[^>]*>\s*(?:Team login|Acceso del equipo)\s*<\/a>/;
   if (!portalLink.test(footer)) failures.push(`${file}: no «Team login» link to /admin/ inside the footer`);
   if (portalLink.test(page.replace(footer, ''))) failures.push(`${file}: «Team login» also appears outside the footer (mobile menu must not carry it)`);
 }

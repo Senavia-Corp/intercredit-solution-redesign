@@ -20,6 +20,13 @@
   const phone = window.matchMedia('(max-width: 639px)');
   const togglesFor = (panel) => [...document.querySelectorAll(`[data-fw-toggle][aria-controls="${panel.id}"]`)];
   let openPanel = null;
+
+  // Homepage: while the hero (copy, trust card and trust rail) is on screen the contact launcher waits
+  // (CSS: body.fw-hero); the hero's own Book a Consultation button is right there and the launcher would cover it.
+  const hero = document.querySelector('[data-hero-rail]')?.closest('section');
+  if (hero && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => document.body.classList.toggle('fw-hero', entry.isIntersecting)).observe(hero);
+  }
   let opener = null;
 
   const close = (returnFocus = true) => {

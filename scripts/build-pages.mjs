@@ -1313,7 +1313,12 @@ home = home.replace(/<footer[\s\S]*?<\/footer>/, () => footer.slice(0, footer.in
 // And the same mobile call bar (site.js finds it by data-site-bar); the card is on this page, so it books in place.
 const siteBar = footer.slice(footer.indexOf('</footer>') + 9).trim().replaceAll('href="/contact-us/#book-consultation"', 'href="#book-consultation"');
 home = home.replace(/(<!-- MOBILE STICKY CTA[^>]*-->\n)<div class="fixed bottom-0[\s\S]*?\n<\/div>/, (_, comment) => `${comment}${siteBar}`);
-home = home.replace(/<!-- google-badge:start -->[\s\S]*?<!-- google-badge:end -->/, () => `<!-- google-badge:start -->\n<div data-reveal="subtle">${googleBadge({ href: '#google-reviews' })}</div>\n<!-- google-badge:end -->`);
+// The homepage hero carries the Google rating inside its trust card (with Univision), not as a stand-alone badge.
+const heroGoogle = () => {
+  const rating = reviewsData.averageRating.toFixed(1);
+  return `<a class="hero-trust-cell hero-trust-google" href="#google-reviews" aria-label="Rated ${rating} out of 5 on Google, ${reviewsData.totalReviews} reviews"><span class="hero-trust-score"><img alt="" height="41" src="/assets/google-reviews.svg" width="100"/><strong>${rating}</strong></span><span class="hero-trust-note"><span aria-hidden="true" class="hero-trust-stars">★★★★★</span> ${reviewsData.totalReviews} Google reviews</span></a>`;
+};
+home = home.replace(/<!-- google-badge:start -->[\s\S]*?<!-- google-badge:end -->/, () => `<!-- google-badge:start -->\n${heroGoogle()}\n<!-- google-badge:end -->`);
 home = home.replace(/<!-- booking-chips:start -->[\s\S]*?<!-- booking-chips:end -->/, () => `<!-- booking-chips:start -->\n${bookingStepChips()}\n<!-- booking-chips:end -->`);
 home = home.replace(/<script src="https:\/\/cdn\.userway\.org\/widget\.js"[^>]*><\/script>\n?/g, '');
 home = home.replace(/<!-- widgets:start -->[\s\S]*?<!-- widgets:end -->\n?/, '').replace('</body>', `${WIDGETS}\n</body>`);

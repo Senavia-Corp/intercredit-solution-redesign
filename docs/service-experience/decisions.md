@@ -28,3 +28,4 @@ Se compararon dos esquemas:
 | D12 | Copy del kit (04) | Revisado y validado por `schema.mjs` (filtro de promesas) | Se quitaron formulaciones tipo "fix/boost"; se añadió el panel de límites con fuente CFPB. |
 | D13 | CMS headless | Módulos de contenido + validador en build + `designVariant` opt-in | El sitio no tiene CMS; esto da la misma disciplina (campos, límites, estados) sin infraestructura nueva. |
 | D14 | Corrección a11y del hero en todos los servicios | Solo en el piloto (`stageRole`) | No tocar páginas fuera del alcance; se extiende con el rollout. |
+| D15 | «Where this service fits» rediseñada (21-dic, aprobada por Sebastian) | Línea de recorrido con nodos 01–05: sólida hasta la etapa del servicio y punteada después; números grandes por `attr(data-n)`; se dibuja una vez al entrar (<3 s, sin bucle, estado final con movimiento reducido). Móvil y tablet: riel vertical a la izquierda. | Pidió más elementos gráficos y fotos reales, sin IA. |

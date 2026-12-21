@@ -62,10 +62,13 @@ sin cambios en su HTML.
 Banco del proyecto, solo origen conocido (ninguna de las 9 «stock» sin procedencia). Ilustrativas: nadie se
 presenta como cliente ni equipo. 4:3, WebP 440 y 720 px en `dist/assets/stages/`.
 
-| Etapa | Archivo del banco | Origen |
+| Etapa | Archivo | Origen |
 |---|---|---|
-| 01 Understand | `con-personas/pareja-sonriendo-portatil-vista-mar.jpg` | IA (clienta) |
-| 02 Correct | `sin-personas/manos-firmando-informe-marmol.jpg` | IA (clienta) |
-| 03 Resolve | `sin-personas/apreton-de-manos-sobre-documentos.jpg` | Unsplash |
-| 04 Protect | `sin-personas/bodegon-escritorio-oscuro-movil-tarjeta.jpg` | IA (clienta) |
+| 01 Understand | `dist/assets/photo-1610.jpg` (consulta en la mesa redonda) | Oficina InterCredit |
+| 02 Correct | `dist/assets/photo-1653.jpg` (revisión de un documento) | Oficina InterCredit |
+| 03 Resolve | `dist/assets/photo-1643.jpg` (apretón de manos) | Oficina InterCredit |
+| 04 Protect | `sin-personas/contrato-tarjeta-platino.jpg` | Pexels |
 | 05 Grow | `sin-personas/documentos-y-tarjeta-verde-sobre-madera.jpg` | Pexels |
+
+21-dic: sin fotos de IA en esta sección (pedido de Sebastian). Archivos con sufijo `-r2` para que ninguna caché sirva el
+juego anterior. Sección rediseñada con línea de recorrido animada y números grandes (ver `decisions.md`).

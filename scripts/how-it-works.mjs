@@ -334,7 +334,7 @@ ${eyebrow('Before you book')}
 <p class="hiw-lead">Straight answers about the consultation and what comes after it.</p>
 <a class="hiw-textlink" href="/#faq">See all FAQs ${ico('arrow')}</a>
 </div>
-<div class="lg:col-span-8 space-y-4">
+<div class="lg:col-span-8 space-y-4" data-reveal="fade">
 ${faqs.map(([q, a]) => `<details class="group rounded-card bg-white border border-border-light open:shadow-[inset_4px_0_0_#2D8F85] transition-all hiw-faq">
 <summary class="flex items-center justify-between gap-4 p-6 rounded-card cursor-pointer font-bold text-sm text-ink-950 list-none"><span>${esc(q)}</span><span class="hiw-faq-chev" aria-hidden="true">${ico('arrow')}</span></summary>
 <p class="-mt-3 px-6 pb-6 max-w-prose text-sm text-text-secondary leading-relaxed">${esc(a)}</p>

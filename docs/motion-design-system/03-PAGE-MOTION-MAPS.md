@@ -23,9 +23,21 @@ Estado: portada implementada (Gate 03). El resto son propuestas de la Fase 1; ca
 
 Diferencias con la propuesta: en móvil el hero también anima eyebrow y lead (6 px, 250 ms), no solo las pruebas; `#personalized-strategy` usa `fade` en la imagen en vez de `media` (su contenedor no recorta).
 
-## Plantilla de servicios (9 rutas) y How it works
+## Plantilla de servicios (9 rutas) y How it works (Fase 4, implementado el 21-dic)
 
-Sin coreografía nueva. Leer `--motion-ease` y duraciones de `motion.css`; hacer visible la ilustración del hero sin JS; evitar revelados duplicados con las escenas.
+Sin coreografía nueva: se anima lo mismo que antes, ahora declarado y con los tokens premium.
+
+| Bloque | Antes (selectores heredados) | Ahora |
+|---|---|---|
+| Hero e ilustración | `artwork.*` | Igual; `--art-ease` lee `--motion-ease` |
+| Escenas «How we work» y etapas | `service-template.*` | Igual; `--st-ease` lee `--motion-ease` |
+| Alcance (4 tarjetas) | `rise` con retraso global 0–240 ms | Grupo `rise` por fila (0/80, 0/80); en móvil sin espera |
+| Vídeo de educación | `up` | `fade` |
+| FAQ | 6 tarjetas en cascada (9 en HIW) | Un bloque `fade` (como la portada) |
+| Relacionados | `up` con retraso heredado de la sección anterior | Grupo `rise` 0/80/160 |
+| Foto final | `up`, a veces con 240 ms heredados | `fade` sin espera |
+
+El interruptor global (`?motion=off`, `<html data-motion-off>`) ahora también detiene la ilustración, el bucle ambiental y las escenas.
 
 ## Services, About, Reviews, Contact
 

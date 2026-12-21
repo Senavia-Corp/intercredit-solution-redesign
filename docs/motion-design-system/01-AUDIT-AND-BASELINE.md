@@ -31,5 +31,5 @@ Lighthouse 13 con `dist` servido en local, 1 corrida, terceros bloqueados (YouTu
 ## Hallazgos fuera de alcance
 
 1. La portada mide 400 px a 390 px de ancho (`.ax-light` y `.ax-mark` de `#authority-proof`).
-2. Las ilustraciones de los heros de servicios y How it works son invisibles sin JS.
+2. ~~Las ilustraciones de los heros de servicios y How it works son invisibles sin JS.~~ Revisado en la Fase 4: sin JS la secuencia CSS se reproduce una vez y queda la composición final (comprobado a 1440 px en Credit Repair, Fraud Alert y How it works).
 3. `/booking/manage/` carga `motion.js` sin usarlo.

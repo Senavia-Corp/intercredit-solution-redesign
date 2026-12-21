@@ -350,7 +350,7 @@ ${reviewsSummaryBody()}
 </div>`;
 
 // summary: false leaves only the controls above the reviews (the summary card is placed elsewhere).
-const reviewsComponent = ({ layout = 'carousel', data = reviewsData, summary = true } = {}) => `<div class="${summary ? 'space-y-8' : 'space-y-4'}" id="google-reviews"${layout === 'carousel' ? ' data-carousel' : ''}>
+const reviewsComponent = ({ layout = 'carousel', data = reviewsData, summary = true, reveal = '' } = {}) => `<div${reveal ? ` data-reveal="${reveal}"` : ''} class="${summary ? 'space-y-8' : 'space-y-4'}" id="google-reviews"${layout === 'carousel' ? ' data-carousel' : ''}>
 <div class="flex flex-col lg:flex-row lg:items-end ${summary ? 'justify-between' : 'justify-end'} gap-6">
 ${summary ? `<div class="space-y-3">
 ${reviewsSummaryBody(data)}
@@ -1311,13 +1311,13 @@ home = home.replace(/<footer[\s\S]*?<\/footer>/, () => footer.slice(0, footer.in
 // And the same mobile call bar (site.js finds it by data-site-bar); the card is on this page, so it books in place.
 const siteBar = footer.slice(footer.indexOf('</footer>') + 9).trim().replaceAll('href="/contact-us/#book-consultation"', 'href="#book-consultation"');
 home = home.replace(/(<!-- MOBILE STICKY CTA[^>]*-->\n)<div class="fixed bottom-0[\s\S]*?\n<\/div>/, (_, comment) => `${comment}${siteBar}`);
-home = home.replace(/<!-- google-badge:start -->[\s\S]*?<!-- google-badge:end -->/, () => `<!-- google-badge:start -->\n<div>${googleBadge({ href: '#google-reviews' })}</div>\n<!-- google-badge:end -->`);
+home = home.replace(/<!-- google-badge:start -->[\s\S]*?<!-- google-badge:end -->/, () => `<!-- google-badge:start -->\n<div data-reveal="subtle">${googleBadge({ href: '#google-reviews' })}</div>\n<!-- google-badge:end -->`);
 home = home.replace(/<!-- booking-chips:start -->[\s\S]*?<!-- booking-chips:end -->/, () => `<!-- booking-chips:start -->\n${bookingStepChips()}\n<!-- booking-chips:end -->`);
 home = home.replace(/<script src="https:\/\/cdn\.userway\.org\/widget\.js"[^>]*><\/script>\n?/g, '');
 home = home.replace(/<!-- widgets:start -->[\s\S]*?<!-- widgets:end -->\n?/, '').replace('</body>', `${WIDGETS}\n</body>`);
 home = home.replace(/(\.\/assets\/site\.(?:css|js))(?:\?v=[a-z0-9]+)?"/g, `$1?v=${ASSET_VERSION}"`);
 home = home.replace(/<!-- booking:start -->[\s\S]*?<!-- booking:end -->/, () => `<!-- booking:start -->\n${bookingSection()}\n<!-- booking:end -->`);
-home = home.replace(/<!-- reviews:start -->[\s\S]*?<!-- reviews:end -->/, () => `<!-- reviews:start -->\n${reviewsComponent({ summary: false })}\n<!-- reviews:end -->`);
+home = home.replace(/<!-- reviews:start -->[\s\S]*?<!-- reviews:end -->/, () => `<!-- reviews:start -->\n${reviewsComponent({ summary: false, reveal: 'fade' })}\n<!-- reviews:end -->`);
 home = home.replace(/<!-- reviews-summary:start -->[\s\S]*?<!-- reviews-summary:end -->/, () => `<!-- reviews-summary:start -->\n${reviewsSummaryCard()}\n<!-- reviews-summary:end -->`);
 const used = new Set(['pause', 'play_arrow']);
 for (const html of [home, ...Object.values(pages)]) {

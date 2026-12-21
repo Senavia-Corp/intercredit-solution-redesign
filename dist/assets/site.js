@@ -469,4 +469,71 @@
       playYouTube(player, player.dataset.youtube, player.dataset.title || 'InterCredit video');
     });
   });
+
+  // Utility bar ticker (plan of 21-dic). The HTML carries one list; this clones it for the loop (aria-hidden, inert)
+  // and runs the ticker only when motion is welcome. Reduced motion, from the system or from the accessibility panel
+  // (html.a11y-motion, which can change while the page is open), keeps the still bar. Speed is constant in px/s, so
+  // adding phrases does not make it faster. A pause with the button lasts for the visit (sessionStorage).
+  const ticker = document.querySelector('.utility-bar[data-ticker]');
+  const tickerRail = ticker?.querySelector('.ub-rail');
+  const tickerList = tickerRail?.querySelector('.ub-list');
+  if (ticker && tickerRail && tickerList) {
+    const root = document.documentElement;
+    const viewport = ticker.querySelector('.ub-viewport');
+    const toggle = ticker.querySelector('[data-ub-toggle]');
+    const calmQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const PAUSE_KEY = 'ic_ub_paused';
+    let clone = null;
+    const calm = () => calmQuery.matches || root.classList.contains('a11y-motion');
+    const setDuration = () => {
+      const pxPerSecond = window.innerWidth < 640 ? 32 : 40;
+      tickerRail.style.setProperty('--ub-dur', `${(tickerList.offsetWidth / pxPerSecond).toFixed(2)}s`);
+    };
+    const setPaused = (paused, remember) => {
+      ticker.toggleAttribute('data-paused', paused);
+      toggle?.setAttribute('aria-pressed', String(paused));
+      if (!remember) return;
+      try {
+        if (paused) sessionStorage.setItem(PAUSE_KEY, '1');
+        else sessionStorage.removeItem(PAUSE_KEY);
+      } catch { /* private mode: the pause lasts for this page only */ }
+    };
+    const apply = () => {
+      const on = !calm();
+      if (on === (ticker.dataset.ticker === 'on')) return;
+      if (on) {
+        clone = tickerList.cloneNode(true);
+        clone.setAttribute('aria-hidden', 'true');
+        clone.inert = true;
+        tickerRail.append(clone);
+      } else {
+        clone?.remove();
+        clone = null;
+      }
+      ticker.dataset.ticker = on ? 'on' : 'off';
+      if (toggle) toggle.hidden = !on;
+      if (on) setDuration();
+    };
+    let remembered = false;
+    try { remembered = sessionStorage.getItem(PAUSE_KEY) === '1'; } catch { /* no storage */ }
+    setPaused(remembered, false);
+    apply();
+    toggle?.addEventListener('click', () => setPaused(!ticker.hasAttribute('data-paused'), true));
+    calmQuery.addEventListener?.('change', apply);
+    new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ['class'] });
+    if ('ResizeObserver' in window) new ResizeObserver(() => { if (ticker.dataset.ticker === 'on') setDuration(); }).observe(tickerList);
+    // A link reached with the keyboard is brought into view: the rail jumps to it and stays paused while it has focus
+    // (CSS :focus-within). The browser may also scroll the clipped viewport to reveal it; that scroll is undone.
+    tickerRail.addEventListener('focusin', (event) => {
+      if (ticker.dataset.ticker !== 'on') return;
+      const item = event.target.closest('.ub-item');
+      const animation = tickerRail.getAnimations?.().find((a) => a.animationName === 'ub-marquee');
+      if (!item || !animation) return;
+      const duration = Number(animation.effect.getComputedTiming().duration) || 0;
+      const width = tickerList.offsetWidth;
+      if (duration && width) animation.currentTime = (Math.max(0, item.offsetLeft - 24) / width) * duration;
+      viewport.scrollLeft = 0;
+      requestAnimationFrame(() => { viewport.scrollLeft = 0; });
+    });
+  }
 })();

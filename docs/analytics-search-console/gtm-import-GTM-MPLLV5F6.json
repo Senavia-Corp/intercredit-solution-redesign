@@ -1,6 +1,6 @@
 {
   "exportFormatVersion": 2,
-  "exportTime": "2026-12-19 21:14:27",
+  "exportTime": "2026-12-21 17:41:25",
   "containerVersion": {
     "path": "accounts/6439227023/containers/328660111/versions/0",
     "accountId": "6439227023",
@@ -20,11 +20,11 @@
       {
         "accountId": "6439227023",
         "containerId": "328660111",
-        "tagId": "29",
+        "tagId": "30",
         "name": "Google tag | GA4 | Production",
         "parentFolderId": "1",
         "firingTriggerId": [
-          "22"
+          "23"
         ],
         "tagFiringOption": "ONCE_PER_EVENT",
         "consentSettings": {
@@ -132,11 +132,11 @@
       {
         "accountId": "6439227023",
         "containerId": "328660111",
-        "tagId": "30",
+        "tagId": "31",
         "name": "GA4 | Event | Contact",
         "parentFolderId": "4",
         "firingTriggerId": [
-          "23"
+          "24"
         ],
         "tagFiringOption": "ONCE_PER_EVENT",
         "consentSettings": {
@@ -224,11 +224,11 @@
       {
         "accountId": "6439227023",
         "containerId": "328660111",
-        "tagId": "31",
+        "tagId": "32",
         "name": "GA4 | Event | Navigation",
         "parentFolderId": "3",
         "firingTriggerId": [
-          "24"
+          "25"
         ],
         "tagFiringOption": "ONCE_PER_EVENT",
         "consentSettings": {
@@ -331,11 +331,11 @@
       {
         "accountId": "6439227023",
         "containerId": "328660111",
-        "tagId": "32",
+        "tagId": "33",
         "name": "GA4 | Event | Engagement",
         "parentFolderId": "6",
         "firingTriggerId": [
-          "25"
+          "26"
         ],
         "tagFiringOption": "ONCE_PER_EVENT",
         "consentSettings": {
@@ -407,6 +407,21 @@
                   {
                     "type": "TEMPLATE",
                     "key": "parameter",
+                    "value": "a11y_feature"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{DLV | a11y_feature}}"
+                  }
+                ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
                     "value": "page_type"
                   },
                   {
@@ -423,11 +438,11 @@
       {
         "accountId": "6439227023",
         "containerId": "328660111",
-        "tagId": "33",
+        "tagId": "34",
         "name": "GA4 | Event | Video",
         "parentFolderId": "7",
         "firingTriggerId": [
-          "26"
+          "27"
         ],
         "tagFiringOption": "ONCE_PER_EVENT",
         "consentSettings": {
@@ -500,11 +515,11 @@
       {
         "accountId": "6439227023",
         "containerId": "328660111",
-        "tagId": "34",
+        "tagId": "35",
         "name": "GA4 | Event | Booking",
         "parentFolderId": "5",
         "firingTriggerId": [
-          "27"
+          "28"
         ],
         "tagFiringOption": "ONCE_PER_EVENT",
         "consentSettings": {
@@ -594,7 +609,7 @@
       {
         "accountId": "6439227023",
         "containerId": "328660111",
-        "triggerId": "22",
+        "triggerId": "23",
         "name": "Init | All Pages | Production",
         "parentFolderId": "1",
         "type": "INIT",
@@ -619,7 +634,7 @@
       {
         "accountId": "6439227023",
         "containerId": "328660111",
-        "triggerId": "23",
+        "triggerId": "24",
         "name": "CE | Contact",
         "parentFolderId": "4",
         "type": "CUSTOM_EVENT",
@@ -635,7 +650,7 @@
               {
                 "type": "TEMPLATE",
                 "key": "arg1",
-                "value": "^(phone_click|email_click|contact_cta_click|booking_cta_click)$"
+                "value": "^(phone_click|whatsapp_click|email_click|contact_cta_click|booking_cta_click)$"
               }
             ]
           }
@@ -661,7 +676,7 @@
       {
         "accountId": "6439227023",
         "containerId": "328660111",
-        "triggerId": "24",
+        "triggerId": "25",
         "name": "CE | Navigation",
         "parentFolderId": "3",
         "type": "CUSTOM_EVENT",
@@ -703,7 +718,7 @@
       {
         "accountId": "6439227023",
         "containerId": "328660111",
-        "triggerId": "25",
+        "triggerId": "26",
         "name": "CE | Engagement",
         "parentFolderId": "6",
         "type": "CUSTOM_EVENT",
@@ -719,7 +734,7 @@
               {
                 "type": "TEMPLATE",
                 "key": "arg1",
-                "value": "^(faq_expand|review_link_click)$"
+                "value": "^(faq_expand|review_link_click|accessibility_change)$"
               }
             ]
           }
@@ -745,7 +760,7 @@
       {
         "accountId": "6439227023",
         "containerId": "328660111",
-        "triggerId": "26",
+        "triggerId": "27",
         "name": "CE | Media",
         "parentFolderId": "7",
         "type": "CUSTOM_EVENT",
@@ -787,7 +802,7 @@
       {
         "accountId": "6439227023",
         "containerId": "328660111",
-        "triggerId": "27",
+        "triggerId": "28",
         "name": "CE | Booking widget",
         "parentFolderId": "5",
         "type": "CUSTOM_EVENT",
@@ -829,7 +844,7 @@
       {
         "accountId": "6439227023",
         "containerId": "328660111",
-        "triggerId": "28",
+        "triggerId": "29",
         "name": "CE | Consent update",
         "parentFolderId": "2",
         "type": "CUSTOM_EVENT",
@@ -1089,6 +1104,31 @@
         "accountId": "6439227023",
         "containerId": "328660111",
         "variableId": "18",
+        "name": "DLV | a11y_feature",
+        "parentFolderId": "6",
+        "type": "v",
+        "parameter": [
+          {
+            "type": "INTEGER",
+            "key": "dataLayerVersion",
+            "value": "2"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "setDefaultValue",
+            "value": "false"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "name",
+            "value": "a11y_feature"
+          }
+        ]
+      },
+      {
+        "accountId": "6439227023",
+        "containerId": "328660111",
+        "variableId": "19",
         "name": "DLV | video_type",
         "parentFolderId": "7",
         "type": "v",
@@ -1113,7 +1153,7 @@
       {
         "accountId": "6439227023",
         "containerId": "328660111",
-        "variableId": "19",
+        "variableId": "20",
         "name": "DLV | event_type",
         "parentFolderId": "5",
         "type": "v",
@@ -1138,7 +1178,7 @@
       {
         "accountId": "6439227023",
         "containerId": "328660111",
-        "variableId": "20",
+        "variableId": "21",
         "name": "LT | booking_duration",
         "parentFolderId": "5",
         "type": "smm",
@@ -1209,7 +1249,7 @@
       {
         "accountId": "6439227023",
         "containerId": "328660111",
-        "variableId": "21",
+        "variableId": "22",
         "name": "LT | GA4 booking event name",
         "parentFolderId": "5",
         "type": "smm",

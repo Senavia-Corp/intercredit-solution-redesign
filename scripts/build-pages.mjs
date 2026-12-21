@@ -467,15 +467,53 @@ ${services.filter((service) => service.chapter === index).map((service) => `<li>
 <div class="mega-rail"><span>Not sure which path fits your situation?</span><a class="mega-rail-link" href="${bookHref(current)}"><span>Book a Consultation</span>${arrow}</a></div>
 </div>`;
 
+// Utility bar: a ticker of differentiators, service keywords and calls to action (plan of 21-dic). The HTML carries
+// one copy only; site.js clones it for the loop (aria-hidden, inert) and starts it only when motion is welcome, so
+// without JavaScript, with reduced motion (system or the accessibility panel) the bar shows the three `key` items,
+// still and centred, as before. Copy is CROA/FTC-safe: no score promises, no guarantees, no "free" until the lawyer
+// signs off. `es` is ready for /es/ and not used yet.
+const tickerItems = (current) => [
+  { id: 'univision', icon: 'live_tv', href: current === '/' ? '#authority-proof' : '/#authority-proof', en: 'As seen on Univision’s <em>Despierta América</em>', es: 'Como en <em>Despierta América</em> de Univision' },
+  { id: 'experience', icon: 'workspace_premium', en: '17+ years in credit &amp; financial guidance', es: 'Más de 17 años en asesoría de crédito y finanzas' },
+  { id: 'book', icon: 'event_available', href: bookHref(current), cta: true, en: 'Book a consultation', es: 'Agende una consulta' },
+  { id: 'credit_repair', icon: 'credit_score', href: '/services/credit-repair/', en: 'Credit Repair &amp; Consulting', es: 'Reparación y asesoría de crédito' },
+  { id: 'reviews', icon: 'star', href: '/reviews/', en: '5-star Google reviews', es: 'Reseñas de 5 estrellas en Google' },
+  { id: 'debt', icon: 'handshake', href: '/services/debts-negotiation/', en: 'Debt Negotiation', es: 'Negociación de deudas' },
+  { id: 'consultations', icon: 'schedule', key: true, en: '15, 30 or 60-Minute Consultations', short: '15, 30 or 60-Min Consultations', es: 'Consultas de 15, 30 o 60 minutos' },
+  { id: 'in_person_remote', icon: 'meeting_room', en: 'In person in Miami or remote', es: 'En persona en Miami o a distancia' },
+  { id: 'foreign_investors', icon: 'public', href: '/services/establishing-credit-for-foreign-investors/', en: 'Credit for Foreign Investors', es: 'Crédito para inversionistas extranjeros' },
+  { id: 'call', icon: 'call', href: PHONE_HREF, cta: true, en: `Call ${PHONE}`, es: `Llame al ${PHONE}` },
+  { id: 'fraud', icon: 'gpp_good', href: '/services/fraud-alert-system/', en: 'Fraud Alert Protection', es: 'Alertas de fraude' },
+  { id: 'monitoring', icon: 'monitoring', href: '/services/credit-monitoring-report/', en: 'Credit Monitoring', es: 'Monitoreo de crédito' },
+  { id: 'guidance', icon: 'verified_user', key: true, en: 'Personalized Credit &amp; Financial Guidance', es: 'Orientación personalizada, sin planes genéricos' },
+  { id: 'office', icon: 'location_on', key: true, href: DIRECTIONS_HREF, external: true, en: '13590 SW 134th Ave, Suite 203, Miami, FL', short: 'Miami, FL', es: 'Visítenos: 13590 SW 134th Ave, Suite 203, Miami, FL' },
+  { id: 'hours', icon: 'calendar_month', en: 'Mon–Fri, 9 AM – 5 PM', es: 'Lunes a viernes, 9 AM – 5 PM' },
+];
+const utilityBar = (current) => {
+  const item = (it) => {
+    const ico = `<span aria-hidden="true" class="ub-ico">${icon(it.icon)}</span>`;
+    const text = it.short
+      ? `<span class="ub-t-long${it.id === 'office' ? ' ub-address' : ''}">${it.en}</span><span class="ub-t-short${it.id === 'office' ? ' ub-city' : ''}">${it.short}</span>`
+      : `<span>${it.en}</span>`;
+    const arrowOut = it.cta ? `<span aria-hidden="true" class="ub-arrow">→</span>` : '';
+    const body = it.href
+      ? `<a class="ub-link${it.cta ? ' ub-cta' : ''}" href="${it.href}"${it.external ? ' rel="noopener" target="_blank"' : ''}>${ico}${text}${arrowOut}</a>`
+      : `${ico}${text}`;
+    return `<li class="ub-item${it.key ? ' ub-key' : ''}${it.id === 'guidance' ? ' ub-guidance' : ''}" data-ub="${it.id}">${body}</li>`;
+  };
+  return `<aside class="utility-bar" aria-label="InterCredit at a glance" data-ticker>
+<div class="ub-viewport"><div class="ub-rail">
+<ul class="ub-list max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+${tickerItems(current).map(item).join('\n')}
+</ul>
+</div></div>
+<button type="button" class="ub-toggle" data-ub-toggle hidden aria-pressed="false" aria-label="Pause the moving announcements">${icon('pause', 'ub-toggle-pause')}${icon('play_arrow', 'ub-toggle-play')}</button>
+</aside>`;
+};
+
 const header = (current) => `
 <a class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-btn focus:bg-white focus:px-4 focus:py-3 focus:font-bold focus:text-ink-950 focus:shadow-xl" href="#main-content">Skip to main content</a>
-<aside class="utility-bar" aria-label="Consultations and office">
-<ul class="ub-list max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-<li class="ub-item"><span aria-hidden="true" class="ub-ico">${icon('schedule')}</span><span class="ub-t-long">15, 30 or 60-Minute Consultations</span><span class="ub-t-short">15, 30 or 60-Min Consultations</span></li>
-<li class="ub-item ub-guidance"><span aria-hidden="true" class="ub-ico">${icon('verified_user')}</span><span>Personalized Credit &amp; Financial Guidance</span></li>
-<li class="ub-item"><a class="ub-link" href="${DIRECTIONS_HREF}" rel="noopener" target="_blank"><span aria-hidden="true" class="ub-ico">${icon('location_on')}</span><span class="ub-t-long ub-address">13590 SW 134th Ave, Suite 203, Miami, FL</span><span class="ub-t-short ub-city">Miami, FL</span></a></li>
-</ul>
-</aside>
+${utilityBar(current)}
 <header class="site-header" data-site-header>
 <a aria-label="InterCredit Solution — home" class="logo-badge" href="/"><img alt="" height="159" src="/assets/intercredit-logo.svg" width="226"/></a>
 <div class="site-header-inner max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -546,7 +584,55 @@ const footerContact = (name, content) => `<li class="flex items-start gap-3"><sp
 
 // The sticky mobile call bar's «Book Consultation» link; `callBar: 'phone-only'` pages drop it. On a page with the
 // booking card, site.js slides the bar away ([data-site-bar][data-off]) while the card is on screen.
-const CALL_BAR_BOOK = '<a class="site-bar-book brand-gradient-btn" href="/contact-us/#book-consultation">Book Consultation</a>';
+const CALL_BAR_BOOK = '<a class="site-bar-book brand-gradient-btn" href="/contact-us/#book-consultation"><span class="site-bar-book-long">Book Consultation</span><span aria-hidden="true" class="site-bar-book-short">Book Now</span></a>';
+// Phones: the accessibility settings open from the bar (the floating launchers are for 640 px and up). Module pages,
+// which carry no widgets, drop it.
+const BAR_A11Y = '<button aria-controls="a11y-panel" aria-expanded="false" aria-label="Accessibility settings" class="site-bar-call site-bar-a11y" data-fw-toggle id="a11y-bar-toggle" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[22px]">accessibility_new</span></button>';
+
+// ---------- Floating widgets: contact (left) and accessibility (right) ----------
+// WhatsApp: wa.me link, opened in a new tab (the app on phones). Number set by Sebastian on 21-dic: (305) 244-4762,
+// a different line from the office phone (786) 220-5838.
+const WHATSAPP_NUMBER = '13052444762';
+const WHATSAPP_HREF = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Hi InterCredit Solution, I would like to ask about your services.')}`;
+// WhatsApp glyph from Simple Icons (CC0), used only to link to WhatsApp.
+const whatsappIcon = (classes = '') => `<svg aria-hidden="true" class="${classes}" fill="currentColor" focusable="false" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>`;
+const BAR_WHATSAPP = `<a aria-label="Message us on WhatsApp (opens WhatsApp)" class="site-bar-call site-bar-wa" href="${WHATSAPP_HREF}" rel="noopener" target="_blank">${whatsappIcon('w-[22px] h-[22px]')}</a>`;
+
+const contactOption = ({ href, title, text, glyph, extra = '', tone = '' }) => `<li><a class="fw-option${tone}" href="${href}"${extra}><span class="fw-option-icon">${glyph}</span><span class="fw-option-body"><span class="fw-option-title">${title}</span><span class="fw-option-text">${text}</span></span></a></li>`;
+const A11Y_TOGGLES = [
+  ['contrast', 'High contrast'], ['font', 'Readable font'], ['spacing', 'Text spacing'], ['links', 'Highlight links'],
+  ['motion', 'Reduce motion'], ['focus', 'Stronger focus outline'], ['cursor', 'Large cursor'],
+];
+// Saved settings are applied in <head>, before the first paint (see A11Y_BOOT), so pages never flash.
+const WIDGETS = `<!-- widgets:start -->
+<div class="fw fw-contact" data-contact-widget>
+<div aria-labelledby="contact-panel-title" class="fw-panel" data-fw-panel hidden id="contact-panel" role="dialog" tabindex="-1">
+<div class="fw-head"><h2 class="fw-title" id="contact-panel-title">How can we help?</h2><button aria-label="Close" class="fw-close" data-fw-close type="button">${icon('close', 'text-[22px]')}</button></div>
+<ul class="fw-list">
+${contactOption({ href: '/contact-us/#book-consultation', title: 'Book a Consultation', text: 'Choose a day and time that works for you.', glyph: icon('calendar_month', 'text-[22px]'), tone: ' fw-option-primary' })}
+${contactOption({ href: PHONE_HREF, title: 'Call Us Now', text: `Speak with our team: ${PHONE}`, glyph: icon('call', 'text-[22px]') })}
+${contactOption({ href: WHATSAPP_HREF, title: 'Send WhatsApp', text: 'Start a conversation with our team.', glyph: whatsappIcon('w-[22px] h-[22px]'), extra: ' rel="noopener" target="_blank"', tone: ' fw-option-wa' })}
+</ul>
+<p class="fw-foot">${HOURS}</p>
+</div>
+<button aria-controls="contact-panel" aria-expanded="false" class="fw-launcher fw-launcher-contact" data-fw-toggle id="contact-widget-toggle" type="button">${icon('forum', 'text-[22px]')}<span>Contact us</span></button>
+</div>
+<div class="fw fw-a11y">
+<div aria-describedby="a11y-panel-desc" aria-labelledby="a11y-panel-title" class="fw-panel" data-fw-panel hidden id="a11y-panel" role="dialog" tabindex="-1">
+<div class="fw-head"><div><h2 class="fw-title" id="a11y-panel-title">Accessibility settings</h2><p class="fw-desc" id="a11y-panel-desc">Adjust how this site looks and moves for you.</p></div><button aria-label="Close" class="fw-close" data-fw-close type="button">${icon('close', 'text-[22px]')}</button></div>
+<div class="a11y-row"><span id="a11y-size-label">Text size</span><div aria-labelledby="a11y-size-label" class="a11y-stepper" role="group"><button aria-label="Decrease text size" data-a11y-size="-10" type="button">${icon('remove', 'text-[20px]')}</button><output aria-live="polite" data-a11y-size-value>100%</output><button aria-label="Increase text size" data-a11y-size="10" type="button">${icon('add', 'text-[20px]')}</button></div></div>
+${A11Y_TOGGLES.map(([key, label]) => `<label class="a11y-row"><span>${label}</span><input class="a11y-switch" data-a11y="${key}" role="switch" type="checkbox"/></label>`).join('\n')}
+<div class="a11y-actions"><button class="a11y-reset" data-a11y-reset type="button">Reset settings</button></div>
+<p class="fw-foot">Saved on this device only. Need help with this site? Call <a href="${PHONE_HREF}">${PHONE}</a>.</p>
+</div>
+<button aria-controls="a11y-panel" aria-expanded="false" aria-label="Accessibility settings" class="fw-launcher fw-launcher-a11y" data-fw-toggle id="a11y-widget-toggle" type="button">${icon('accessibility_new', 'text-[26px]')}</button>
+</div>
+<div class="fw-backdrop" data-fw-backdrop hidden></div>
+<script src="/assets/widgets.js?v=@@ASSET_VERSION@@" defer></script>
+<!-- widgets:end -->`;
+// Runs first in <head>: applies the visitor's saved accessibility settings to <html> before the page paints. With
+// «Reduce motion» on, every script that asks for prefers-reduced-motion is told yes (hero video, reveals, artwork).
+const A11Y_BOOT = `<script data-a11y-boot>(function(){try{var s=JSON.parse(localStorage.getItem('ic_a11y_v1')||'{}'),d=document.documentElement;for(var k in s){if(k==='size'){if(s.size>100&&s.size<=150)d.style.fontSize=s.size+'%'}else if(s[k]&&/^[a-z]+$/.test(k))d.classList.add('a11y-'+k)}if(s.motion){var mm=window.matchMedia.bind(window),no=function(){};window.matchMedia=function(q){return /prefers-reduced-motion:\\s*reduce/.test(q)?{matches:true,media:q,onchange:null,addEventListener:no,removeEventListener:no,addListener:no,removeListener:no,dispatchEvent:function(){return false}}:mm(q)}}}catch(e){}})();</script>`;
 
 const footer = `
 <footer class="site-footer relative w-full overflow-hidden bg-ink-900 text-white/80 pb-12 text-xs">
@@ -587,11 +673,13 @@ ${footerHeading('Resources &amp; Legal')}
 </footer>
 <div class="fixed bottom-0 inset-x-0 z-50 site-bar sm:hidden" data-site-bar>
 <a class="site-bar-call" href="${PHONE_HREF}" aria-label="Call ${PHONE}">${icon('call', 'text-[20px]')}</a>
+${BAR_WHATSAPP}
 ${CALL_BAR_BOOK}
+${BAR_A11Y}
 </div>`;
 
-// UserWay accessibility widget (client account). Loaded on every page, including the homepage, except module pages.
-const USERWAY = '<script src="https://cdn.userway.org/widget.js" data-account="PIK3aqaQIW"></script>';
+// UserWay (client account PIK3aqaQIW) was replaced by the site's own accessibility panel (WIDGETS); the build
+// removes its script from the homepage.
 
 // ---------- Analytics: GA4 through Google Tag Manager (docs/analytics-search-console/) ----------
 // One container, GTM-MPLLV5F6 (account «Intercredit Solution»); its Google tag sends to GA4 G-1G52C47BTK. Not installed:
@@ -634,13 +722,13 @@ const CONSENT_BANNER = `<!-- consent:start -->
 const withAnalytics = (path, html) => {
   const indexable = !/<meta content="noindex[^"]*" name="robots"\/>/.test(html);
   const canonical = indexable ? `\n<link href="${SITE_ORIGIN}${urlPathOf(path)}" rel="canonical"/>\n<meta content="${SITE_ORIGIN}${urlPathOf(path)}" property="og:url"/>` : '';
-  let out = html.replace(/\n<link href="https:\/\/www\.intercreditsolution\.com[^"]*" rel="canonical"\/>\n<meta content="[^"]*" property="og:url"\/>/, '');
+  let out = html.replace(/<script data-a11y-boot>.*?<\/script>\n/, '').replace(/\n<link href="https:\/\/www\.intercreditsolution\.com[^"]*" rel="canonical"\/>\n<meta content="[^"]*" property="og:url"\/>/, '');
   out = out.replace(/<script>\nwindow\.dataLayer=[\s\S]*?<\/script>\n/, '').replace(/\n<!-- consent:start -->[\s\S]*?<!-- consent:end -->/, '')
     .replace(/\n<script src="\/assets\/analytics\.js[^"]*" defer><\/script>/, '');
   out = out.replace(/(<meta content="width=device-width, initial-scale=1\.0" name="viewport"\/>)/, `$1${canonical}`);
   // Module pages load no analytics, so their footer has no «Cookie settings» button to open a banner that is not there.
-  if (out.includes('type="module"')) return out.replace(/<li><button [^>]*data-consent-open[^>]*>Cookie settings<\/button><\/li>/, '');
-  out = out.replace(/(<meta charset="utf-8"\/>\n)/, `$1${analyticsHead(path)}\n`);
+  if (out.includes('type="module"')) return out.replace(BAR_A11Y, '').replace(/<li><button [^>]*data-consent-open[^>]*>Cookie settings<\/button><\/li>/, '');
+  out = out.replace(/(<meta charset="utf-8"\/>\n)/, `$1${analyticsHead(path)}\n${A11Y_BOOT}\n`);
   out = out.replace(/(<script src="\.?\/assets\/site\.js[^"]*" defer><\/script>)/, `$1\n<script src="/assets/analytics.js?v=${ASSET_VERSION}" defer></script>`);
   return out.replace('</body>', `${CONSENT_BANNER}\n</body>`);
 };
@@ -676,7 +764,7 @@ ${header(current)}
 ${body}
 </main>
 ${callBar === 'phone-only' ? footer.replace(CALL_BAR_BOOK, '') : footer}
-${module ? `<script type="module" src="${module}?v=${ASSET_VERSION}"></script>` : USERWAY}
+${module ? `<script type="module" src="${module}?v=${ASSET_VERSION}"></script>` : WIDGETS}
 </body></html>
 `;
 
@@ -1225,7 +1313,8 @@ const siteBar = footer.slice(footer.indexOf('</footer>') + 9).trim().replaceAll(
 home = home.replace(/(<!-- MOBILE STICKY CTA[^>]*-->\n)<div class="fixed bottom-0[\s\S]*?\n<\/div>/, (_, comment) => `${comment}${siteBar}`);
 home = home.replace(/<!-- google-badge:start -->[\s\S]*?<!-- google-badge:end -->/, () => `<!-- google-badge:start -->\n<div>${googleBadge({ href: '#google-reviews' })}</div>\n<!-- google-badge:end -->`);
 home = home.replace(/<!-- booking-chips:start -->[\s\S]*?<!-- booking-chips:end -->/, () => `<!-- booking-chips:start -->\n${bookingStepChips()}\n<!-- booking-chips:end -->`);
-if (!home.includes('cdn.userway.org')) home = home.replace('</body>', `${USERWAY}\n</body>`);
+home = home.replace(/<script src="https:\/\/cdn\.userway\.org\/widget\.js"[^>]*><\/script>\n?/g, '');
+home = home.replace(/<!-- widgets:start -->[\s\S]*?<!-- widgets:end -->\n?/, '').replace('</body>', `${WIDGETS}\n</body>`);
 home = home.replace(/(\.\/assets\/site\.(?:css|js))(?:\?v=[a-z0-9]+)?"/g, `$1?v=${ASSET_VERSION}"`);
 home = home.replace(/<!-- booking:start -->[\s\S]*?<!-- booking:end -->/, () => `<!-- booking:start -->\n${bookingSection()}\n<!-- booking:end -->`);
 home = home.replace(/<!-- reviews:start -->[\s\S]*?<!-- reviews:end -->/, () => `<!-- reviews:start -->\n${reviewsComponent({ summary: false })}\n<!-- reviews:end -->`);
@@ -1236,14 +1325,14 @@ for (const html of [home, ...Object.values(pages)]) {
 }
 const iconFont = `https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&amp;icon_names=${[...used].sort().join(',')}&amp;display=block`;
 home = home.replace(/https:\/\/fonts\.googleapis\.com\/css2\?family=Material\+Symbols\+Outlined[^"]*/, iconFont);
-writeFileSync(homePath, withAnalytics('index.html', home));
+writeFileSync(homePath, withAnalytics('index.html', home).replaceAll('?v=@@ASSET_VERSION@@', `?v=${ASSET_VERSION}`));
 
 for (const [path, html] of Object.entries(pages)) {
   const target = new URL(path, dist);
   mkdirSync(dirname(target.pathname), { recursive: true });
   // Pages that carry the scheduler book in place instead of sending visitors to Contact.
   const local = html.includes('id="book-consultation"') ? html.replaceAll('href="/contact-us/#book-consultation"', 'href="#book-consultation"') : html;
-  writeFileSync(target, withAnalytics(path, local.replace(FONT_ICONS, iconFont)));
+  writeFileSync(target, withAnalytics(path, local.replace(FONT_ICONS, iconFont)).replaceAll('?v=@@ASSET_VERSION@@', `?v=${ASSET_VERSION}`));
 }
 
 // robots.txt and sitemap.xml: every indexable page, on www. No lastmod (a build date would claim changes that did not

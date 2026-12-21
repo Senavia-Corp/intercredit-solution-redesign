@@ -14,6 +14,13 @@ const rich = (value) => esc(value).replace(/&lt;em&gt;/g, '<em>').replace(/&lt;\
 const plain = (value) => String(value).replace(/<\/?em>/g, '');
 const ico = (name, cls = '') => decorativeIcon(name, cls);
 
+// 3D clay icons for «A review focused on your situation» (Spline, approved 21-dic). Static WebP in
+// dist/assets/scope-icons/<key>-{192,288}.webp. Any key not listed here falls back to the SVG icon.
+const SCOPE_ICONS_3D = new Set(['report', 'search', 'factors', 'accounts', 'chat', 'plan', 'route', 'history', 'shield', 'building', 'folder', 'globe', 'bell', 'user', 'check', 'card', 'scale']);
+const scopeIcon = (key) => SCOPE_ICONS_3D.has(key)
+  ? `<span class="st-scope-icon st-scope-icon-3d" aria-hidden="true"><img alt="" decoding="async" height="96" loading="lazy" sizes="(min-width: 640px) 96px, 72px" src="/assets/scope-icons/${key}-192.webp" srcset="/assets/scope-icons/${key}-192.webp 192w, /assets/scope-icons/${key}-288.webp 288w" width="96"/></span>`
+  : `<span class="st-scope-icon" aria-hidden="true">${ico(key)}</span>`;
+
 const eyebrow = (text, dark = false) => `<p class="st-eyebrow${dark ? ' st-eyebrow-dark' : ''}"><span aria-hidden="true"></span>${esc(text)}</p>`;
 const arrowSvg = (cls) => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const textLink = (label, href, dark = false) => `<a class="st-link${dark ? ' st-link-dark' : ''}" href="${href}"><span>${esc(label)}</span>${arrowSvg('st-link-ico')}</a>`;
@@ -53,7 +60,7 @@ ${situation.items.map((item) => `<li><span class="st-check" aria-hidden="true">$
 </div>
 <ol class="st-scope-list">
 ${scope.items.map((item, index) => `<li data-reveal>
-<span class="st-scope-top"><span class="st-scope-icon" aria-hidden="true">${ico(item.icon)}</span><span class="st-scope-n" aria-hidden="true" data-n="0${index + 1}"></span></span>
+<span class="st-scope-top">${scopeIcon(item.icon)}<span class="st-scope-n" aria-hidden="true" data-n="0${index + 1}"></span></span>
 <h4>${esc(item.title)}</h4>
 <p>${esc(item.body)}</p>
 </li>`).join('\n')}

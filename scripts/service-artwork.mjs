@@ -161,9 +161,12 @@ const badge = (item) => `<span class="ic-badge" ${layerAttrs({ motion: 'pop', ..
 // stageRole: put role="img" on the stage instead of the figure, so the pause button is not inside an image
 // (axe nested-interactive: children of role="img" are presentational and the button would be hidden from screen
 // readers). Opt-in for now (Master Service Template); recommended for every artwork in the rollout.
-export const serviceHeroArtwork = (config, { controls = true, eager = true, id = config.id, loop = true, stageRole = false } = {}) => {
+// pace 'brisk' (default, heroes): the whole timeline plays at about a third of its authored length (--art-tempo in
+// artwork.css), so the composition is complete ~2.5 s after it is first seen, before most visitors scroll.
+// pace 'base' plays the authored times as written (section artwork further down the page).
+export const serviceHeroArtwork = (config, { controls = true, eager = true, id = config.id, loop = true, stageRole = false, pace = 'brisk' } = {}) => {
   const human = config.human && { ...config.human, eager };
-  return `<figure class="ic-art" data-artwork="${esc(id)}"${loop ? '' : ' data-loop="off"'}${stageRole ? '' : ` role="img" aria-label="${esc(config.description)}"`}>
+  return `<figure class="ic-art" data-artwork="${esc(id)}" data-pace="${pace}"${loop ? '' : ' data-loop="off"'}${stageRole ? '' : ` role="img" aria-label="${esc(config.description)}"`}>
 <div class="ic-stage" data-art-stage${stageRole ? ` role="img" aria-label="${esc(config.description)}"` : ''}>
 <div class="ic-board" style="--ratio:${config.ratio || '64 / 52'};--cratio:${config.compactRatio || '40 / 42'}">
 ${(config.ambient || []).map(ambientShape).join('\n')}
@@ -234,16 +237,16 @@ export const artworks = {
       },
       {
         id: 'plan', variant: 'accent', icon: 'plan', title: 'Personalized Action Plan', z: 6,
-        place: { x: 36, y: 33, w: 27 }, compact: { x: 14.5, y: 25.5, w: 25.5 }, at: 5000, motion: 'rise', float: true,
+        place: { x: 36, y: 33, w: 27 }, compact: { x: 14.5, y: 25.5, w: 25.5 }, at: 4600, motion: 'rise', float: true,
         items: [{ label: 'Review report items' }, { label: 'Discuss your options' }, { label: 'Follow your plan', state: 'next' }],
       },
     ],
-    human: { ...person, place: { x: -1.5, y: 24.2, w: 21.5 }, compact: { x: 0, y: 22, w: 16 }, at: 4000, motion: 'none', z: 5 },
+    human: { ...person, place: { x: -1.5, y: 24.2, w: 21.5 }, compact: { x: 0, y: 22, w: 16 }, at: 2600, motion: 'none', z: 5 },
     connectors: [
       { place: { x: 59.5, y: 19, w: 4, h: 15 }, compact: false, box: [40, 150], d: 'M2 1 C 40 1, 40 149, 6 149', at: 3400 },
     ],
     badges: [
-      { place: { x: 60.6, y: 31.4, w: 3.2, h: 3.2 }, compact: { x: 36.4, y: 24.2, w: 2.8, h: 2.8 }, icon: 'check', at: 6300 },
+      { place: { x: 60.6, y: 31.4, w: 3.2, h: 3.2 }, compact: { x: 36.4, y: 24.2, w: 2.8, h: 2.8 }, icon: 'check', at: 5900 },
     ],
   },
 };
@@ -286,20 +289,20 @@ const compose = ({ id, name, description, side, panel, sideCard, planCard, visua
     panel: { place: f({ x: 11, y: 4, w: 51, h: 37 }), compact: { x: 1, y: 1, w: 38, h: 23 - lift }, at: 0, motion: 'panel', side, ...panel },
     cards: [
       { id: 'side', variant: 'plain', z: 4, place: f({ x: 0, y: 8, w: 17 }), compact: false, at: 1000, motion: side === 'right' ? 'slide-left' : 'slide-right', ...sideCard },
-      { id: 'plan', variant: 'accent', z: 6, place: f({ x: 36, y: 33, w: 27 }), compact: up({ x: 14.5, y: 25.5, w: 25.5 }), at: 5000, motion: 'rise', ...planCard },
+      { id: 'plan', variant: 'accent', z: 6, place: f({ x: 36, y: 33, w: 27 }), compact: up({ x: 14.5, y: 25.5, w: 25.5 }), at: 4600, motion: 'rise', ...planCard },
     ],
     human: {
       ...visual,
       place: round ? f({ x: -1.5, y: 28.4, w: 21.5 }) : f({ x: -1.5, y: 24.2, w: 21.5 }),
       compact: up(round ? { x: 0, y: 25.1, w: 16 } : { x: 0, y: 22, w: 16 }),
       // A solid round photo is the largest paint in the hero: it arrives with the panel so it does not
-      // become a late LCP. A cutout (transparent, irregular) keeps its place at 4 s.
-      at: round ? 300 : 4000, motion: 'none', z: 5,
+      // become a late LCP. A cutout (transparent, irregular) follows the first panel blocks.
+      at: round ? 300 : 2600, motion: 'none', z: 5,
     },
     connectors: [side === 'right'
       ? { place: { x: 0.5, y: 19, w: 4, h: 15 }, compact: false, box: [40, 150], d: 'M38 1 C 0 1, 0 149, 34 149', at: 3400 }
       : { place: { x: 59.5, y: 19, w: 4, h: 15 }, compact: false, box: [40, 150], d: 'M2 1 C 40 1, 40 149, 6 149', at: 3400 }],
-    badges: [{ place: f({ x: 60.6, y: 31.4, w: 3.2, h: 3.2 }), compact: up({ x: 36.4, y: 24.2, w: 2.8, h: 2.8 }), icon: 'check', at: 6300 }],
+    badges: [{ place: f({ x: 60.6, y: 31.4, w: 3.2, h: 3.2 }), compact: up({ x: 36.4, y: 24.2, w: 2.8, h: 2.8 }), icon: 'check', at: 5900 }],
   };
 };
 const bar = (done = true, fill = done ? 1 : 0.6) => ({ type: 'bar', done, fill });

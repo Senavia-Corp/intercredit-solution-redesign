@@ -143,7 +143,7 @@ export const sectionArtwork = (slug) => {
   if (!config) return '';
   return `<div class="st-canvas">
 <span aria-hidden="true" class="st-canvas-wing"></span>
-${serviceHeroArtwork(config, { controls: false, eager: false, loop: false, stageRole: true })}
+${serviceHeroArtwork(config, { controls: false, eager: false, loop: false, stageRole: true, pace: 'base' })}
 </div>`;
 };
 

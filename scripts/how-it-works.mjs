@@ -47,7 +47,7 @@ const heroArt = {
   human: {
     src: '/assets/artwork/how-it-works-jessica-640.webp', srcset: '/assets/artwork/how-it-works-jessica-400.webp 400w, /assets/artwork/how-it-works-jessica-640.webp 640w',
     sizes: '(min-width: 1024px) 240px, 42vw', width: 640, height: 764,
-    place: { x: -1.5, y: 24.2, w: 21.5 }, compact: { x: 0, y: 15.5, w: 16 }, at: 4000, motion: 'none', z: 5,
+    place: { x: -1.5, y: 24.2, w: 21.5 }, compact: { x: 0, y: 15.5, w: 16 }, at: 2600, motion: 'none', z: 5,
   },
 };
 

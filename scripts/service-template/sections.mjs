@@ -58,8 +58,8 @@ ${situation.items.map((item) => `<li><span class="st-check" aria-hidden="true">$
 <h3 class="st-h3">${esc(scope.title)}</h3>
 <p>${esc(scope.intro)}</p>
 </div>
-<ol class="st-scope-list">
-${scope.items.map((item, index) => `<li data-reveal>
+<ol class="st-scope-list" data-reveal-group>
+${scope.items.map((item, index) => `<li data-reveal="rise">
 <span class="st-scope-top">${scopeIcon(item.icon)}<span class="st-scope-n" aria-hidden="true" data-n="0${index + 1}"></span></span>
 <h4>${esc(item.title)}</h4>
 <p>${esc(item.body)}</p>
@@ -134,7 +134,7 @@ export const education = ({ content, ui }) => {
 <span aria-hidden="true" class="st-education-wing"></span>
 <div class="st-container">
 <div class="st-education-grid">
-<div class="st-education-media" data-reveal>${ui.youtubeCard(segment.id, segment.title, `Play video: ${segment.title} (Despierta América, in Spanish)`).replace('border-border-light', 'border-border-dark')}</div>
+<div class="st-education-media" data-reveal="fade">${ui.youtubeCard(segment.id, segment.title, `Play video: ${segment.title} (Despierta América, in Spanish)`).replace('border-border-light', 'border-border-dark')}</div>
 <div class="st-education-copy">
 ${eyebrow(`On Despierta América (Univision) · ${segment.year}`, true)}
 <h2 class="st-h2 st-h2-dark" id="st-education-title">Credit knowledge, <em>explained clearly.</em></h2>
@@ -200,7 +200,7 @@ ${eyebrow('Clarity before commitment')}
 <p>Straight answers before you decide on any next step.</p>
 ${textLink('View all frequently asked questions', '/#faq')}
 </div>
-<div class="st-faq-list">
+<div class="st-faq-list" data-reveal="fade">
 ${content.faqs.map(([question, answer]) => `<details class="group rounded-card bg-porcelain-50 border border-border-light open:bg-white open:shadow-[inset_4px_0_0_#2D8F85] transition-all">
 <summary class="flex items-center justify-between gap-4 p-6 rounded-card cursor-pointer font-bold text-sm text-ink-950 list-none"><span>${esc(question)}</span>${ui.icon('expand_more', 'text-text-muted group-open:rotate-180 transition-transform')}</summary>
 <p class="-mt-3 px-6 pb-6 max-w-prose text-sm text-text-secondary leading-relaxed">${esc(answer)}</p>
@@ -238,8 +238,8 @@ export const related = ({ content, ui }) => {
 <div>${eyebrow('Related services')}<h2 class="st-h2" id="st-related-title">${rich(content.related.title)}</h2></div>
 ${textLink('All services', '/services/')}
 </div>
-<ul class="st-related-grid">
-${others.map((other) => `<li data-reveal><a class="st-related-card" href="/services/${other.slug}/">
+<ul class="st-related-grid" data-reveal-group>
+${others.map((other) => `<li data-reveal="rise"><a class="st-related-card" href="/services/${other.slug}/">
 ${cover(other, ui)}
 <span class="st-related-body"><span class="st-related-name">${esc(other.name)}</span><span class="st-related-intro">${esc(other.intro)}</span><span class="st-related-cta">Explore service${arrowSvg('st-link-ico')}</span></span>
 </a></li>`).join('\n')}
@@ -262,7 +262,7 @@ ${eyebrow(f.eyebrow, true)}
 <div class="st-final-actions">${ui.primaryButton('Book a Consultation')}${ui.callButton(true)}</div>
 <p class="st-final-note">No guaranteed scores or results. Terms are explained before you commit.</p>
 </div>
-<figure class="st-final-photo" data-reveal>
+<figure class="st-final-photo" data-reveal="fade">
 <span aria-hidden="true" class="st-final-ring"></span>
 <img alt="${esc(f.photo.alt)}" decoding="async" height="900" loading="lazy" sizes="(min-width: 1024px) 40vw, 100vw" src="/assets/${f.photo.file}.jpg" srcset="/assets/${f.photo.file}-800.jpg 800w, /assets/${f.photo.file}.jpg 1600w" width="1600"/>
 </figure>

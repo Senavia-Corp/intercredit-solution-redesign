@@ -21,7 +21,7 @@
   --st-grad-ink: linear-gradient(100deg, #1D766E 0%, #3E7F2C 100%);
   --st-radius: 22px;
   --st-radius-lg: 28px;
-  --st-ease: cubic-bezier(.22, 1, .36, 1);
+  --st-ease: var(--motion-ease, cubic-bezier(.22, 1, .36, 1));
   --st-pad: clamp(64px, 8vw, 112px);
   position: relative;
   padding-block: var(--st-pad);
@@ -456,3 +456,5 @@
 }
 @keyframes st-line { from { transform: scale(0, 1); } }
 @media (max-width: 767px) { @keyframes st-line { from { transform: scale(1, 0); } } }
+/* Global motion switch (motion.css: <html data-motion-off>, ?motion=off): scenes and stages show their final frame. */
+:root[data-motion-off] [data-st-motion] *, :root[data-motion-off] [data-st-motion] *::before, :root[data-motion-off] [data-st-motion] *::after { animation: none !important; }

@@ -24,7 +24,7 @@
   --art-disc: linear-gradient(160deg, #20B4E5 0%, #2D8F85 100%);
   --art-shadow: 0 1.8em 4.2em -1em rgba(2, 10, 16, .5), 0 .35em .9em -.1em rgba(2, 10, 16, .22);
   --art-shadow-sm: 0 1.2em 2.8em -.8em rgba(2, 10, 16, .48), 0 .25em .6em rgba(2, 10, 16, .18);
-  --art-ease: cubic-bezier(.22, 1, .36, 1);
+  --art-ease: var(--motion-ease, cubic-bezier(.22, 1, .36, 1));
   --art-ease-pop: cubic-bezier(.34, 1.56, .64, 1);
   /* Pace: start times (--at) are multiplied by --art-tempo and durations by --art-dur. */
   --art-tempo: 1;
@@ -300,6 +300,8 @@
   .ic-art-toggle { display: none; }
 }
 .ic-art[data-state="static"] *, .ic-art[data-state="static"] *::before, .ic-art[data-state="static"] *::after { animation: none !important; }
+/* Global motion switch (motion.css: <html data-motion-off>, ?motion=off): final composition, no loop. */
+:root[data-motion-off] .ic-art *, :root[data-motion-off] .ic-art *::before, :root[data-motion-off] .ic-art *::after { animation: none !important; }
 
 @keyframes ic-panel { from { opacity: 0; transform: translateY(2.2em) scale(.965); } to { opacity: 1; transform: none; } }
 @keyframes ic-rise { from { opacity: 0; transform: translateY(2em); } to { opacity: 1; transform: none; } }

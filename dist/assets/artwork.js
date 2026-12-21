@@ -3,7 +3,8 @@
 // pauses everything while the artwork is off screen, and runs the pause / play button (WCAG 2.2.2).
 // No JS = the CSS sequence plays once and stays on the final composition.
 (() => {
-  const SEQUENCE_MS = 8200;
+  // Authored sequence length; data-pace="brisk" (heroes) plays it at --art-tempo (.34) in artwork.css.
+  const SEQUENCE_MS = { base: 8200, brisk: 2800 };
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const arts = document.querySelectorAll('.ic-art');
   if (!arts.length) return;
@@ -17,7 +18,7 @@
       clearTimeout(timer);
       art.removeAttribute('data-ambient');
       if (reduce.matches || art.dataset.loop === 'off') return;
-      timer = setTimeout(() => art.setAttribute('data-ambient', 'on'), SEQUENCE_MS);
+      timer = setTimeout(() => art.setAttribute('data-ambient', 'on'), SEQUENCE_MS[art.dataset.pace] || SEQUENCE_MS.base);
     };
 
     const setPaused = (paused) => {

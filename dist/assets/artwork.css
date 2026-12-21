@@ -26,6 +26,9 @@
   --art-shadow-sm: 0 1.2em 2.8em -.8em rgba(2, 10, 16, .48), 0 .25em .6em rgba(2, 10, 16, .18);
   --art-ease: cubic-bezier(.22, 1, .36, 1);
   --art-ease-pop: cubic-bezier(.34, 1.56, .64, 1);
+  /* Pace: start times (--at) are multiplied by --art-tempo and durations by --art-dur. */
+  --art-tempo: 1;
+  --art-dur: 1;
 
   position: relative;
   display: block;
@@ -38,6 +41,9 @@
   -webkit-font-smoothing: antialiased;
 }
 .ic-stage { position: relative; }
+/* Heroes: the authored ~8 s timeline plays in ~2.5 s. Start times shrink more than durations, so each
+   element still eases in at a readable speed while the next ones follow sooner. */
+.ic-art[data-pace="brisk"] { --art-tempo: .34; --art-dur: .7; }
 
 /* Artboard: 64u wide; 1u = 1em = 1/64 of the stage width. Height is reserved by aspect-ratio (no CLS). */
 .ic-board {
@@ -259,9 +265,9 @@
    are the final composition, so «no animation» always means «finished artwork». */
 @media (prefers-reduced-motion: no-preference) {
   .ic-art:not([data-state="static"]) [data-motion]:not([data-motion="none"]) {
-    animation-duration: var(--dur, 800ms);
+    animation-duration: calc(var(--dur, 800ms) * var(--art-dur));
     animation-timing-function: var(--art-ease);
-    animation-delay: var(--at, 0ms);
+    animation-delay: calc(var(--at, 0ms) * var(--art-tempo));
     animation-fill-mode: both;
   }
   .ic-art:not([data-state="static"]) [data-motion="panel"] { animation-name: ic-panel; --dur: 950ms; }
@@ -273,11 +279,11 @@
   .ic-art:not([data-state="static"]) [data-motion="fade-slow"] { animation-name: ic-fade; --dur: 1600ms; }
   .ic-art:not([data-state="static"]) [data-motion="fade-ring"] { animation-name: ic-ring-in; --dur: 1400ms; }
   .ic-art:not([data-state="static"]) [data-motion="pop"] { animation-name: ic-pop; --dur: 460ms; animation-timing-function: var(--art-ease-pop); }
-  .ic-art:not([data-state="static"]) [data-motion="fill"] { animation-name: ic-fill; --dur: 760ms; animation-delay: var(--at); }
+  .ic-art:not([data-state="static"]) [data-motion="fill"] { animation-name: ic-fill; --dur: 760ms; }
   .ic-art:not([data-state="static"]) [data-motion="grow"] { animation-name: ic-grow; --dur: 620ms; }
-  .ic-art:not([data-state="static"]) [data-motion="draw"] path { animation: ic-draw 1000ms var(--art-ease) var(--at) both; }
-  .ic-art:not([data-state="static"]) [data-motion="draw"] .ic-node { animation: ic-pop 420ms var(--art-ease-pop) var(--at) both; }
-  .ic-art:not([data-state="static"]) [data-motion="draw"] .ic-node-b { animation-delay: calc(var(--at) + 900ms); }
+  .ic-art:not([data-state="static"]) [data-motion="draw"] path { animation: ic-draw calc(1000ms * var(--art-dur)) var(--art-ease) calc(var(--at) * var(--art-tempo)) both; }
+  .ic-art:not([data-state="static"]) [data-motion="draw"] .ic-node { animation: ic-pop calc(420ms * var(--art-dur)) var(--art-ease-pop) calc(var(--at) * var(--art-tempo)) both; }
+  .ic-art:not([data-state="static"]) [data-motion="draw"] .ic-node-b { animation-delay: calc((var(--at) + 900ms) * var(--art-tempo)); }
   .ic-art:not([data-state="static"]) [data-motion="draw"] { animation: none; }
   .ic-art:not([data-state="static"]) [data-motion="draw-x"] { animation-name: ic-grow; --dur: 1300ms; }
   .ic-art:not([data-state="static"]) [data-motion="disc"] { animation-name: ic-disc; --dur: 800ms; animation-timing-function: var(--art-ease-pop); }

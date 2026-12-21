@@ -423,9 +423,9 @@ const resourceLinks = [
 ];
 const contactLink = ['Contact', '/contact-us/'];
 
-// Language switch: designed and wired, but only rendered once the Spanish pages exist (/es/…). A switch that leads
-// nowhere costs trust, and a link to a missing /es/ page would be crawled. Turn on with SITE_LANG_SWITCH=1.
-const LANG_SWITCH = process.env.SITE_LANG_SWITCH === '1' || process.env.SITE_ES === '1';
+// Language switch: rendered together with the Spanish pages (/es/…), so it never leads to a missing page.
+// SITE_ES=0 turns both off (English-only build); SITE_LANG_SWITCH=1 forces the switch on.
+const LANG_SWITCH = process.env.SITE_LANG_SWITCH === '1' || process.env.SITE_ES !== '0';
 const langs = [['en', 'EN', 'English'], ['es', 'ES', 'Español']];
 // The same page in the other language (scripts/i18n/routes.mjs); pages without a pair go to that language's home.
 const langHref = (code, current) => pathIn(code, current);
@@ -1326,10 +1326,9 @@ const pages = {
 };
 
 // ---------- Spanish pages (/es/) ----------
-// Behind SITE_ES=1 until every Spanish page is translated and reviewed (docs/espanol/). With the flag off the build
-// is byte-for-byte the English site. Each Spanish page is rendered with the same components as its English pair and
+// Published 21-dic-2026 and built by default. SITE_ES=0 gives the English-only site (rollback without a revert). Each Spanish page is rendered with the same components as its English pair and
 // its Spanish content, then toSpanish() translates the shared interface and points links at /es/ (i18n/localize.mjs).
-const SITE_ES = process.env.SITE_ES === '1';
+const SITE_ES = process.env.SITE_ES !== '0';
 const stagesEs = ['Entender', 'Corregir', 'Resolver', 'Proteger', 'Crecer'];
 const stageTextEs = [
   'Revise sus metas, su contexto de crédito, su situación de deudas y la información relevante antes de decidir qué atender.',

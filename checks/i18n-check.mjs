@@ -1,5 +1,5 @@
-// check:i18n — the Spanish pages (dist/es/) against their English pairs. Run after a build with SITE_ES=1:
-//   SITE_ES=1 npm run build && node checks/i18n-check.mjs        (--list prints every English leftover)
+// check:i18n — the Spanish pages (dist/es/) against their English pairs. Run after a build (Spanish is on by default):
+//   npm run build && node checks/i18n-check.mjs        (--list prints every English leftover)
 // Fails on: a Spanish page without lang="es"; a canonical that is not the page itself; hreflang that is not
 // reciprocal or misses x-default; an internal link from /es/ to an English page that has a Spanish pair; English
 // words left in visible text or in alt / aria-label / title / meta descriptions.
@@ -38,7 +38,7 @@ const visibleText = (html) => {
 
 const problems = []; const leftovers = new Map();
 const pages = existsSync(join(DIST, 'es')) ? walk(join(DIST, 'es')) : [];
-if (!pages.length) problems.push('No Spanish pages in dist/es/ (build with SITE_ES=1).');
+if (!pages.length) problems.push('No Spanish pages in dist/es/ (SITE_ES=0 build?).');
 for (const file of pages) {
   const url = `/${file.slice(DIST.length).replace(/index\.html$/, '')}`;
   const html = readFileSync(file, 'utf8');

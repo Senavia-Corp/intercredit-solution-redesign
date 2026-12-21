@@ -15,7 +15,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
   '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4', '.webm': 'video/webm', '.xml': 'application/xml', '.txt': 'text/plain', '.vtt': 'text/vtt' };
 
 const ALLOWED_KEYS = new Set(['event', 'page_type', 'language', 'site_env', 'cta_location', 'navigation_location', 'link_path',
-  'menu_name', 'faq_id', 'video_type', 'analytics_consent', 'gtm.start']);
+  'menu_name', 'faq_id', 'video_type', 'analytics_consent', 'a11y_feature', 'gtm.start']);
 const TOKEN = /^[a-z0-9_]{1,40}$/;
 
 const serveDist = async (route) => {
@@ -175,6 +175,83 @@ test('site events: names, parameters and no personal data', async () => {
   ]);
   assert.equal(refused[0], null);
   assert.deepEqual(refused[1], { event: 'phone_click' });
+  await context.close();
+});
+
+test('floating widgets: contact and accessibility events, settings kept on this device', async () => {
+  const { context, page } = await newPage({ viewport: { width: 1280, height: 900 } });
+  await page.goto(`${PROD}/about-us/`);
+  await settle(page);
+  await page.click('[data-consent-decline]');
+  await page.evaluate(() => document.addEventListener('click', (e) => { if (e.target.closest('a')) e.preventDefault(); }));
+  // Contact panel: opens from its launcher, three options, each measured with cta_location contact_widget.
+  await page.click('#contact-widget-toggle');
+  assert.equal(await page.isVisible('#contact-panel'), true);
+  assert.equal(await page.getAttribute('#contact-widget-toggle', 'aria-expanded'), 'true');
+  const options = page.locator('#contact-panel .fw-option');
+  assert.equal(await options.count(), 3);
+  assert.equal(await options.nth(0).getAttribute('href'), '/contact-us/#book-consultation');
+  assert.equal(await options.nth(1).getAttribute('href'), 'tel:+17862205838');
+  assert.match(await options.nth(2).getAttribute('href'), /^https:\/\/wa\.me\/\d{11}\?text=/);
+  assert.equal(await options.nth(2).getAttribute('target'), '_blank');
+  for (const i of [0, 1, 2]) {
+    if (!(await page.isVisible('#contact-panel'))) await page.click('#contact-widget-toggle');
+    await options.nth(i).click();
+    assert.equal(await page.isVisible('#contact-panel'), false, 'an option closes the panel');
+  }
+  // Escape closes and gives focus back to the launcher.
+  await page.click('#contact-widget-toggle');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.isVisible('#contact-panel'), false);
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'contact-widget-toggle');
+  // Accessibility panel: opening it closes the contact panel; settings apply at once and persist.
+  await page.click('#contact-widget-toggle');
+  await page.click('#a11y-widget-toggle');
+  assert.equal(await page.isVisible('#contact-panel'), false);
+  assert.equal(await page.isVisible('#a11y-panel'), true);
+  await page.click('[data-a11y-size="10"]');
+  await page.check('[data-a11y="contrast"]');
+  await page.check('[data-a11y="motion"]');
+  await page.uncheck('[data-a11y="contrast"]');
+  assert.equal(await page.evaluate(() => document.documentElement.style.fontSize), '110%');
+  assert.equal(await page.evaluate(() => document.documentElement.classList.contains('a11y-motion')), true);
+  let layer = await dl(page);
+  const got = (name) => layer.filter((e) => e && e.event === name);
+  assert.deepEqual(got('menu_open').map((e) => e.menu_name), ['contact_widget', 'contact_widget', 'contact_widget', 'contact_widget', 'contact_widget', 'accessibility_widget']);
+  assert.deepEqual(got('booking_cta_click'), [{ event: 'booking_cta_click', cta_location: 'contact_widget' }]);
+  assert.deepEqual(got('phone_click'), [{ event: 'phone_click', cta_location: 'contact_widget' }]);
+  assert.deepEqual(got('whatsapp_click'), [{ event: 'whatsapp_click', cta_location: 'contact_widget' }]);
+  assert.deepEqual(got('accessibility_change').map((e) => e.a11y_feature), ['text_size_110', 'high_contrast_on', 'reduce_motion_on', 'high_contrast_off']);
+  // Next page: applied in <head> before paint (no flash), and «Reduce motion» answers prefers-reduced-motion.
+  await page.goto(`${PROD}/`);
+  await settle(page);
+  assert.deepEqual(await page.evaluate(() => [document.documentElement.style.fontSize, document.documentElement.className.includes('a11y-motion'),
+    matchMedia('(prefers-reduced-motion: reduce)').matches, document.querySelector('#hero-background-video')?.paused ?? true]), ['110%', true, true, true]);
+  assert.equal(await page.isChecked('[data-a11y="motion"]', { force: true }), true);
+  await page.click('#a11y-widget-toggle');
+  await page.click('[data-a11y-reset]');
+  assert.equal(await page.evaluate(() => localStorage.getItem('ic_a11y_v1')), null);
+  assert.equal(await page.evaluate(() => document.documentElement.style.fontSize), '');
+  layer = await dl(page);
+  assert.deepEqual(got('accessibility_change').map((e) => e.a11y_feature), ['reset']);
+  // Phones: no floating launchers; the bottom bar carries call, WhatsApp, booking and accessibility.
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await page.isVisible('#contact-widget-toggle'), false);
+  assert.equal(await page.isVisible('#a11y-widget-toggle'), false);
+  for (const sel of ['.site-bar-call[href^="tel:"]', '.site-bar-wa', '.site-bar-book', '#a11y-bar-toggle']) {
+    const box = await page.locator(`[data-site-bar] ${sel}`).boundingBox();
+    assert.ok(box && box.width >= 44 && box.height >= 44, `${sel} visible, ≥44 px`);
+  }
+  await page.click('[data-site-bar] .site-bar-wa');
+  await page.click('#a11y-bar-toggle');
+  assert.equal(await page.isVisible('#a11y-panel'), true);
+  assert.equal(await page.isVisible('[data-fw-backdrop]'), true);
+  await page.mouse.click(195, 40);
+  assert.equal(await page.isVisible('#a11y-panel'), false, 'the backdrop closes the sheet');
+  layer = await dl(page);
+  assert.deepEqual(got('whatsapp_click'), [{ event: 'whatsapp_click', cta_location: 'mobile_bar' }]);
+  assert.equal(got('menu_open').at(-1).menu_name, 'accessibility_widget');
   await context.close();
 });
 

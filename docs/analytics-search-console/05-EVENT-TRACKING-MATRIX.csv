@@ -2,13 +2,15 @@ event_name_ga4,source,trigger,parameters,key_event,status,notes
 page_view,Google tag,Init | All Pages | Production,page_type;language,no,PASS (preparado),send_page_view del Google tag; sin consentimiento no se carga GTM
 booking_cta_click,analytics.js,clic en enlace a #book-consultation,cta_location,no,PASS (e2e),
 phone_click,analytics.js,clic en tel:,cta_location,no,PASS (e2e),
+whatsapp_click,analytics.js,clic en wa.me (widget de contacto o barra móvil),cta_location,no,PASS (e2e),GTM: CE | Contact
 email_click,analytics.js,clic en mailto:,cta_location,no,PASS (e2e),
 contact_cta_click,analytics.js,clic en /contact-us/,cta_location,no,PASS (e2e),
 navigation_click,analytics.js,clic interno en header/menús/footer,navigation_location;link_path,no,PASS (e2e),link_path sin query ni hash
-menu_open,analytics.js,aria-expanded=true en menú móvil o de servicios,menu_name,no,PASS (e2e),
+menu_open,analytics.js,aria-expanded=true en menú móvil/servicios o en los widgets de contacto y accesibilidad,menu_name,no,PASS (e2e),contact_widget; accessibility_widget
 faq_expand,analytics.js,el usuario abre una FAQ,faq_id,no,PASS (e2e),
 review_link_click,analytics.js,clic a reseñas,cta_location,no,PASS (código),sin prueba e2e propia
 media_video_start,analytics.js,clic en vídeo YouTube lite,video_type,no,PASS (código),sin prueba e2e propia
+accessibility_change,widgets.js,cambio en el panel de accesibilidad,a11y_feature,no,PASS (e2e),GTM: CE | Engagement; registrar a11y_feature como dimensión
 consent_update,analytics.js,acepta o rechaza,analytics_consent,no,PASS (e2e),no se envía a GA4 (solo Vista previa)
 booking_open,widget booking_widget_opened,CE | Booking widget,booking_duration;cta_location,no,PENDING,requiere motor en producción
 booking_start,widget booking_started,CE | Booking widget,booking_duration,no,PENDING,

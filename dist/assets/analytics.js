@@ -23,6 +23,7 @@
   const ALLOWED = {
     booking_cta_click: ['cta_location'],
     phone_click: ['cta_location'],
+    whatsapp_click: ['cta_location'],
     email_click: ['cta_location'],
     contact_cta_click: ['cta_location'],
     navigation_click: ['navigation_location', 'link_path'],
@@ -31,6 +32,7 @@
     review_link_click: ['cta_location'],
     media_video_start: ['video_type'],
     consent_update: ['analytics_consent'],
+    accessibility_change: ['a11y_feature'],
   };
   const TOKEN = /^[a-z0-9_]{1,40}$/;
   const PATH = /^\/[a-z0-9\-/]{0,80}$/;
@@ -89,6 +91,7 @@
   // ---------- Where on the page a click happened (a fixed vocabulary, never page text) ----------
   const locationOf = (el) => {
     if (el.closest('[data-site-bar]')) return 'mobile_bar';
+    if (el.closest('[data-contact-widget]')) return 'contact_widget';
     if (el.closest('#mobile-navigation')) return 'mobile_menu';
     if (el.closest('#solutions-dropdown')) return 'services_menu';
     if (el.closest('header')) return 'header';
@@ -119,6 +122,7 @@
     const where = locationOf(link);
     if (href.startsWith('tel:')) return trackEvent('phone_click', { cta_location: where });
     if (href.startsWith('mailto:')) return trackEvent('email_click', { cta_location: where });
+    if (/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(href)) return trackEvent('whatsapp_click', { cta_location: where });
     if (href.endsWith('#book-consultation')) return trackEvent('booking_cta_click', { cta_location: where });
     let url;
     try { url = new URL(href, location.href); } catch { return; }
@@ -134,8 +138,10 @@
     }
   }, { capture: true });
 
-  // Menus: one event when a menu goes from closed to open (aria-expanded flips to true).
-  [['mobile-menu-toggle', 'mobile_menu'], ['solutions-toggle', 'services_menu']].forEach(([id, name]) => {
+  // Menus and the floating panels (widgets.js): one event when one goes from closed to open (aria-expanded flips to
+  // true). The phone bar's accessibility button and the desktop launcher open the same panel; only the pressed one flips.
+  [['mobile-menu-toggle', 'mobile_menu'], ['solutions-toggle', 'services_menu'], ['contact-widget-toggle', 'contact_widget'],
+    ['a11y-widget-toggle', 'accessibility_widget'], ['a11y-bar-toggle', 'accessibility_widget']].forEach(([id, name]) => {
     const toggle = document.getElementById(id);
     if (!toggle) return;
     let open = toggle.getAttribute('aria-expanded') === 'true';

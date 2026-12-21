@@ -28,6 +28,7 @@ const NAVLOC = dlv('navigation_location', '03');
 const LINKPATH = dlv('link_path', '03');
 const MENU = dlv('menu_name', '03');
 const FAQ = dlv('faq_id', '06');
+const A11Y = dlv('a11y_feature', '06');
 const VIDEO = dlv('video_type', '07');
 const ETYPE = dlv('event_type', '05');
 const lookup = (name, f, input, pairs) => v(name, f, {
@@ -50,9 +51,9 @@ const ce = (name, f, regex) => trig(name, f, {
   type: 'CUSTOM_EVENT', customEventFilter: [{ type: 'MATCH_REGEX', parameter: [t('arg0', '{{_event}}'), t('arg1', regex)] }], filter: prodFilter,
 });
 const INIT = trig('Init | All Pages | Production', '01', { type: 'INIT', filter: prodFilter });
-const T_CONTACT = ce('CE | Contact', '04', '^(phone_click|email_click|contact_cta_click|booking_cta_click)$');
+const T_CONTACT = ce('CE | Contact', '04', '^(phone_click|whatsapp_click|email_click|contact_cta_click|booking_cta_click)$');
 const T_NAV = ce('CE | Navigation', '03', '^(navigation_click|menu_open)$');
-const T_ENG = ce('CE | Engagement', '06', '^(faq_expand|review_link_click)$');
+const T_ENG = ce('CE | Engagement', '06', '^(faq_expand|review_link_click|accessibility_change)$');
 const T_MEDIA = ce('CE | Media', '07', '^media_video_start$');
 const T_BOOK = ce('CE | Booking widget', '05', '^(booking_widget_opened|booking_started|booking_date_selected|booking_time_selected|generate_lead|booking_completed)$');
 const T_CONSENT = ce('CE | Consent update', '02', '^consent_update$');
@@ -71,7 +72,7 @@ tag('Google tag | GA4 | Production', '01', { type: 'googtag', parameter: [t('tag
 ].map(([k, val]) => ({ type: 'MAP', map: [t('parameter', k), t('parameterValue', val)] })) }] }, INIT);
 ga4Event('GA4 | Event | Contact', '04', '{{Event}}', [['cta_location', CTA], ['page_type', P.page_type], ['language', P.language]], T_CONTACT);
 ga4Event('GA4 | Event | Navigation', '03', '{{Event}}', [['navigation_location', NAVLOC], ['link_path', LINKPATH], ['menu_name', MENU], ['page_type', P.page_type]], T_NAV);
-ga4Event('GA4 | Event | Engagement', '06', '{{Event}}', [['faq_id', FAQ], ['cta_location', CTA], ['page_type', P.page_type]], T_ENG);
+ga4Event('GA4 | Event | Engagement', '06', '{{Event}}', [['faq_id', FAQ], ['cta_location', CTA], ['a11y_feature', A11Y], ['page_type', P.page_type]], T_ENG);
 ga4Event('GA4 | Event | Video', '07', '{{Event}}', [['video_type', VIDEO], ['page_type', P.page_type]], T_MEDIA);
 ga4Event('GA4 | Event | Booking', '05', BOOKING_NAME, [['booking_duration', DURATION], ['page_type', P.page_type], ['language', P.language]], T_BOOK);
 // Consent changes are kept in the dataLayer for GTM Preview only: no GA4 tag fires on them (an event sent at the moment

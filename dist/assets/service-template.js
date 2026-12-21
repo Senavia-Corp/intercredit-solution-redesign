@@ -5,6 +5,7 @@
   const groups = document.querySelectorAll('[data-st-motion]');
   if (!groups.length || !('IntersectionObserver' in window)) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (document.documentElement.hasAttribute('data-motion-off') || /[?&]motion=off(&|$)/.test(location.search)) return;
   const observer = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;

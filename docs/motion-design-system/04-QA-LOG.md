@@ -37,3 +37,19 @@ No verificado: Safari, Firefox, Edge, dispositivos reales, lector de pantalla, z
 No verificado: Safari, Firefox, dispositivos reales, lector de pantalla, producción. Terceros (YouTube, UserWay, OnceHub, GTM) bloqueados en el contenedor.
 
 Recomendación aparte: métricas de fuente de reserva (`size-adjust`) para quitar el salto de la fuente en el hero.
+
+## Gate 04 — plantilla de servicios y How it works (21-dic-2026, contenedor, Chromium)
+
+| Prueba | Resultado |
+|---|---|
+| `npm run check` | Verde |
+| `npm run e2e:motion` | 13/13 (nueva: migración y apagado de ilustraciones y escenas) |
+| `e2e:header` / `e2e:analytics` / `e2e:hiw` | 22 / 8 / 7 en verde |
+| Capturas de estado final, 12 rutas × 390 y 1440 | 24/24 idénticas a la Fase 3 bajo la barra superior (la cinta se mueve sola y cambia entre capturas) |
+| Huella de registro | Solo cambian Credit Repair, Fraud Alert y How it works; resto idéntico |
+| Registros | Servicios 10 (antes 15: el FAQ pasa a un bloque); HIW 1 (antes 9); 0 dentro de la ilustración o las escenas; 0 heredados |
+| `?motion=off` | 0 animaciones en ilustración y escenas, sin bucle ambiental |
+| Sin JS | Ilustraciones visibles con su composición final |
+| Lighthouse Credit Repair, 3 corridas (antes → después) | Móvil P 93 → 93, LCP 2555 → 2555 ms, CLS .01 → .01; escritorio P 100 → 100, LCP 568 → 565 ms. Accesibilidad 96–100 en ambos (oscila entre corridas igual que antes) |
+
+No verificado: Safari, Firefox, dispositivos reales, lector de pantalla, producción. YouTube bloqueado en el contenedor.

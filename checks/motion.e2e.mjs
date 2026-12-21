@@ -213,6 +213,22 @@ const tests = {
       await context.close();
     }
   },
+  '13 Service template and How it works: migrated, and the switch also stops artwork and scenes': async (browser) => {
+    const { context, page } = await newPage(browser, DESKTOP);
+    for (const route of ['/services/credit-repair/', '/how-it-works/']) {
+      await page.goto(BASE + route, { waitUntil: 'load' });
+      // Every reveal is declared: no legacy selector target, nothing inside the hero artwork or a scene.
+      const stray = await page.$$eval('.motion-pending, .motion-revealing', (els) => els.filter((el) => !el.matches('[data-reveal]:not([data-reveal=""])') || el.closest('.ic-art, [data-st-motion]')).length);
+      assert(stray === 0, route + ': ' + stray + ' undeclared or nested reveal targets');
+      await page.goto(BASE + route + '?motion=off', { waitUntil: 'load' });
+      await frames(page);
+      const running = await page.evaluate(() => document.getAnimations().filter((a) => a.effect?.target?.closest?.('.ic-art, [data-st-motion]')).length);
+      assert(running === 0, route + '?motion=off: ' + running + ' artwork or scene animations still running');
+      assert(await page.$$eval('[data-st-wait], .ic-art[data-ambient]', (els) => els.length) === 0, route + '?motion=off: scene waiting or ambient loop on');
+    }
+    assert(page.errors.length === 0, page.errors.join(' | '));
+    await context.close();
+  },
 };
 
 const wanted = (process.env.BROWSERS || 'chromium,firefox,webkit').split(',');

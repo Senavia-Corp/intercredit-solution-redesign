@@ -141,11 +141,11 @@ ${textLink('More media appearances', '/about-us/#media', true)}
 };
 
 // ---------- 06 Journey (stage navigator; the active stage comes from the catalogue) ----------
-// Stage photos: real photography only, no AI images (Sebastian, 21-dic). 01–03 are InterCredit's own
-// office photos, 04–05 Pexels. Illustrative: nobody shown is presented as a client. Sources in
-// docs/service-experience/README.md. The "-r2" suffix keeps caches from serving the earlier set.
+// Stage photos: no AI images (Sebastian, 21-dic). 01–03 are the stock photos Sebastian supplied for the
+// home page journey (journey-*.jpg), 04–05 Pexels. Illustrative: nobody shown is presented as a client.
+// Sources in docs/service-experience/README.md. The "-r3" suffix keeps caches from serving earlier sets.
 const STAGE_PHOTOS = ['understand', 'correct', 'resolve', 'protect', 'grow'];
-const STAGE_PHOTO_REV = 'r2';
+const STAGE_PHOTO_REV = 'r3';
 
 // The journey rail: each stage has a node; the segment after a node joins it to the next one. Segments
 // before the active stage are the travelled path (solid, drawn once on entry), the rest stay dashed.

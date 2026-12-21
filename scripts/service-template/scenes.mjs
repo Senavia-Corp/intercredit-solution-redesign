@@ -176,6 +176,36 @@ Object.assign(sceneConfigs, {
   },
 });
 
+Object.assign(sceneConfigs, {
+  'debts-negotiation': {
+    review: reviewScene({ label: 'A sample list of outstanding accounts is checked; two accounts are marked to discuss and the questions about them are noted.', doc: 'Outstanding Accounts',
+      rows: [{ icon: 'card', w: 62, state: 'flag', tag: 'Discuss' }, { icon: 'folder', w: 66, state: 'flag', tag: 'Discuss' }, { icon: 'accounts', w: 50, state: 'ok' }, { icon: 'calendar', w: 58, state: 'ok' }],
+      notes: { title: 'Questions', items: ['What is proposed?', 'Effect on credit?'] }, chip: { label: '2 accounts to discuss', icon: 'accounts' } }),
+    strategy: strategyScene({ label: 'Possible approaches branch out; each one is weighed with its terms and trade-offs, and one is chosen together.', hub: 'route', selected: 1,
+      options: [{ icon: 'calendar', label: 'Payment plan', w: 70 }, { icon: 'chat', label: 'Creditor conversation', w: 56 }, { icon: 'report', label: 'Terms review', w: 64 }],
+      chip: { label: 'Trade-offs explained', icon: 'check' } }),
+    guidance: guidanceScene({ label: 'A conversation turns into a list of next steps for each account, with the next update set.', plan: 'Account steps', chip: { label: 'Next update', icon: 'calendar' } }),
+  },
+  'corporate-credit-counseling': {
+    review: reviewScene({ label: 'A sample business credit profile is checked; vendor accounts and a business card are marked to review.', doc: 'Business Profile',
+      rows: [{ icon: 'building', w: 58, state: 'ok' }, { icon: 'folder', w: 66, state: 'flag', tag: 'Review' }, { icon: 'card', w: 54, state: 'flag', tag: 'Review' }, { icon: 'calendar', w: 60, state: 'ok' }],
+      notes: { title: 'Questions', items: ['Who reports this?', 'Vendor terms?'] }, chip: { label: 'Business scope first', icon: 'building' } }),
+    strategy: strategyScene({ label: 'Options for the company branch out: reporting review, balance organization and vendor terms; one is chosen together.', hub: 'building', selected: 0,
+      options: [{ icon: 'report', label: 'Reporting review', w: 70 }, { icon: 'folder', label: 'Balance plan', w: 56 }, { icon: 'chat', label: 'Vendor terms', w: 64 }],
+      chip: { label: 'Scope confirmed first', icon: 'check' } }),
+    guidance: guidanceScene({ label: 'A conversation turns into the company\'s agreed next steps, with a follow-up meeting set.', plan: 'Company steps', chip: { label: 'Next meeting', icon: 'calendar' } }),
+  },
+  'establishing-credit-for-foreign-investors': {
+    review: reviewScene({ label: 'A sample starting plan is checked; U.S. credit history and documentation questions are marked to review.', doc: 'Starting Point',
+      rows: [{ icon: 'globe', w: 58, state: 'ok' }, { icon: 'history', w: 64, state: 'flag', tag: 'New' }, { icon: 'folder', w: 54, state: 'flag', tag: 'Review' }, { icon: 'calendar', w: 60, state: 'ok' }],
+      notes: { title: 'Questions', items: ['How credit works?', 'What is requested?'] }, chip: { label: 'New to U.S. credit', icon: 'globe' } }),
+    strategy: strategyScene({ label: 'First steps branch out: learning the credit system, documentation questions and first credit steps; one is chosen together.', hub: 'globe', selected: 2,
+      options: [{ icon: 'insight', label: 'Credit system basics', w: 70 }, { icon: 'folder', label: 'Documentation', w: 56 }, { icon: 'card', label: 'First credit steps', w: 64 }],
+      chip: { label: 'Institutions decide approval', icon: 'check' } }),
+    guidance: guidanceScene({ label: 'A conversation turns into a short starting plan: two steps done and the next one pending.', plan: 'Your starting plan', chip: { label: 'Next check-in', icon: 'calendar' } }),
+  },
+});
+
 export const hasScenes = (slug) => Boolean(sceneConfigs[slug]);
 
 export const processScene = (slug, key, offset = 0) => {

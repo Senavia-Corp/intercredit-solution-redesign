@@ -91,6 +91,6 @@ export default {
     eyebrow: 'Your next step',
     title: 'Understand the next step for your concern.',
     body: 'Book a consultation to talk through the activity you noticed and the protective options that may apply.',
-    photo: { file: 'photo-1653', alt: 'Two InterCredit team members checking documents together' },
+    photo: { file: 'photo-1657', alt: 'InterCredit team members working at the front desk of the Miami office' },
   },
 };

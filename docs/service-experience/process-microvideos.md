@@ -66,4 +66,5 @@ países), `stack` (documentos que se ordenan), `timeline` (hitos que avanzan).
 - Lote 1 (Credit Monitoring & Report, Update Personal Information, Fraud Alert System): implementado el 20-dic con las
   fábricas `reviewScene`, `strategyScene` y `guidanceScene` de `scenes.mjs`, adaptando las ideas de la tabla a los
   componentes existentes (`doc`, `lens`, `options`, `cursor`, `plan`, `chip`).
-- Lotes 2 y 3: pendientes.
+- Lote 2 (Debt Negotiation, Corporate Credit Counseling, Foreign Investors): implementado el 21-dic con las mismas fábricas.
+- Lote 3: pendiente (revisión legal).

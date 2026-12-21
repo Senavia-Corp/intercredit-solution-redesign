@@ -5,6 +5,7 @@
 // guide, video labelled «In Spanish».
 import { readFileSync } from 'node:fs';
 import { artworks, serviceHeroArtwork, decorativeIcon } from './service-artwork.mjs';
+import { icon3d } from './icons-3d.mjs';
 
 const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const ARROW = '<svg class="ic-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
@@ -80,7 +81,8 @@ const goals = [
   ['04', 'Build Credit in the U.S.', 'Navigate the U.S. credit system with guidance designed for international investors and people establishing a U.S. credit profile.', 'establishing-credit-for-foreign-investors',
     [['Establishing Credit for Foreign Investors', 'establishing-credit-for-foreign-investors']]],
 ];
-const iconFile = (slug) => (slug === 'debts-negotiation' ? 'debts-negotiation' : slug);
+// Category keys of the 3D icons, in the order of `goals` (same ids as the home chapters).
+const GOAL_ICONS_3D = ['improve-my-credit', 'resolve-my-debt', 'protect-and-understand', 'build-credit-in-the-us'];
 const startingPoint = `<section class="hiw-section bg-porcelain-50" id="starting-point" aria-labelledby="sp-title">
 <div class="hiw-wrap">
 <div class="hiw-intro hiw-intro-row">
@@ -90,9 +92,9 @@ const startingPoint = `<section class="hiw-section bg-porcelain-50" id="starting
 <a class="hiw-textlink" href="#book-consultation">Not sure? That's what the consultation is for ${ico('arrow')}</a>
 </div>
 <ol class="hiw-goals">
-${goals.map(([n, name, blurb, icon, list]) => `<li class="hiw-goal">
+${goals.map(([n, name, blurb, , list], i) => `<li class="hiw-goal">
 <details class="hiw-goal-d" open>
-<summary class="hiw-goal-head"><span class="hiw-goal-n" aria-hidden="true">${n}</span><span class="hiw-goal-icon" aria-hidden="true"><span class="svc-icon" style="--icon:url('/assets/icons/${iconFile(icon)}.svg')"></span></span><h3 class="hiw-goal-title">${esc(name)}</h3><span class="hiw-goal-chev" aria-hidden="true">${ico('arrow')}</span></summary>
+<summary class="hiw-goal-head"><span class="hiw-goal-n" aria-hidden="true">${n}</span><span class="hiw-goal-icon hiw-goal-icon-3d" aria-hidden="true">${icon3d(GOAL_ICONS_3D[i])}</span><h3 class="hiw-goal-title">${esc(name)}</h3><span class="hiw-goal-chev" aria-hidden="true">${ico('arrow')}</span></summary>
 <div class="hiw-goal-body"><p>${esc(blurb)}</p>
 <ul class="hiw-goal-links">${list.map(([label, slug]) => `<li><a href="/services/${slug}/">${esc(label)}${ico('arrow')}</a></li>`).join('')}</ul></div>
 </details>

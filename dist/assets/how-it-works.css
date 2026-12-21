@@ -58,6 +58,9 @@
 .hiw-goal-n { font-size: 1.5rem; font-weight: 800; color: #C9D3D6; font-variant-numeric: tabular-nums; transition: color .3s; }
 .hiw-goal:hover .hiw-goal-n { color: var(--teal2); }
 .hiw-goal-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #fff; border: 1px solid var(--line); color: var(--teal); font-size: 22px; }
+.hiw-goal-icon-3d { width: 64px; height: 64px; margin: -10px 0; border: 0; border-radius: 0; background: none; }
+.hiw-goal-icon-3d img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 8px rgba(16, 52, 49, .16)); }
+@media (max-width: 520px) { .hiw-goal-icon-3d { width: 56px; height: 56px; margin: -8px 0; } }
 .hiw-goal-title { font-size: 1.15rem; font-weight: 800; color: var(--ink); }
 .hiw-goal-chev { color: var(--muted); transition: transform .25s; font-size: 18px; }
 .hiw-goal-d[open] .hiw-goal-chev { transform: rotate(90deg); }

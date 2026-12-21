@@ -6,6 +6,7 @@ import { dirname } from 'node:path';
 import { artworks, decorativeIcon, serviceHeroArtwork } from './service-artwork.mjs';
 import { serviceContent, renderMasterService } from './service-template/index.mjs';
 import { howItWorksBody, howItWorksFaqs, howItWorksHero } from './how-it-works.mjs';
+import { ICONS_3D, icon3d } from './icons-3d.mjs';
 
 const PHONE = '(786) 220-5838';
 const PHONE_HREF = 'tel:+17862205838';
@@ -34,7 +35,9 @@ const icon = (name, classes = '') => `<span aria-hidden="true" class="material-s
 const arrow = icon('arrow_forward', 'icon-nudge text-[16px]');
 // Service pictogram (the client's own icon set), coloured by CSS; see .svc-icon.
 const svcIcon = (slug, classes = '') => `<span aria-hidden="true" class="svc-icon ${classes}" style="--icon:url('/assets/icons/${slug === 'debts-negotiation' ? 'debts-negotiation' : slug}.svg')"></span>`;
-const svcTile = (slug) => `<span class="service-icon" aria-hidden="true">${svcIcon(slug)}</span>`;
+const svcTile = (slug) => (ICONS_3D.has(slug)
+  ? `<span class="service-icon service-icon-3d" aria-hidden="true">${icon3d(slug)}</span>`
+  : `<span class="service-icon" aria-hidden="true">${svcIcon(slug)}</span>`);
 
 // ---------- Content ----------
 

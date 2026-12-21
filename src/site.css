@@ -260,13 +260,16 @@
     }
     .service-title {display:flex;align-items:center;gap:16px;min-width:0;}
     .service-icon {display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:14px;background:#F4F9FA;border:1px solid rgba(32,180,229,.22);font-size:26px;}
+    /* 3D clay icon (scripts/icons-3d.mjs): no tile, the render carries its own depth. */
+    .service-icon-3d {flex:0 0 64px;width:64px;height:64px;margin:-6px 0 -4px -6px;border:0;border-radius:0;background:none;}
+    .service-icon-3d img {display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 8px rgba(16,52,49,.16));}
     /* InterCredit's own service pictograms, drawn as a mask so each surface picks the colour:
        brand gradient on light surfaces, white on dark ones. Size follows font-size. */
     .svc-icon {display:inline-block;flex:none;width:1em;height:1em;background:var(--ic-grad-primary);-webkit-mask:var(--icon) center / contain no-repeat;mask:var(--icon) center / contain no-repeat;}
     .svc-icon-light {background:#fff;}
     #solutions-architecture .service-title + span {flex-shrink:0;white-space:nowrap;}
     #solutions-architecture .p-6 > .flex:first-child {gap:16px;}
-    @media(max-width:520px) {#solutions-architecture .p-6 > .flex:first-child{flex-wrap:wrap}.service-title{gap:12px}.service-icon{flex-basis:44px;width:44px;height:44px;border-radius:12px;font-size:24px}}
+    @media(max-width:520px) {#solutions-architecture .p-6 > .flex:first-child{flex-wrap:wrap}.service-title{gap:12px}.service-icon{flex-basis:44px;width:44px;height:44px;border-radius:12px;font-size:24px}.service-icon-3d{flex-basis:56px;width:56px;height:56px;border-radius:0}}
     /* ── 08 Authority proof — «Branded Editorial Authority» (docs/authority-section-redesign) ─────────────────────
        Everything here is scoped to #authority-proof. Kept class hooks used by motion.js: .authority-media,
        .authority-evidence > div, .authority-icon; [data-reveal] on the photo. Background layers are decorative. */

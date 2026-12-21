@@ -53,3 +53,16 @@ Recomendación aparte: métricas de fuente de reserva (`size-adjust`) para quita
 | Lighthouse Credit Repair, 3 corridas (antes → después) | Móvil P 93 → 93, LCP 2555 → 2555 ms, CLS .01 → .01; escritorio P 100 → 100, LCP 568 → 565 ms. Accesibilidad 96–100 en ambos (oscila entre corridas igual que antes) |
 
 No verificado: Safari, Firefox, dispositivos reales, lector de pantalla, producción. YouTube bloqueado en el contenedor.
+
+## Gate 05 — Services, About, Reviews, Contact (21-dic-2026, contenedor, Chromium)
+
+| Prueba | Resultado |
+|---|---|
+| `npm run check` | Verde |
+| `e2e:motion` / `e2e:header` / `e2e:analytics` / `e2e:hiw` | 13/13 · 22 · 8 · 7 en verde |
+| Capturas de estado final, 12 rutas × 390 y 1440 | 24/24 idénticas bajo la barra superior |
+| Huella | Portada, legales, `/booking/manage/` y 404 sin cambios |
+| Registros (escritorio, antes → después) | Services 25 → 25; About 47 → 45; Reviews 11 → 17; Contact 18 → 13 (FAQ en un bloque). H1 ya no se anima en ninguna de las cuatro |
+| Lighthouse móvil, 2 corridas (antes → después) | About P 97–98 → 98, LCP 1957 → 1954 ms, CLS .001–.05 → .019; Contact P 94–95 → 94–96, LCP 2478–2629 → 2403–2559 ms, CLS .054–.07 → .055. Accesibilidad 100 |
+
+No verificado: Safari, Firefox, dispositivos reales, lector de pantalla, producción.

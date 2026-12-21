@@ -4,12 +4,12 @@ Léase primero. Mantener al día al cerrar cada fase o gate.
 
 | Campo | Valor |
 |---|---|
-| Fase actual | **Fase 4 terminada, en el Gate 04** (esperando aprobación de Sebastian antes de la Fase 5: Services, About, Reviews, Contact) |
+| Fase actual | **Fase 5 terminada.** Sebastian pidió publicar al terminarla, junto con el hero nuevo (PR 17): 16 → 17 → deploy |
 | Base | `main` a7d53a1 (21-dic-2026) |
 | Rama de trabajo | `claude/project-thread-7tl9xb` → PR #16 borrador hacia `main` (solo preview; sin merge ni deploy) |
 | Reporte de la Fase 1 | Claude Doc «Sistema de animaciones premium: Fase 1, auditoría y plan» |
-| Páginas aprobadas | Portada (21-dic). Servicios y How it works en revisión |
-| Próxima acción autorizada | Ninguna. Esperar el OK del Gate 04 |
+| Páginas aprobadas | Portada, servicios y How it works (21-dic). Fase 5 autorizada para publicar |
+| Próxima acción autorizada | Publicar 16 y 17 cuando el 17 esté en verde |
 
 ## Gates
 
@@ -18,8 +18,8 @@ Léase primero. Mantener al día al cerrar cada fase o gate.
 | 01 | Auditoría y plan | Aprobado el 21-dic (opción «como se propone») |
 | 02 | Sistema base (este directorio, `motion.js`, `motion.css`, pruebas) | Aprobado el 21-dic («Ok sigue») |
 | 03 | Portada `/` | Aprobado el 21-dic; subido en el PR #16 |
-| 04 | Plantilla de servicios (9 rutas) + How it works: solo tokens y visibilidad sin JS | **Pendiente** |
-| 05 | Services, About, Reviews, Contact (una a una) | No iniciado |
+| 04 | Plantilla de servicios (9 rutas) + How it works: solo tokens y visibilidad sin JS | Aprobado el 21-dic |
+| 05 | Services, About, Reviews, Contact (una a una) | Hecho; publicación autorizada |
 | 06 | Auditoría final y GO / NO-GO | No iniciado |
 
 Excluidas: `/privacy-policy/`, `/terms-and-conditions/`, `/booking/manage/`, `/404.html`.
@@ -50,3 +50,8 @@ Excluidas: `/privacy-policy/`, `/terms-and-conditions/`, `/booking/manage/`, `/4
 - `dist/assets/artwork.css`, `service-template.css`: `--art-ease` y `--st-ease` leen `--motion-ease` (mismo valor). El interruptor global también deja la ilustración y las escenas en su composición final.
 - `dist/assets/artwork.js`, `service-template.js`: con el interruptor, sin bucle ambiental ni espera de escenas.
 - `checks/motion.e2e.mjs`: prueba 13.
+
+## Archivos de la Fase 5
+
+- `scripts/build-pages.mjs`: `reveal()` añade una variante al primer tag de un fragmento; `hero({ motion: true })` solo en Services, About, Reviews y Contact (H1, migas y botones quietos); `sectionIntro` y los encabezados propios (FAQ, liderazgo, «Experience you can see») en secuencia; tarjetas y galerías en grupos; fotos y vídeos `fade`; FAQ un bloque.
+- Legales, `/booking/manage/` y 404 siguen con el modo heredado (excluidas).

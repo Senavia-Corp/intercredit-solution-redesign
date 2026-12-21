@@ -39,9 +39,16 @@ Sin coreografía nueva: se anima lo mismo que antes, ahora declarado y con los t
 
 El interruptor global (`?motion=off`, `<html data-motion-off>`) ahora también detiene la ilustración, el bucle ambiental y las escenas.
 
-## Services, About, Reviews, Contact
+## Services, About, Reviews, Contact (Fase 5, implementado el 21-dic)
 
-Migrar el `data-reveal` vacío a variantes (`editorial` en intros, `media` en fotos, grupos en listas). About: reducir los 43 objetos.
+| Bloque | Antes (heredado) | Ahora |
+|---|---|---|
+| Hero | Migas, etiqueta, **H1**, texto, botones, insignia y foto en cascada 0–400 ms | Etiqueta, texto e insignia `subtle` en secuencia; foto `fade`; H1, migas y botones quietos |
+| Intros de sección | `up` 0/80/160 | Secuencia `subtle` / `editorial` / `rise` (como la portada) |
+| Tarjetas, equipo, galerías, historias | `up` con retraso global que se arrastraba entre secciones | Grupos `rise` por fila |
+| Fotos, mapa, vídeos | `up` | `fade` |
+| FAQ (Contact) | 5 tarjetas en cascada | Un bloque `fade` |
+| Reservas (Contact) | Estático | Estático |
 
 ## Excluidas
 

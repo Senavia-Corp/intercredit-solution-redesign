@@ -4,9 +4,14 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { artworks, decorativeIcon, serviceHeroArtwork } from './service-artwork.mjs';
-import { serviceContent, renderMasterService } from './service-template/index.mjs';
+import { serviceContent, serviceContentEs, hasSpanish, renderMasterService } from './service-template/index.mjs';
 import { howItWorksBody, howItWorksFaqs, howItWorksHero } from './how-it-works.mjs';
 import { ICONS_3D, icon3d } from './icons-3d.mjs';
+import { pathIn, alternatesOf } from './i18n/routes.mjs';
+import { toSpanish } from './i18n/localize.mjs';
+import { HOME_ES } from './i18n/home-es.mjs';
+import { PAGES_ES } from './i18n/pages-es.mjs';
+import { CHAPTERS_ES } from './i18n/ui.mjs';
 
 const PHONE = '(786) 220-5838';
 const PHONE_HREF = 'tel:+17862205838';
@@ -418,20 +423,21 @@ const resourceLinks = [
 ];
 const contactLink = ['Contact', '/contact-us/'];
 
-// Language switch: designed and wired, but only rendered once the Spanish pages exist (/es/…). A switch that leads
-// nowhere costs trust, and a link to a missing /es/ page would be crawled. Turn on with SITE_LANG_SWITCH=1.
-const LANG_SWITCH = process.env.SITE_LANG_SWITCH === '1';
+// Language switch: rendered together with the Spanish pages (/es/…), so it never leads to a missing page.
+// SITE_ES=0 turns both off (English-only build); SITE_LANG_SWITCH=1 forces the switch on.
+const LANG_SWITCH = process.env.SITE_LANG_SWITCH === '1' || process.env.SITE_ES !== '0';
 const langs = [['en', 'EN', 'English'], ['es', 'ES', 'Español']];
-const langHref = (code, current) => (code === 'es' ? `/es${current}` : current);
+// The same page in the other language (scripts/i18n/routes.mjs); pages without a pair go to that language's home.
+const langHref = (code, current) => pathIn(code, current);
 const globe = '<svg aria-hidden="true" class="lang-globe" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg>';
-const langMenu = (current) => !LANG_SWITCH ? '' : `<div class="nav-dd lang-dd hidden lg:block" data-dd>
-<button type="button" class="lang-pill" id="lang-toggle" aria-expanded="false" aria-controls="lang-menu" aria-label="Change language / Cambiar idioma">${globe}<span>EN</span>${icon('expand_more', 'nav-dd-chevron text-[16px]')}</button>
+const langMenu = (current, lang = 'en') => !LANG_SWITCH ? '' : `<div class="nav-dd lang-dd hidden lg:block" data-dd>
+<button type="button" class="lang-pill" id="lang-toggle" aria-expanded="false" aria-controls="lang-menu" aria-label="Change language / Cambiar idioma">${globe}<span>${lang.toUpperCase()}</span>${icon('expand_more', 'nav-dd-chevron text-[16px]')}</button>
 <ul class="nav-dd-panel nav-dd-panel-end" id="lang-menu">
-${langs.map(([code, short, name]) => `<li><a class="nav-dd-link" href="${langHref(code, current)}" hreflang="${code}" lang="${code}"${code === 'en' ? ' aria-current="true"' : ''}><span class="lang-code">${short}</span><span>${name}</span>${code === 'en' ? icon('check', 'nav-dd-check text-[18px]') : ''}</a></li>`).join('\n')}
+${langs.map(([code, short, name]) => `<li><a class="nav-dd-link" href="${langHref(code, current)}" hreflang="${code}" lang="${code}"${code === lang ? ' aria-current="true"' : ''}><span class="lang-code">${short}</span><span>${name}</span>${code === lang ? icon('check', 'nav-dd-check text-[18px]') : ''}</a></li>`).join('\n')}
 </ul>
 </div>`;
-const langSegmented = (current) => !LANG_SWITCH ? '' : `<div class="mnav-lang" role="group" aria-label="Language / Idioma">
-${langs.map(([code, , name]) => `<a class="mnav-lang-opt" href="${langHref(code, current)}" hreflang="${code}" lang="${code}"${code === 'en' ? ' aria-current="true"' : ''}>${name}</a>`).join('')}
+const langSegmented = (current, lang = 'en') => !LANG_SWITCH ? '' : `<div class="mnav-lang" role="group" aria-label="Language / Idioma">
+${langs.map(([code, , name]) => `<a class="mnav-lang-opt" href="${langHref(code, current)}" hreflang="${code}" lang="${code}"${code === lang ? ' aria-current="true"' : ''}>${name}</a>`).join('')}
 </div>`;
 
 const navLink = (current) => ([label, href]) => `<a class="nav-item-link site-nav-link${href === current ? ' is-current' : ''}" href="${href}"${href === current ? ' aria-current="page"' : ''}>${label}</a>`;
@@ -513,7 +519,8 @@ ${tickerItems(current).map(item).join('\n')}
 </aside>`;
 };
 
-const header = (current) => `
+// `current` marks the active nav item; `path` is the page's own URL, which the language switch translates.
+const header = (current, path = current, lang = 'en') => `
 <a class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-btn focus:bg-white focus:px-4 focus:py-3 focus:font-bold focus:text-ink-950 focus:shadow-xl" href="#main-content">Skip to main content</a>
 ${utilityBar(current)}
 <header class="site-header" data-site-header>
@@ -536,7 +543,7 @@ ${navLink(current)(contactLink)}
 </nav>
 <div class="site-actions">
 <a class="site-phone hidden sm:inline-flex" href="${PHONE_HREF}">${icon('call', 'text-[16px] text-teal-600')}<span>${PHONE}</span></a>
-${langMenu(current)}
+${langMenu(path, lang)}
 <a class="site-cta brand-gradient-btn hidden sm:inline-flex" href="${bookHref(current)}">Book a Consultation</a>
 <button aria-controls="mobile-navigation" aria-expanded="false" aria-label="Open navigation menu" class="site-burger xl:hidden" id="mobile-menu-toggle" type="button">${icon('menu')}</button>
 </div>
@@ -570,7 +577,7 @@ ${resourceLinks.map(([label, href]) => `<li><a class="flex min-h-[44px] items-ce
 </details>
 <a class="mnav-link" href="${contactLink[1]}"${contactLink[1] === current ? ' aria-current="page"' : ''}>${contactLink[0]}</a>
 </div>
-${langSegmented(current)}
+${langSegmented(path, lang)}
 <p class="mt-auto flex flex-wrap gap-x-6 pb-2 text-xs text-text-muted"><a class="inline-flex min-h-[44px] items-center hover:text-ink-950" href="/privacy-policy/">Privacy Policy</a><a class="inline-flex min-h-[44px] items-center hover:text-ink-950" href="/terms-and-conditions/">Terms &amp; Conditions</a></p>
 <div class="mnav-actions">
 <a class="flex min-h-[48px] items-center justify-center gap-2 rounded-btn border border-border-light bg-white text-sm font-bold text-ink-950" href="${PHONE_HREF}">${icon('call', 'text-[18px] text-teal-600')}<span>Call ${PHONE}</span></a>
@@ -692,7 +699,10 @@ ${BAR_A11Y}
 // is no consent, so nothing loads. Pages that carry a module (the manage page keeps a bearer token) get none of this.
 const SITE_ORIGIN = 'https://www.intercreditsolution.com';
 const GTM_ID = 'GTM-MPLLV5F6';
-const pageTypeOf = (path) => {
+const pageTypeOf = (file) => {
+  // A Spanish page reports the type of its English pair; the language goes in its own field.
+  const pair = alternatesOf(urlPathOf(file));
+  const path = pair ? fileOf(pair.en) : file;
   if (path === 'index.html') return 'home';
   if (path === '404.html') return 'not_found';
   if (path === 'services/index.html') return 'services_index';
@@ -701,6 +711,14 @@ const pageTypeOf = (path) => {
     'privacy-policy/index.html': 'legal', 'terms-and-conditions/index.html': 'legal' }[path] || 'other';
 };
 const urlPathOf = (path) => (path === 'index.html' ? '/' : `/${path.replace(/index\.html$/, '')}`);
+const fileOf = (url) => (url === '/' ? 'index.html' : `${url.slice(1)}index.html`);
+// hreflang: only pages whose pair was actually built announce it (both directions), plus x-default → English.
+const builtEs = () => new Set(Object.keys(esPages).map(urlPathOf));
+const alternateLinks = (url, tag) => {
+  const pair = alternatesOf(url);
+  if (!pair || !builtEs().has(pair.es)) return '';
+  return [['en', pair.en], ['es', pair.es], ['x-default', pair.en]].map(([lang, href]) => tag(lang, `${SITE_ORIGIN}${href}`)).join('');
+};
 const analyticsHead = (path) => `<script>
 window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
 (function(){var s=null;try{s=localStorage.getItem('ic_consent_v1')}catch(e){}
@@ -724,15 +742,18 @@ const CONSENT_BANNER = `<!-- consent:start -->
 const withAnalytics = (path, html) => {
   const indexable = !/<meta content="noindex[^"]*" name="robots"\/>/.test(html);
   const canonical = indexable ? `\n<link href="${SITE_ORIGIN}${urlPathOf(path)}" rel="canonical"/>\n<meta content="${SITE_ORIGIN}${urlPathOf(path)}" property="og:url"/>` : '';
-  let out = html.replace(/<script data-a11y-boot>.*?<\/script>\n/, '').replace(/\n<link href="https:\/\/www\.intercreditsolution\.com[^"]*" rel="canonical"\/>\n<meta content="[^"]*" property="og:url"\/>/, '');
+  let out = html.replace(/<script data-a11y-boot>.*?<\/script>\n/, '').replace(/\n<link href="[^"]*" hreflang="[^"]*" rel="alternate"\/>/g, '').replace(/\n<meta content="[a-z]{2}_US" property="og:locale(?::alternate)?"\/>/g, '').replace(/\n<link href="https:\/\/www\.intercreditsolution\.com[^"]*" rel="canonical"\/>\n<meta content="[^"]*" property="og:url"\/>/, '');
   out = out.replace(/<script>\nwindow\.dataLayer=[\s\S]*?<\/script>\n/, '').replace(/\n<!-- consent:start -->[\s\S]*?<!-- consent:end -->/, '')
     .replace(/\n<script src="\/assets\/analytics\.js[^"]*" defer><\/script>/, '');
-  out = out.replace(/(<meta content="width=device-width, initial-scale=1\.0" name="viewport"\/>)/, `$1${canonical}`);
+  const alternates = indexable ? alternateLinks(urlPathOf(path), (lang, href) => `\n<link href="${href}" hreflang="${lang}" rel="alternate"/>`) : '';
+  const locale = alternates ? `\n<meta content="${path.startsWith('es/') ? 'es_US' : 'en_US'}" property="og:locale"/>\n<meta content="${path.startsWith('es/') ? 'en_US' : 'es_US'}" property="og:locale:alternate"/>` : '';
+  out = out.replace(/(<meta content="width=device-width, initial-scale=1\.0" name="viewport"\/>)/, `$1${canonical}${alternates}${locale}`);
   // Module pages load no analytics, so their footer has no «Cookie settings» button to open a banner that is not there.
   if (out.includes('type="module"')) return out.replace(BAR_A11Y, '').replace(/<li><button [^>]*data-consent-open[^>]*>Cookie settings<\/button><\/li>/, '');
   out = out.replace(/(<meta charset="utf-8"\/>\n)/, `$1${analyticsHead(path)}\n${A11Y_BOOT}\n`);
   out = out.replace(/(<script src="\.?\/assets\/site\.js[^"]*" defer><\/script>)/, `$1\n<script src="/assets/analytics.js?v=${ASSET_VERSION}" defer></script>`);
-  return out.replace('</body>', `${CONSENT_BANNER}\n</body>`);
+  const banner = path.startsWith('es/') ? toSpanish(CONSENT_BANNER) : CONSENT_BANNER;
+  return out.replace('</body>', `${banner}\n</body>`);
 };
 
 // Cache-buster for site.css / site.js: browsers keep unversioned assets, so a returning visitor would run
@@ -744,8 +765,8 @@ const FONT_ICONS = '@@ICON_FONT@@';
 // `module`: a page script that is the only script after the shared ones: a module page loads NO third-party script
 // (no UserWay), because the manage page keeps a bearer token in memory. `callBar: 'phone-only'`: the sticky mobile
 // bar keeps the phone button and drops «Book Consultation» (the manage page already offers it where it applies).
-const page = ({ title, description, current = '', robots = '', module = '', callBar = '', head = '', body }) => `<!DOCTYPE html>
-<html class="scroll-smooth" lang="en"><head>
+const page = ({ title, description, current = '', path = current, lang = 'en', robots = '', module = '', callBar = '', head = '', body }) => `<!DOCTYPE html>
+<html class="scroll-smooth" lang="${lang}"><head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>${title}</title>
@@ -761,7 +782,7 @@ const page = ({ title, description, current = '', robots = '', module = '', call
 <script src="/assets/site.js?v=${ASSET_VERSION}" defer></script>${head}
 </head>
 <body class="bg-porcelain-50 font-sans text-text-primary antialiased selection:bg-teal-500 selection:text-white">
-${header(current)}
+${header(current, path, lang)}
 <main id="main-content">
 ${body}
 </main>
@@ -845,7 +866,7 @@ const servicePage = (service) => {
   const content = serviceContent(service.slug, { services, segments, artworkKeys: Object.keys(artworks) });
   if (content?.designVariant === 'master-v1') {
     const master = renderMasterService({ service, content, ui: templateUi(), assetVersion: ASSET_VERSION });
-    return page({ ...master, current: '/services/' });
+    return page({ ...master, current: '/services/', path: `/services/${service.slug}/` });
   }
   const chapter = chapters[service.chapter];
   const artwork = artworks[service.slug];
@@ -855,6 +876,7 @@ const servicePage = (service) => {
     title: `${esc(service.name)} — InterCredit Solution`,
     description: esc(`${service.intro} Personalized guidance from InterCredit Solution in Miami. Start with a consultation.`),
     current: '/services/',
+    path: `/services/${service.slug}/`,
     head: artwork ? `\n<link rel="stylesheet" href="/assets/artwork.css?v=${ASSET_VERSION}"/>\n<link rel="preload" as="image" href="${artwork.human.src}" imagesrcset="${artwork.human.srcset}" imagesizes="${artwork.human.sizes}" type="image/webp"/>\n<script src="/assets/artwork.js?v=${ASSET_VERSION}" defer></script>` : '',
     body: `${hero({
       trail: [['Home', '/'], ['Services', '/services/'], [esc(service.name)]],
@@ -1303,6 +1325,60 @@ const pages = {
   ...Object.fromEntries(services.map((service) => [`services/${service.slug}/index.html`, servicePage(service)])),
 };
 
+// ---------- Spanish pages (/es/) ----------
+// Published 21-dic-2026 and built by default. SITE_ES=0 gives the English-only site (rollback without a revert). Each Spanish page is rendered with the same components as its English pair and
+// its Spanish content, then toSpanish() translates the shared interface and points links at /es/ (i18n/localize.mjs).
+const SITE_ES = process.env.SITE_ES !== '0';
+const stagesEs = ['Entender', 'Corregir', 'Resolver', 'Proteger', 'Crecer'];
+const stageTextEs = [
+  'Revise sus metas, su contexto de crédito, su situación de deudas y la información relevante antes de decidir qué atender.',
+  'Identifique información de crédito inexacta, desactualizada o inconsistente que pueda necesitar revisión o actualización.',
+  'Explore opciones adecuadas para las deudas y cuentas en cobro que correspondan, incluida la negociación cuando aplique.',
+  'Use el monitoreo, el apoyo ante fraudes, la educación y mejores hábitos para reducir la incertidumbre sobre su perfil.',
+  'Forme un historial de crédito y hábitos financieros más sólidos que puedan apoyar sus metas y su financiamiento futuros.',
+];
+const esPages = {};
+let serviceIntrosEs = {};
+// Numbers from the reviews data, so the Spanish wording follows the live count and date.
+const MONTHS_ES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const monthYearEs = (isoDate) => { const d = new Date(`${isoDate}T12:00:00Z`); return `${MONTHS_ES[d.getUTCMonth()]} de ${d.getUTCFullYear()}`; };
+const reviewPhrasesEs = () => {
+  const rating = reviewsData.averageRating.toFixed(1); const total = reviewsData.totalReviews;
+  return {
+    ...Object.fromEntries(reviewsData.reviews.map((review) => [monthYear(review.date), monthYearEs(review.date)])),
+    ...Object.fromEntries(reviewsData.reviews.map((review) => [`${monthYear(review.date)} ·`, `${monthYearEs(review.date)} ·`])),
+    ...Object.fromEntries(reviewsData.reviews.map((review) => [`Read ${review.author}'s review on Google`, `Leer la reseña de ${review.author} en Google`])),
+    [`${total} reviews`]: `${total} reseñas`,
+    [`${total} Google reviews`]: `${total} reseñas en Google`,
+    [`Rated ${rating} out of 5 on Google, ${total} reviews`]: `Calificación de ${rating} de 5 en Google, ${total} reseñas`,
+    [`Rated ${rating} out of 5 on Google, ${total} reviews (opens Google)`]: `Calificación de ${rating} de 5 en Google, ${total} reseñas (abre Google)`,
+    [`${total} reviews on Google · as of ${asOf}`]: `${total} reseñas en Google · a ${monthYearEs(reviewsData.fetchedAt)}`,
+  };
+};
+// Google reviews stay as their authors wrote them: each text gets its own language, names are not translated.
+const markReviewsEs = (html) => html
+  .replace(/<p class="hiw-rev-name">/g, '<p class="hiw-rev-name" translate="no">')
+  .replace(/<blockquote class="(hiw-rev-text[^"]*)"><p>([\s\S]*?)<\/p><\/blockquote>/g, (match, cls, text) => `<blockquote class="${cls}" lang="${/[áéíóúñ¡¿]|(?<![\p{L}])(muy|gracias|servicio|excelente|equipo|que|los|las|una)(?![\p{L}])/iu.test(text) ? 'es' : 'en'}"><p>${text}</p></blockquote>`)
+  .replace(/<span lang="en">In Spanish<\/span>/g, '<span>En español</span>').replace(/<span lang="en">In English<\/span>/g, '<span>En inglés</span>')
+  .replace(/(data-filter="en" aria-pressed="[a-z]+">)English /, '$1Inglés ')
+  .replace(/<p class="truncate font-bold text-sm text-ink-950">/g, '<p class="truncate font-bold text-sm text-ink-950" translate="no">')
+  .replace(/<p class="text-sm text-text-secondary leading-relaxed line-clamp-6">([^<]*)<\/p>/g, (match, text) => `<p class="text-sm text-text-secondary leading-relaxed line-clamp-6" lang="${/[áéíóúñ¡¿]|(?<![\p{L}])(muy|gracias|servicio|excelente|equipo|que|los|las|una)(?![\p{L}])/iu.test(text) ? 'es' : 'en'}">${text}</p>`);
+if (SITE_ES) {
+  const esContext = { services, segments, artworkKeys: Object.keys(artworks) };
+  const contents = Object.fromEntries(services.filter((service) => hasSpanish(service.slug)).map((service) => [service.slug, serviceContentEs(service.slug, esContext)]));
+  const servicesEs = services.map((service) => (contents[service.slug] ? { ...service, name: contents[service.slug].hero.name, intro: contents[service.slug].hero.lead } : service));
+  const chaptersEs = chapters.map((chapter) => ({ ...chapter, ...CHAPTERS_ES[chapter.id] }));
+  const uiEs = { ...templateUi(), services: servicesEs, chapters: chaptersEs, stages: stagesEs, stageText: stageTextEs, chapterWord: 'Camino' };
+  for (const service of servicesEs.filter((item) => contents[item.slug])) {
+    const enPath = `/services/${service.slug}/`;
+    const esPath = pathIn('es', enPath);
+    const master = renderMasterService({ service, content: contents[service.slug], ui: uiEs, assetVersion: ASSET_VERSION });
+    esPages[`${esPath.slice(1)}index.html`] = toSpanish(markReviewsEs(page({ ...master, current: '/services/', path: enPath, lang: 'es' })), reviewPhrasesEs());
+  }
+  Object.assign(pages, esPages);
+  serviceIntrosEs = Object.fromEntries(services.filter((service) => contents[service.slug]).map((service) => [service.intro, contents[service.slug].hero.lead]));
+}
+
 // One icon font request for the whole site, limited to the icons actually used.
 const dist = new URL('../dist/', import.meta.url);
 const homePath = new URL('index.html', dist);
@@ -1326,6 +1402,19 @@ home = home.replace(/(\.\/assets\/site\.(?:css|js))(?:\?v=[a-z0-9]+)?"/g, `$1?v=
 home = home.replace(/<!-- booking:start -->[\s\S]*?<!-- booking:end -->/, () => `<!-- booking:start -->\n${bookingSection()}\n<!-- booking:end -->`);
 home = home.replace(/<!-- reviews:start -->[\s\S]*?<!-- reviews:end -->/, () => `<!-- reviews:start -->\n${reviewsComponent({ summary: false, reveal: 'fade' })}\n<!-- reviews:end -->`);
 home = home.replace(/<!-- reviews-summary:start -->[\s\S]*?<!-- reviews-summary:end -->/, () => `<!-- reviews-summary:start -->\n${reviewsSummaryCard()}\n<!-- reviews-summary:end -->`);
+// Spanish home: the same assembled page with the Spanish header, root-relative assets (it lives in /es/) and its
+// hand-authored copy translated by exact phrases (i18n/home-es.mjs), then the shared pass of toSpanish().
+if (SITE_ES) {
+  const esHome = home.replace(header('/').trim(), header('/', '/', 'es').trim()).replace(/([\s"])\.\/assets\//g, '$1/assets/');
+  pages['es/index.html'] = toSpanish(markReviewsEs(esHome), { ...HOME_ES, ...reviewPhrasesEs() });
+  esPages['es/index.html'] = pages['es/index.html'];
+  // The other hand-written pages: same HTML with the Spanish header, translated by their own phrases (i18n/pages-es.mjs).
+  for (const [file, current] of [['about-us/index.html', '/about-us/'], ['contact-us/index.html', '/contact-us/'], ['reviews/index.html', '/reviews/'], ['services/index.html', '/services/'], ['how-it-works/index.html', '/how-it-works/']]) {
+    const esFile = fileOf(pathIn('es', current));
+    pages[esFile] = toSpanish(markReviewsEs(pages[file].replace(header(current), header(current, current, 'es'))), { ...PAGES_ES[current], ...serviceIntrosEs, ...reviewPhrasesEs() });
+    esPages[esFile] = pages[esFile];
+  }
+}
 const used = new Set(['pause', 'play_arrow']);
 for (const html of [home, ...Object.values(pages)]) {
   for (const match of html.matchAll(/class="[^"]*material-symbols-outlined[^"]*"[^>]*>\s*([a-z_0-9]+)\s*</g)) used.add(match[1]);
@@ -1338,7 +1427,7 @@ for (const [path, html] of Object.entries(pages)) {
   const target = new URL(path, dist);
   mkdirSync(dirname(target.pathname), { recursive: true });
   // Pages that carry the scheduler book in place instead of sending visitors to Contact.
-  const local = html.includes('id="book-consultation"') ? html.replaceAll('href="/contact-us/#book-consultation"', 'href="#book-consultation"') : html;
+  const local = html.includes('id="book-consultation"') ? html.replaceAll('href="/contact-us/#book-consultation"', 'href="#book-consultation"').replaceAll('href="/es/contacto/#book-consultation"', 'href="#book-consultation"') : html;
   writeFileSync(target, withAnalytics(path, local.replace(FONT_ICONS, iconFont)).replaceAll('?v=@@ASSET_VERSION@@', `?v=${ASSET_VERSION}`));
 }
 
@@ -1349,8 +1438,8 @@ const indexablePaths = ['index.html', ...Object.keys(pages)].filter((path) => {
   return !/<meta content="noindex[^"]*" name="robots"\/>/.test(html);
 });
 writeFileSync(new URL('sitemap.xml', dist), `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${indexablePaths.map((path) => `<url><loc>${SITE_ORIGIN}${urlPathOf(path)}</loc></url>`).join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"${SITE_ES ? ' xmlns:xhtml="http://www.w3.org/1999/xhtml"' : ''}>
+${indexablePaths.map((path) => `<url><loc>${SITE_ORIGIN}${urlPathOf(path)}</loc>${alternateLinks(urlPathOf(path), (lang, href) => `<xhtml:link rel="alternate" hreflang="${lang}" href="${href}"/>`)}</url>`).join('\n')}
 </urlset>
 `);
 writeFileSync(new URL('robots.txt', dist), `User-agent: *

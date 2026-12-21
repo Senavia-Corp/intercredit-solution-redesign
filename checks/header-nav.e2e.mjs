@@ -397,7 +397,7 @@ const tests = {
     assert(!(await page.$('#resources-menu[data-open]')), 'Escape closes');
     await page.goto(BASE + '/reviews/');
     assert(await page.evaluate(() => document.getElementById('resources-toggle').classList.contains('is-current')), 'Resources marked on Reviews');
-    // Language: hidden until the Spanish pages exist; when built with SITE_LANG_SWITCH=1 it works like Resources.
+    // Language: on by default with the Spanish pages (SITE_ES=0 hides it); works like Resources.
     const lang = await page.$('#lang-toggle');
     if (!lang) {
       assert(await page.$$eval('a[href^="/es/"]', (as) => as.length) === 0, 'no links to /es/ while the switch is off');
@@ -408,7 +408,7 @@ const tests = {
       const menu = await box(page, '#lang-menu');
       const pill = await box(page, '#lang-toggle');
       assert(Math.abs(menu.right - pill.right) <= 1, 'language menu aligned to the pill');
-      assert(await page.getAttribute('#lang-menu a[hreflang="es"]', 'href') === '/es/reviews/', 'Spanish link keeps the page');
+      assert(await page.getAttribute('#lang-menu a[hreflang="es"]', 'href') === '/es/resenas/', 'Spanish link keeps the page (Spanish slug)');
     }
     await context.close();
   },

@@ -27,7 +27,7 @@ if(s==='granted')ia.load();})();
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&amp;icon_names=accessibility_new,add,arrow_downward,arrow_forward,calendar_month,call,check_circle,chevron_left,chevron_right,close,credit_score,event_available,expand_more,forum,gpp_good,handshake,live_tv,location_on,mail,meeting_room,menu,monitoring,pause,play_arrow,public,remove,schedule,star,verified_user,workspace_premium&amp;display=block" rel="stylesheet"/>
-<link rel="stylesheet" href="./assets/site.css?v=mxxmtxf3"/>
+<link rel="stylesheet" href="./assets/site.css?v=mxxndg8v"/>
 <link rel="stylesheet" href="./assets/motion.css"/>
 <script src="./assets/motion.js" defer></script>
 </head>
@@ -202,7 +202,7 @@ if(s==='granted')ia.load();})();
 <!-- Below 1024px the hero is media-first: the video sits under the header at its own 16:9 and the copy follows on a
      white sheet (site.css «Mobile media-first hero»). From 1024px it is the cinematic background with the copy over it.
      One video, one H1, one copy block: only CSS changes between the two. -->
-<section class="hero-mf relative isolate overflow-hidden bg-ink-950 py-14 text-white sm:py-20 lg:min-h-[680px] lg:py-24">
+<section class="hero-mf relative isolate overflow-hidden bg-ink-950 text-white">
 <div class="hero-mf-media">
 <video aria-hidden="true" class="hero-background-video absolute inset-0 -z-30 h-full w-full" height="720" id="hero-background-video" loop="" muted="" playsinline="" poster="./assets/hero-background-poster.jpg" preload="metadata" tabindex="-1" width="1280">
 <source media="(max-width: 1023px)" src="./assets/hero-background-mobile.mp4" type="video/mp4"/>
@@ -217,7 +217,7 @@ if(s==='granted')ia.load();})();
 </button>
 </div>
 <div class="hero-mf-content relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+<div class="hero-mf-grid grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-end">
 <!-- Left Text Column (Col 1-7) -->
 <div data-reveal-group="sequence" class="hero-legible lg:col-span-7 flex flex-col items-start space-y-6">
 <div data-reveal="subtle" class="hero-mf-eyebrow inline-flex items-center gap-2 rounded-full border border-white/20 bg-ink-950/55 px-3.5 py-1.5 text-white shadow-sm backdrop-blur-md">
@@ -241,104 +241,31 @@ if(s==='granted')ia.load();})();
 <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-teal-700">arrow_downward</span>
 </a>
 </div>
-<!-- Microcopy -->
-<p class="hero-mf-micro max-w-md text-xs text-white/75">
-            No one-size-fits-all plan. Start with your situation, your goals, and a clear conversation about your options.
-          </p>
+</div>
+<!-- Right column: the two verified trust signals, Google reviews and Univision. Its bottom edge lines up with the
+     buttons (the grid aligns both columns to the end). Below 1024 px it follows the buttons on the white sheet. -->
+<div class="hero-trust-col lg:col-span-5">
+<div data-reveal="fade" class="hero-trust">
+<p class="hero-trust-kicker"><span>Trusted by clients · Seen on TV</span><span aria-hidden="true" class="hero-trust-dot"></span></p>
+<div class="hero-trust-row">
 <!-- google-badge:start -->
-<div data-reveal="subtle"><a class="google-badge" href="#google-reviews" aria-label="Rated 5.0 out of 5 on Google, 76 reviews"><img alt="" height="41" loading="lazy" src="/assets/google-reviews.svg" width="100"/><span class="google-badge-text"><strong>5.0</strong><span>76 reviews</span></span></a></div>
+<a class="hero-trust-cell hero-trust-google" href="#google-reviews" aria-label="Rated 5.0 out of 5 on Google, 76 reviews"><span class="hero-trust-score"><img alt="" height="41" src="/assets/google-reviews.svg" width="100"/><strong>5.0</strong></span><span class="hero-trust-note"><span aria-hidden="true" class="hero-trust-stars">★★★★★</span> 76 Google reviews</span></a>
 <!-- google-badge:end -->
-<!-- Hero Micro Proof Rail (Verified Labels Only) -->
-<div data-reveal="subtle" class="hero-mf-proof grid w-full grid-cols-1 gap-4 border-t border-white/20 pt-6 sm:grid-cols-3">
-<div class="flex items-center gap-2.5">
-<span aria-hidden="true" class="svc-icon text-[22px]" style="--icon:url('/assets/icons/benefit-experience.svg')"></span>
-<span class="text-xs font-semibold uppercase tracking-wider text-white/90">Experience in Credit</span>
+<a class="hero-trust-cell hero-trust-tv" href="#authority-proof"><img alt="Univision" height="421" src="./assets/logo-univision.svg" width="2279"/><span class="hero-trust-note">Featured live on <strong>Despierta América</strong></span></a>
 </div>
-<div class="flex items-center gap-2.5">
-<span aria-hidden="true" class="svc-icon text-[22px]" style="--icon:url('/assets/icons/benefit-reviews.svg')"></span>
-<span class="text-xs font-semibold uppercase tracking-wider text-white/90">Google Reviews Verified</span>
-</div>
-<div class="flex items-center gap-2.5">
-<span aria-hidden="true" class="svc-icon text-[22px]" style="--icon:url('/assets/icons/benefit-tv.svg')"></span>
-<span class="text-xs font-semibold uppercase tracking-wider text-white/90">Featured on Univision</span>
-</div>
-</div>
-<div data-reveal="fade" class="hero-mf-consult w-full rounded-card-sm border border-white/25 bg-white/95 p-4 text-text-primary shadow-xl backdrop-blur-md lg:hidden">
-<div class="mb-2 flex items-center justify-between border-b border-border-light pb-2">
-<span class="text-[10px] font-bold uppercase tracking-widest text-text-muted">ADVISOR CONSULTATION • MIAMI HQ</span>
-<span class="h-2 w-2 rounded-full bg-green-500"></span>
-</div>
-<p class="font-bold text-sm text-ink-950">In-Person &amp; Remote Consultations</p>
-<p class="text-xs text-text-secondary">Confidential analysis of credit profiles &amp; tradelines</p>
-</div>
-</div>
-<!-- Right Visual Column (Col 8-12): Video breathing room + Financial Trace -->
-<div data-reveal="fade" class="relative hidden min-h-[500px] items-end lg:col-span-5 lg:flex">
-<!-- Flowing Financial Trace SVG overlay -->
-<svg aria-hidden="true" class="pointer-events-none absolute -left-10 -top-10 z-20 h-full w-full" fill="none" viewbox="0 0 500 600">
-<path d="M-20 450 C80 320, 160 520, 320 280 C400 160, 440 220, 520 80" opacity="0.6" stroke="url(#heroTraceGrad)" stroke-dasharray="6 6" stroke-width="2.5"></path>
-<circle cx="320" cy="280" fill="#9EB342" r="5"></circle>
-<circle cx="320" cy="280" opacity="0.5" r="10" stroke="#20B4E5" stroke-width="1.5"></circle>
-<defs>
-<lineargradient id="heroTraceGrad" x1="0%" x2="100%" y1="100%" y2="0%">
-<stop offset="0%" stop-color="#20B4E5"></stop>
-<stop offset="100%" stop-color="#9EB342"></stop>
-</lineargradient>
-</defs>
-</svg>
-<!-- Structured micro-annotation badge -->
-<div class="relative z-30 mb-6 w-full rounded-card-sm border border-white/30 bg-white/95 p-4 text-text-primary shadow-2xl backdrop-blur-md">
-<div class="flex items-center justify-between pb-2 mb-2 border-b border-border-light">
-<span class="text-[10px] font-bold uppercase tracking-widest text-text-muted">ADVISOR CONSULTATION • MIAMI HQ</span>
-<span class="w-2 h-2 rounded-full bg-green-500"></span>
-</div>
-<div class="flex items-center justify-between">
-<div>
-<p class="font-bold text-sm text-ink-950">In-Person &amp; Remote Consultations</p>
-<p class="text-xs text-text-secondary">Confidential analysis of credit profiles &amp; tradelines</p>
-</div>
-<div class="w-10 h-10 rounded-lg bg-white border border-border-light flex items-center justify-center flex-shrink-0">
-<span aria-hidden="true" class="svc-icon text-[22px]" style="--icon:url('/assets/icons/benefit-handshake.svg')"></span>
+<p class="hero-trust-foot">No one-size-fits-all plan. Start with your situation, your goals, and a clear conversation about your options.</p>
 </div>
 </div>
 </div>
 </div>
-</div>
-</div>
-</section>
-<!-- 04 — TRUST RAIL (VERIFIED LABELS ONLY) -->
-<section class="w-full bg-white border-y border-border-light py-7">
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-<div data-reveal-group class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 lg:divide-x divide-border-light">
-<div data-reveal="rise" class="flex items-start gap-3.5 lg:px-4 first:pl-0">
-<div class="service-icon" aria-hidden="true"><span aria-hidden="true" class="svc-icon text-[24px]" style="--icon:url('/assets/icons/benefit-experience.svg')"></span></div>
-<div>
-<h2 class="font-bold text-sm text-ink-950">Decades of Credit Leadership</h2>
-<p class="text-xs text-text-secondary mt-0.5 leading-relaxed">Dedicated background helping clients navigate complex credit situations.</p>
-</div>
-</div>
-<div data-reveal="rise" class="flex items-start gap-3.5 lg:px-4">
-<div class="service-icon" aria-hidden="true"><span aria-hidden="true" class="svc-icon text-[24px]" style="--icon:url('/assets/icons/benefit-reviews.svg')"></span></div>
-<div>
-<h2 class="font-bold text-sm text-ink-950">Client Reviews &amp; Transparency</h2>
-<p class="text-xs text-text-secondary mt-0.5 leading-relaxed">Verified satisfaction, clear communication, and dedicated advisory support.</p>
-</div>
-</div>
-<div data-reveal="rise" class="flex items-start gap-3.5 lg:px-4">
-<div class="service-icon" aria-hidden="true"><span aria-hidden="true" class="svc-icon text-[24px]" style="--icon:url('/assets/icons/benefit-tv.svg')"></span></div>
-<div>
-<h2 class="font-bold text-sm text-ink-950">Featured on Univision Despierta América</h2>
-<p class="text-xs text-text-secondary mt-0.5 leading-relaxed">Financial and credit expertise presented live on national television.</p>
-</div>
-</div>
-<div data-reveal="rise" class="flex items-start gap-3.5 lg:px-4">
-<div class="service-icon" aria-hidden="true"><span aria-hidden="true" class="svc-icon text-[24px]" style="--icon:url('/assets/icons/benefit-handshake.svg')"></span></div>
-<div>
-<h2 class="font-bold text-sm text-ink-950">Structured Consultation</h2>
-<p class="text-xs text-text-secondary mt-0.5 leading-relaxed">A focused session to understand your goal and discuss viable next steps.</p>
-</div>
-</div>
-</div>
+<!-- Trust rail: part of the hero, so on desktop the whole first screen (video, copy and rail) fits the viewport. -->
+<div class="hero-rail" data-hero-rail>
+<ul data-reveal-group class="hero-rail-list">
+<li class="hero-rail-item"><span aria-hidden="true" class="hero-rail-icon"><span class="svc-icon text-[20px]" style="--icon:url('/assets/icons/benefit-experience.svg')"></span></span><span><strong>17+ Years in Credit</strong><span>Credit &amp; financial guidance</span></span></li>
+<li class="hero-rail-item"><span aria-hidden="true" class="hero-rail-icon"><span class="svc-icon text-[20px]" style="--icon:url('/assets/icons/benefit-reviews.svg')"></span></span><span><strong>Client Reviews &amp; Transparency</strong><span>Verified Google reviews</span></span></li>
+<li class="hero-rail-item"><span aria-hidden="true" class="hero-rail-icon"><span class="svc-icon text-[20px]" style="--icon:url('/assets/icons/benefit-handshake.svg')"></span></span><span><strong>In Person or Remote</strong><span>Miami office · 15, 30 or 60 min</span></span></li>
+<li class="hero-rail-item"><span aria-hidden="true" class="hero-rail-icon"><span class="svc-icon text-[20px]" style="--icon:url('/assets/icons/benefit-tv.svg')"></span></span><span><strong>Featured on Univision</strong><span>Live on Despierta América</span></span></li>
+</ul>
 </div>
 </section>
 <!-- 05 — GOAL SELECTOR (SIGNATURE ARCHITECTURAL SECTION) -->
@@ -1423,8 +1350,8 @@ if(s==='granted')ia.load();})();
 <a class="site-bar-book brand-gradient-btn" href="#book-consultation"><span class="site-bar-book-long">Book Consultation</span><span aria-hidden="true" class="site-bar-book-short">Book Now</span></a>
 <button aria-controls="a11y-panel" aria-expanded="false" aria-label="Accessibility settings" class="site-bar-call site-bar-a11y" data-fw-toggle id="a11y-bar-toggle" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[22px]">accessibility_new</span></button>
 </div>
-<script src="./assets/site.js?v=mxxmtxf3" defer></script>
-<script src="/assets/analytics.js?v=mxxmtxf3" defer></script>
+<script src="./assets/site.js?v=mxxndg8v" defer></script>
+<script src="/assets/analytics.js?v=mxxndg8v" defer></script>
 <!-- widgets:start -->
 <div class="fw fw-contact" data-contact-widget>
 <div aria-labelledby="contact-panel-title" class="fw-panel" data-fw-panel hidden id="contact-panel" role="dialog" tabindex="-1">
@@ -1455,7 +1382,7 @@ if(s==='granted')ia.load();})();
 <button aria-controls="a11y-panel" aria-expanded="false" aria-label="Accessibility settings" class="fw-launcher fw-launcher-a11y" data-fw-toggle id="a11y-widget-toggle" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[26px]">accessibility_new</span></button>
 </div>
 <div class="fw-backdrop" data-fw-backdrop hidden></div>
-<script src="/assets/widgets.js?v=mxxmtxf3" defer></script>
+<script src="/assets/widgets.js?v=mxxndg8v" defer></script>
 <!-- widgets:end -->
 <!-- consent:start -->
 <div class="consent-banner" data-consent-banner hidden role="region" aria-label="Cookie preferences">

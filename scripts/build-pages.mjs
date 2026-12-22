@@ -259,26 +259,10 @@ const bookingSteps = [
   ['review', 'Review the situation', 'We review it'],
   ['options', 'Understand your options', 'Know your options'],
 ];
-// Booking provider. 'oncehub' = the live OnceHub (ScheduleOnce) page, used while SENAVIA's own engine is finished
-// (Sebastian, 20-dic). 'native' = the engine's two-column widget (PR #2). site.js loads whichever the card carries.
-const BOOKING_PROVIDER = 'oncehub';
-const BOOKING_URL = 'https://go.oncehub.com/InterCreditSolution';
-// Native: site.js mounts the widget into [data-booking-widget], replacing the phone fallback inside, which is what
+// site.js mounts the widget into [data-booking-widget], replacing the phone fallback inside, which is what
 // shows without JavaScript or when the widget cannot load. The card carries the anchor (no scroll-margin: html's
 // scroll-padding-top places it) and clips instead of hiding overflow, so the widget's docked bar can stay sticky.
-// OnceHub: one scheduler per page, keyed by a fixed element id; site.js loads its script when the card nears the
-// screen. The link and the phone under it cover a calendar that does not load.
-const bookingCard = () => BOOKING_PROVIDER === 'oncehub' ? `<div class="booking-card" id="book-consultation">
-<div aria-hidden="true" class="h-1 brand-gradient-line"></div>
-<div class="p-4 sm:p-6 space-y-4">
-<div class="min-h-[550px]">
-<!-- ScheduleOnce embed START -->
-<div id="SOIDIV_InterCreditSolution" data-so-page="InterCreditSolution" data-height="550" data-style="border: 1px solid #d8d8d8; min-width: 290px; max-width: 900px;" data-psz="00"></div>
-<!-- ScheduleOnce embed END -->
-</div>
-<p class="text-xs text-text-muted">If the calendar does not load, <a class="font-bold text-teal-600 underline underline-offset-4 hover:text-green-600" href="${BOOKING_URL}" rel="noopener" target="_blank">open the booking page<span class="sr-only"> (opens in a new tab)</span></a> or call <a class="font-bold text-teal-600 underline underline-offset-4 hover:text-green-600" href="${PHONE_HREF}">${PHONE}</a>.</p>
-</div>
-</div>` : `<div class="booking-card" id="book-consultation">
+const bookingCard = () => `<div class="booking-card" id="book-consultation">
 <div aria-hidden="true" class="h-1 brand-gradient-line"></div>
 <div class="booking-mount booking-mount-fallback" data-booking-widget>
 <div class="booking-fallback">

@@ -58,7 +58,7 @@ test('structure: one H1, sections in order, one booking widget, JSON-LD valid', 
   assert.equal(await page.locator('h1').count(), 1);
   const ids = await page.locator('main section[id]').evaluateAll((s) => s.map((x) => x.id));
   assert.deepEqual(ids, ['top', 'starting-point', 'process', 'advisor', 'first-consultation', 'evidence', 'faq', 'booking', 'next-step']);
-  assert.equal(await page.locator('[data-booking-widget], #SOIDIV_InterCreditSolution').count(), 1);
+  assert.equal(await page.locator('[data-booking-widget]').count(), 1);
   assert.equal(await page.locator('#book-consultation').count(), 1);
   const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
   const types = ld['@graph'].map((n) => n['@type']);

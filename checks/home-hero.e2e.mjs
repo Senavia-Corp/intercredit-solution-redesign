@@ -17,7 +17,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const browser = await chromium.launch();
 const open = async (width, height) => {
   const context = await browser.newContext({ viewport: { width, height } });
-  await context.route(/^https:\/\/(cdn\.userway\.org|booking\.intercreditsolution\.com|i\.ytimg\.com|www\.youtube(-nocookie)?\.com|www\.googletagmanager\.com|cdn\.oncehub\.com)\//, (route) => route.abort());
+  await context.route(/^https:\/\/(cdn\.userway\.org|booking\.intercreditsolution\.com|i\.ytimg\.com|www\.youtube(-nocookie)?\.com|www\.googletagmanager\.com)\//, (route) => route.abort());
   await context.route(`${HOST}/**`, (route) => {
     let file = join(DIST, decodeURIComponent(new URL(route.request().url()).pathname));
     if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');

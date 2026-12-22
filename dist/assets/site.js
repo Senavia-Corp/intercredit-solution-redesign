@@ -318,26 +318,6 @@
     new IntersectionObserver(([entry]) => setBarAway('booking', entry.isIntersecting)).observe(bookingCard);
   }
 
-  // Online booking while the native engine is finished: OnceHub (ScheduleOnce), as on the live site. Its script
-  // loads only when the calendar is near the screen.
-  const scheduler = document.getElementById('SOIDIV_InterCreditSolution');
-  if (scheduler) {
-    let requested = false;
-    const loadScheduler = () => {
-      if (requested) return;
-      requested = true;
-      const script = document.createElement('script');
-      script.src = 'https://cdn.oncehub.com/mergedjs/so.js';
-      document.body.appendChild(script);
-    };
-    if ('IntersectionObserver' in window) {
-      const nearby = new IntersectionObserver((entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) { loadScheduler(); nearby.disconnect(); }
-      }, { rootMargin: '800px 0px' });
-      nearby.observe(scheduler);
-    } else loadScheduler();
-  }
-
   // Online booking: SENAVIA's booking engine, in its two-column layout (layout 'split', inline only). The widget is
   // imported only when the card is near the screen and mounts over the phone fallback inside [data-booking-widget];
   // if it cannot load, the fallback stays. Length and language change inside the widget, which keeps what was typed,
@@ -406,7 +386,7 @@
         demoEventType: DEMO_EVENT_TYPE,
         demoEventTypes: DEMO_EVENT_TYPES,
         fallbackUrl: 'tel:+17862205838',
-        fallbackLabel: 'Call (786) 220-5838',
+        fallbackLabel: document.documentElement.lang === 'es' ? 'Llame al (786) 220-5838' : 'Call (786) 220-5838',
       }))
       .then(() => {
         // The widget sizes itself from here on: the height reserved for the fallback would leave a gap under the

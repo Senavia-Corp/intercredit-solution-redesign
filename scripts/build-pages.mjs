@@ -262,13 +262,21 @@ const bookingSteps = [
 // site.js mounts the widget into [data-booking-widget], replacing the phone fallback inside, which is what
 // shows without JavaScript or when the widget cannot load. The card carries the anchor (no scroll-margin: html's
 // scroll-padding-top places it) and clips instead of hiding overflow, so the widget's docked bar can stay sticky.
-const bookingCard = () => `<div class="booking-card" id="book-consultation">
+// eager (the contact page, the opt-in URL registered with Dialpad): site.js mounts the widget as soon as the page
+// loads, and until then, or without JavaScript, the box shows the text of the SMS checkbox. It must match the
+// engine's consent-texts.ts word for word; checks/booking-check.mjs compares it with the demo's copy in site.js.
+const smsConsentPreview = () => `<div class="booking-sms" data-sms-consent>
+<p class="booking-sms-intro">The booking form asks for your mobile number. Below it, this box is optional and starts unchecked:</p>
+<p><strong>Appointment &amp; Support Texts · Optional.</strong> <span>I agree to receive communications by text message from InterCredit Solution LLC regarding my appointments and support requests at the number provided. You may opt out by replying STOP or ask for more information by replying HELP. Message frequency varies. Message and data rates may apply. Consent is not required to book an appointment. You may review our</span> <a href="/privacy-policy/">Privacy Policy</a> <span>to learn how your data is used, and our</span> <a href="/terms-and-conditions/#sms">SMS Terms</a>.</p>
+</div>
+`;
+const bookingCard = ({ eager = false } = {}) => `<div class="booking-card" id="book-consultation">
 <div aria-hidden="true" class="h-1 brand-gradient-line"></div>
-<div class="booking-mount booking-mount-fallback" data-booking-widget>
+<div class="booking-mount booking-mount-fallback" data-booking-widget${eager ? ' data-booking-eager' : ''}>
 <div class="booking-fallback">
 <span class="booking-fallback-icon">${icon('call', 'text-[26px] text-teal-600')}</span>
 <p class="text-sm text-text-secondary">Prefer to talk first? <a class="inline-flex min-h-[44px] items-center font-bold text-teal-600 hover:text-green-600 transition-colors" href="${PHONE_HREF}">Call ${PHONE}</a></p>
-</div>
+${eager ? smsConsentPreview() : ''}</div>
 </div>
 </div>`;
 
@@ -279,7 +287,7 @@ ${bookingSteps.map(([slug, name], index) => `<li><span aria-hidden="true" class=
 
 // Home and Contact: a condensed «What to expect» strip, the card at full width (max 1040) and, under it, the
 // disclaimer. The disclaimer stays outside the widget so it shows even if the widget does not load (CROA).
-const bookingSection = () => `<section aria-labelledby="booking-expect-title" class="w-full bg-paper-100 booking-section">
+const bookingSection = (options) => `<section aria-labelledby="booking-expect-title" class="w-full bg-paper-100 booking-section">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 <div class="booking-wrap">
 <div class="booking-expect">
@@ -297,7 +305,7 @@ ${googleBadge({ compact: true })}
 </div>
 </div>
 </div>
-${bookingCard()}
+${bookingCard(options)}
 <p class="booking-disclaimer">*Exact recommendations, timing, fees, and service scope depend on your individual situation.</p>
 </div>
 </div>
@@ -1105,7 +1113,7 @@ ${officeVideo('Video walkthrough of the InterCredit office in Miami')}
 <div class="mt-12">${officeMap()}</div>
 </div>
 </section>
-${bookingSection()}
+${bookingSection({ eager: true })}
 ${faqSection()}
 ${closingCta('Prefer to speak directly right now?')}`,
 });

@@ -391,10 +391,14 @@
         // The widget sizes itself from here on: the height reserved for the fallback would leave a gap under the
         // shorter confirmation.
         bookingBox.classList.remove('booking-mount-fallback');
+        // The widget renders before the fallback and leaves it in place: without this, the phone and, on the contact
+        // page, the SMS text would show again under the form.
+        bookingBox.querySelector('.booking-fallback')?.remove();
         watchDock();
       })
       .catch((error) => console.warn(error?.name || 'Error'));
-    if ('IntersectionObserver' in window) {
+    // The contact page mounts it at once: Dialpad's reviewer opens that URL and has to see the SMS checkbox.
+    if ('IntersectionObserver' in window && !bookingBox.hasAttribute('data-booking-eager')) {
       const nearby = new IntersectionObserver((entries) => {
         if (entries.some((entry) => entry.isIntersecting)) { nearby.disconnect(); showWidget(); }
       }, { rootMargin: '800px 0px' });

@@ -79,6 +79,18 @@ for (const [name, text] of Object.entries(smsTexts)) {
   if (/frequency may vary/i.test(text)) failures.push(`${name}: «frequency may vary» contradicts «${FREQUENCY}»`);
 }
 
+// The contact page is the opt-in URL registered with Dialpad: the widget mounts at once there, and the HTML carries
+// the checkbox text word for word (compared with the demo's copy in site.js, which mirrors the engine's).
+const plain = (text) => text.replace(/<[^>]+>|\{\/?\w+\}/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+for (const [file, lang] of [['dist/contact-us/index.html', 'en'], ['dist/es/contacto/index.html', 'es']]) {
+  const html = readFileSync(file, 'utf8');
+  const shown = html.match(/data-sms-consent>[\s\S]*?<p><strong>([\s\S]*?)<\/p>/)?.[1];
+  const demo = smsTexts['dist/assets/site.js'].match(new RegExp(`\\b${lang}: \\{\\s*smsLead: '([^']*)',\\s*sms: ([\\s\\S]*?),\\s*termsLead`));
+  const want = demo && plain(`${demo[1]} ${demo[2].replace(/'\s*\+\s*'/g, '').replace(/^'|'$/g, '')}`);
+  if (!html.includes('data-booking-eager')) failures.push(`${file}: the booking widget must mount at once (data-booking-eager)`);
+  if (!shown || !want || plain(shown) !== want) failures.push(`${file}: the SMS consent text in the HTML differs from the checkbox\n      page: ${shown && plain(shown)}\n      box:  ${want}`);
+}
+
 // One anchor offset for the whole document: header height + 12 (spec §1.4).
 const siteCss = readFileSync('src/site.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const paddings = siteCss.match(/scroll-padding-top\s*:/g) ?? [];

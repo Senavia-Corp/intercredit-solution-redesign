@@ -33,6 +33,12 @@ const PAGES = {
     'A consultation in progress in one of the InterCredit offices in Miami': 'Una consulta en curso en una de las oficinas de InterCredit en Miami',
   },
   '/contact-us/': {
+    // The SMS checkbox, word for word as in the engine's consent-texts.ts (approved text; do not edit here alone).
+    'The booking form asks for your mobile number. Below it, this box is optional and starts unchecked:': 'El formulario de reserva le pide su número de celular. Debajo, esta casilla es opcional y aparece sin marcar:',
+    'Appointment & Support Texts · Optional.': 'Mensajes de texto de citas y atención · Opcional.',
+    'I agree to receive communications by text message from InterCredit Solution LLC regarding my appointments and support requests at the number provided. You may opt out by replying STOP or ask for more information by replying HELP. Message frequency varies. Message and data rates may apply. Consent is not required to book an appointment. You may review our': 'Acepto recibir comunicaciones por mensaje de texto de InterCredit Solution LLC sobre mis citas y solicitudes de ayuda en el número proporcionado. Puede darse de baja respondiendo STOP o pedir más información respondiendo HELP. La frecuencia de los mensajes varía. Pueden aplicarse tarifas de mensajes y datos. No es necesario aceptar para reservar una cita. Puede consultar nuestra',
+    'to learn how your data is used, and our': 'para saber cómo se usan sus datos, y los',
+    'SMS Terms': 'Términos de SMS (en inglés)',
     'Contact Us — InterCredit Solution': 'Contáctenos — InterCredit Solution',
     'Call or visit InterCredit Solution in Miami to start with a consultation about your credit or debt situation.': 'Llame o visite InterCredit Solution en Miami para empezar con una consulta sobre su crédito o sus deudas.',
     'CONTACT & CONSULTATION': 'CONTACTO Y CONSULTAS',

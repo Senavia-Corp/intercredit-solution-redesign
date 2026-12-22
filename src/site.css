@@ -453,6 +453,10 @@
     /* What the widget box shows until the widget mounts over it, and instead of it without JavaScript or if it fails
        to load. It fills the height .booking-mount-fallback reserves. */
     .booking-fallback {display:grid;place-content:center;justify-items:center;gap:8px;padding:24px;border-radius:16px;background:#FBF9F4;text-align:center;}
+    .booking-sms {max-width:56ch;margin-top:16px;padding-top:16px;border-top:1px solid rgba(16,37,49,.1);text-align:left;font-size:13px;line-height:1.6;color:#4B5B62;}
+    .booking-sms-intro {margin-bottom:8px;}
+    .booking-sms strong {color:#10212A;}
+    .booking-sms a {color:#1D766E;font-weight:700;text-decoration:underline;text-underline-offset:3px;}
     .booking-fallback-icon {display:grid;place-items:center;width:56px;height:56px;border-radius:9999px;background:#fff;border:1px solid rgba(16,37,49,.1);}
     /* BookingWidget (motor de citas): sus colores y fuentes son variables --bw-*, y por defecto valen los de CWS.
        Aquí van los de InterCredit (tokens de tailwind.config.js; spec del calendario §4.1). :root sube la

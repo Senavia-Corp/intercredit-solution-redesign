@@ -331,7 +331,7 @@
     const demo = !productionHost && new URLSearchParams(location.search).get('booking') !== 'live';
     // In demo the engine is not asked, so the widget would fall back to its neutral sample form (a required «Company
     // name» and no checkboxes). The preview has to look like the real form for the usability test (spec §9.5): the
-    // same fields and the 2 checkboxes, with the texts of the engine's consent-texts.ts (version '2026-12-19').
+    // same fields and the 2 checkboxes, with the texts of the engine's consent-texts.ts (version '2026-12-22').
     // Only the demo uses these; the real form always gets its texts from the engine.
     // Per length and language, the names and minutes of the engine's seed (seed-intercredit-prod.sql), so the demo
     // shows 15 · 30 · 60 and no «free» (spec §8). The engine merges these over DEMO_EVENT_TYPE in its split mode.
@@ -346,18 +346,17 @@
         links: { privacy: '/privacy-policy/', terms: '/terms-and-conditions/', smsTerms: '/terms-and-conditions/#sms' },
         en: {
           smsLead: 'Appointment & Support Texts · Optional.',
-          sms: 'I agree to receive texts from InterCredit Solution LLC at this number about my appointments and support requests. '
-            + 'Message frequency may vary. Message and data rates may apply. Reply STOP to opt out or HELP for help. '
-            + 'Consent is not required to book or purchase services. {privacy}Privacy Policy{/privacy} · {smsTerms}Terms{/smsTerms}',
+          sms: 'I agree to receive communications by text message from InterCredit Solution LLC regarding my appointments and support requests at the number provided. '
+            + 'You may opt out by replying STOP or ask for more information by replying HELP. Message frequency varies. Message and data rates may apply. '
+            + 'Consent is not required to book an appointment. You may review our {privacy}Privacy Policy{/privacy} to learn how your data is used, and our {smsTerms}SMS Terms{/smsTerms}.',
           termsLead: 'Privacy & Terms · Required.',
           terms: "I have read InterCredit Solution's {privacy}Privacy Policy{/privacy} and {terms}Terms and Conditions{/terms}.",
         },
         es: {
           smsLead: 'Mensajes de texto de citas y atención · Opcional.',
-          sms: 'Acepto recibir mensajes de texto de InterCredit Solution LLC en este número sobre mis citas y solicitudes de ayuda. '
-            + 'La frecuencia de los mensajes puede variar. Pueden aplicarse tarifas de mensajes y datos. Responda STOP para darse de baja o HELP para obtener ayuda. '
-            + 'Puede reservar y contratar servicios sin aceptar estos mensajes. '
-            + '{privacy}Política de privacidad{/privacy} (en inglés) · {smsTerms}Términos{/smsTerms} (en inglés)',
+          sms: 'Acepto recibir comunicaciones por mensaje de texto de InterCredit Solution LLC sobre mis citas y solicitudes de ayuda en el número proporcionado. '
+            + 'Puede darse de baja respondiendo STOP o pedir más información respondiendo HELP. La frecuencia de los mensajes varía. Pueden aplicarse tarifas de mensajes y datos. '
+            + 'No es necesario aceptar para reservar una cita. Puede consultar nuestra {privacy}Política de privacidad{/privacy} (en inglés) para saber cómo se usan sus datos, y los {smsTerms}Términos de SMS{/smsTerms} (en inglés).',
           termsLead: 'Privacidad y Términos · Obligatorio.',
           terms: 'He leído la {privacy}Política de privacidad{/privacy} (en inglés) y los {terms}Términos y condiciones{/terms} (en inglés) de InterCredit Solution.',
         },

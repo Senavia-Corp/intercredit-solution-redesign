@@ -69,6 +69,16 @@ for (const file of files.filter((path) => path.startsWith('dist') && path.endsWi
 const terms = readFileSync('dist/terms-and-conditions/index.html', 'utf8');
 if (!/<h2\b[^>]*\bid="sms"[^>]*>\s*20\. SMS TEXT MESSAGING\s*<\/h2>/.test(terms)) failures.push('dist/terms-and-conditions/index.html: the §20 heading has no id="sms"');
 
+// Dialpad (SMS registration): the checkbox, Terms §20 and the Privacy Policy state one message frequency, and the
+// Terms and the Privacy Policy carry HELP, STOP and the rates notice. «may vary» would contradict the campaign.
+const FREQUENCY = 'Message frequency varies.';
+const smsSection = terms.match(/<h2\b[^>]*\bid="sms"[\s\S]*?(?=<h2\b)/)?.[0] ?? '';
+const smsTexts = { 'Terms §20': smsSection, 'Privacy Policy': readFileSync('dist/privacy-policy/index.html', 'utf8'), 'dist/assets/site.js': readFileSync('dist/assets/site.js', 'utf8') };
+for (const [name, text] of Object.entries(smsTexts)) {
+  for (const phrase of [FREQUENCY, 'STOP', 'HELP', 'Message and data rates may apply']) if (!text.includes(phrase)) failures.push(`${name}: SMS text without «${phrase}»`);
+  if (/frequency may vary/i.test(text)) failures.push(`${name}: «frequency may vary» contradicts «${FREQUENCY}»`);
+}
+
 // One anchor offset for the whole document: header height + 12 (spec §1.4).
 const siteCss = readFileSync('src/site.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const paddings = siteCss.match(/scroll-padding-top\s*:/g) ?? [];

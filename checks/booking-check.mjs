@@ -69,6 +69,28 @@ for (const file of files.filter((path) => path.startsWith('dist') && path.endsWi
 const terms = readFileSync('dist/terms-and-conditions/index.html', 'utf8');
 if (!/<h2\b[^>]*\bid="sms"[^>]*>\s*20\. SMS TEXT MESSAGING\s*<\/h2>/.test(terms)) failures.push('dist/terms-and-conditions/index.html: the §20 heading has no id="sms"');
 
+// Dialpad (SMS registration): the checkbox, Terms §20 and the Privacy Policy state one message frequency, and the
+// Terms and the Privacy Policy carry HELP, STOP and the rates notice. «may vary» would contradict the campaign.
+const FREQUENCY = 'Message frequency varies.';
+const smsSection = terms.match(/<h2\b[^>]*\bid="sms"[\s\S]*?(?=<h2\b)/)?.[0] ?? '';
+const smsTexts = { 'Terms §20': smsSection, 'Privacy Policy': readFileSync('dist/privacy-policy/index.html', 'utf8'), 'dist/assets/site.js': readFileSync('dist/assets/site.js', 'utf8') };
+for (const [name, text] of Object.entries(smsTexts)) {
+  for (const phrase of [FREQUENCY, 'STOP', 'HELP', 'Message and data rates may apply']) if (!text.includes(phrase)) failures.push(`${name}: SMS text without «${phrase}»`);
+  if (/frequency may vary/i.test(text)) failures.push(`${name}: «frequency may vary» contradicts «${FREQUENCY}»`);
+}
+
+// The contact page is the opt-in URL registered with Dialpad: the widget mounts at once there, and the HTML carries
+// the checkbox text word for word (compared with the demo's copy in site.js, which mirrors the engine's).
+const plain = (text) => text.replace(/<[^>]+>|\{\/?\w+\}/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+for (const [file, lang] of [['dist/contact-us/index.html', 'en'], ['dist/es/contacto/index.html', 'es']]) {
+  const html = readFileSync(file, 'utf8');
+  const shown = html.match(/data-sms-consent>[\s\S]*?<p><strong>([\s\S]*?)<\/p>/)?.[1];
+  const demo = smsTexts['dist/assets/site.js'].match(new RegExp(`\\b${lang}: \\{\\s*smsLead: '([^']*)',\\s*sms: ([\\s\\S]*?),\\s*termsLead`));
+  const want = demo && plain(`${demo[1]} ${demo[2].replace(/'\s*\+\s*'/g, '').replace(/^'|'$/g, '')}`);
+  if (!html.includes('data-booking-eager')) failures.push(`${file}: the booking widget must mount at once (data-booking-eager)`);
+  if (!shown || !want || plain(shown) !== want) failures.push(`${file}: the SMS consent text in the HTML differs from the checkbox\n      page: ${shown && plain(shown)}\n      box:  ${want}`);
+}
+
 // One anchor offset for the whole document: header height + 12 (spec §1.4).
 const siteCss = readFileSync('src/site.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const paddings = siteCss.match(/scroll-padding-top\s*:/g) ?? [];

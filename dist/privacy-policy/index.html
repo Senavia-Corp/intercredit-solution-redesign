@@ -6,13 +6,13 @@ window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);
 (function(){var s=null;try{s=localStorage.getItem('ic_consent_v1')}catch(e){}
 var prod=location.hostname==='www.intercreditsolution.com',dbg=false;
 try{if(/[?&]ic_analytics=preview\b/.test(location.search))sessionStorage.setItem('ic_analytics','preview');dbg=sessionStorage.getItem('ic_analytics')==='preview'}catch(e){}
-gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:s==='granted'?'granted':'denied',functionality_storage:'denied',personalization_storage:'denied',security_storage:'granted'});
+gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:s==='denied'?'denied':'granted',functionality_storage:'denied',personalization_storage:'denied',security_storage:'granted'});
 gtag('set','ads_data_redaction',true);
 dataLayer.push({page_type:'legal',language:document.documentElement.lang||'en',site_env:prod?'production':'preview'});
 var ia=window.icAnalytics={id:'GTM-MPLLV5F6',enabled:prod||dbg,loaded:false,load:function(){if(ia.loaded||!ia.enabled)return;ia.loaded=true;
 dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});var j=document.createElement('script');j.async=true;
 j.src='https://www.googletagmanager.com/gtm.js?id='+ia.id;document.head.appendChild(j)}};
-if(s==='granted')ia.load();})();
+if(s!=='denied')ia.load();})();
 </script>
 <script data-a11y-boot>(function(){try{var s=JSON.parse(localStorage.getItem('ic_a11y_v1')||'{}'),d=document.documentElement;for(var k in s){if(k==='size'){if(s.size>100&&s.size<=150)d.style.fontSize=s.size+'%'}else if(s[k]&&/^[a-z]+$/.test(k))d.classList.add('a11y-'+k)}if(s.motion){var mm=window.matchMedia.bind(window),no=function(){};window.matchMedia=function(q){return /prefers-reduced-motion:\s*reduce/.test(q)?{matches:true,media:q,onchange:null,addEventListener:no,removeEventListener:no,addListener:no,removeListener:no,dispatchEvent:function(){return false}}:mm(q)}}}catch(e){}})();</script>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
@@ -25,11 +25,11 @@ if(s==='granted')ia.load();})();
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&amp;icon_names=accessibility_new,add,arrow_downward,arrow_forward,calendar_month,call,check,check_circle,chevron_left,chevron_right,close,credit_score,event_available,expand_more,forum,gpp_good,handshake,live_tv,location_on,mail,meeting_room,menu,monitoring,pause,play_arrow,public,remove,schedule,star,verified_user,workspace_premium&amp;display=block" rel="stylesheet"/>
-<link rel="stylesheet" href="/assets/site.css?v=mxz4f0g7"/>
+<link rel="stylesheet" href="/assets/site.css?v=my08v9aa"/>
 <link rel="stylesheet" href="/assets/motion.css"/>
 <script src="/assets/motion.js" defer></script>
-<script src="/assets/site.js?v=mxz4f0g7" defer></script>
-<script src="/assets/analytics.js?v=mxz4f0g7" defer></script>
+<script src="/assets/site.js?v=my08v9aa" defer></script>
+<script src="/assets/analytics.js?v=my08v9aa" defer></script>
 </head>
 <body class="bg-porcelain-50 font-sans text-text-primary antialiased selection:bg-teal-500 selection:text-white">
 
@@ -226,7 +226,7 @@ if(s==='granted')ia.load();})();
 <section class="w-full bg-porcelain-50 py-16 lg:py-24">
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 <div class="legal-prose max-w-prose text-sm text-text-secondary leading-relaxed">
-<p><strong>Effective Date: 10/02/2024</strong></p>
+<p><strong>Effective Date: 12/23/2026</strong></p>
 <h2>Introduction</h2>
 <p>At InterCredit Solution, a credit repair company and financial advisor, we are dedicated to protecting your privacy and ensuring the confidentiality of any personal information you share with us. This Privacy Policy explains how we collect, use, and protect your data, and describes your rights regarding your personal information. It also clarifies our practices regarding cookies, third-party links, and updates to this policy.</p>
 <h2>Data Collection</h2>
@@ -236,32 +236,40 @@ if(s==='granted')ia.load();})();
 <h2>Data Use</h2>
 <p>The information we collect is used for the following purposes:</p>
 <p><strong>Credit Repair and Financial Advisory Services:</strong> To assess your financial situation, provide tailored credit repair and advisory solutions, and support your financial goals.</p>
-<p><strong>Improving Our Offerings:</strong> To enhance the quality of our services, including educational resources such as the programming game concept under development.</p>
+<p><strong>Improving Our Offerings:</strong> To enhance the quality of our services, including educational resources.</p>
 <p><strong>Communication: </strong>To contact you about your credit repair or financial advisory process, provide service updates, and notify you of any changes to our Privacy Policy.</p>
 <h2>Data Sharing</h2>
 <p>We do not sell, rent, or share your personal data with third parties except under the following circumstances:</p>
 <p><strong>Legal Requirements: </strong>We may disclose your information if required by law or in response to valid legal requests.</p>
-<p><strong>Note:</strong> SMS opt-in or phone numbers for the purpose of SMS communications are not shared with any third parties.</p>
+<p><strong>Service Providers: </strong>We use service providers for website hosting, online scheduling and calendars, email, and phone and text messaging. They may use your information only to provide those services to us.</p>
+<p><strong>Note:</strong> SMS opt-in or phone numbers for the purpose of SMS communications are not shared with any third parties, except the service providers that deliver our text messages, such as Dialpad.</p>
+<h2 id="sms">Text Messages (SMS)</h2>
+<p>If you check the optional text message box in our booking form, InterCredit Solution LLC may send you text messages. We send them only about your appointments and support requests. Consent is not a condition of booking an appointment or of purchasing any service.</p>
+<p>Message frequency varies. Message and data rates may apply. You may opt out by replying STOP or ask for more information by replying HELP. See the SMS section of our <a href="/terms-and-conditions/#sms">Terms and Conditions</a>.</p>
+<p>When you submit the booking form, we keep a record of your choice: the text you were shown, the date and time, your phone number and email, the page, your IP address, and your browser information.</p>
 <h2>User Rights</h2>
 <p>You have the following rights regarding your personal data:</p>
 <p><strong>Access: </strong>Request access to the personal information we hold about you.</p>
 <p><strong>Correction: </strong>Request corrections to any inaccurate or incomplete information.</p>
 <p><strong>Deletion:</strong> Request the deletion of your personal data, subject to any legal obligations that may require us to retain certain information.</p>
-<p><strong>Opting Out:</strong> Opt out of certain data collection practices, such as cookies or marketing communications.</p>
+<p><strong>Opting Out:</strong> Stop our text messages at any time by replying STOP, and stop optional emails, such as appointment reminders, with the link in those emails.</p>
 <h2>Data Protection</h2>
 <p>We take appropriate security measures to protect your personal data, including encryption, secure servers, and firewalls. While we work diligently to ensure the safety of your information, please note that no system is entirely secure.</p>
-<p>Mobile information will not be shared with third parties/affiliates for marketing/promotional purposes. All the above categories exclude text messaging originator opt-in data and consent; this information will not be shared with any third parties. If you wish to be removed from receiving future communications, you can opt out by texting STOP, QUIT, END, REVOKE, OPT OUT, CANCEL, or UNSUBSCRIBE.</p>
-<h2>Cookies and Tracking</h2>
-<p>We use cookies and other tracking technologies to improve your experience on our website. These technologies help us understand how you use our services and allow us to offer personalized financial advice and credit repair solutions. You can control cookies through your browser settings.</p>
-<p><strong>Google Analytics:</strong> With your permission, we use Google Analytics, a web analytics service provided by Google LLC, to understand how visitors use our website, for example which pages are viewed and which buttons are used. Google Analytics sets its cookies (named _ga and _ga_*) only after you select &ldquo;Allow analytics&rdquo; in our cookie banner. We do not use advertising cookies, and we do not use Google Analytics for advertising, remarketing or personalized ads. We do not send your name, email, phone number, appointment details or anything you type in our forms to Google Analytics. Analytics data is kept for no more than 14 months.</p>
-<p><strong>Your choice:</strong> You can change your decision at any time with the &ldquo;Cookie settings&rdquo; link at the bottom of every page. If you withdraw your consent, we stop using Google Analytics and remove its cookies from your browser. To learn how Google uses this information, visit <a href="https://policies.google.com/technologies/partner-sites" rel="noopener" target="_blank">Google&rsquo;s explanation of how it uses data from partner sites</a>.</p>
+<p>Mobile information will not be shared with third parties/affiliates for marketing/promotional purposes. All the above categories exclude text messaging originator opt-in data and consent; this information will not be shared with any third parties, except the service providers that deliver our text messages, such as Dialpad. If you wish to be removed from receiving future communications, you can opt out by texting STOP, QUIT, END, REVOKE, OPT OUT, CANCEL, or UNSUBSCRIBE.</p>
+<h2>Data Retention</h2>
+<p>We keep your personal data only for as long as we need it for the purposes described in this policy and to meet our legal obligations. We keep the record of your text message choice for at least four years.</p>
+<h2>Cookies and Similar Technologies</h2>
+<p><strong>Google Analytics:</strong> We use Google Analytics, a web analytics service provided by Google LLC, to understand how visitors use our website, for example which pages are viewed and which buttons are used. It is active when you open our website and sets cookies named _ga and _ga_*. We do not use advertising cookies, and we do not use Google Analytics to show you ads. We do not send your name, email, phone number, appointment details or anything you type in our forms to Google Analytics. Analytics data is kept for no more than 14 months.</p>
+<p><strong>Your choice:</strong> You can turn Google Analytics off at any time with the &ldquo;Cookie settings&rdquo; link at the bottom of our pages. If you turn it off, we stop using it in that browser and remove its cookies. To learn how Google uses this information, visit <a href="https://policies.google.com/technologies/partner-sites" rel="noopener" target="_blank">Google&rsquo;s explanation of how it uses data from partner sites</a>.</p>
+<p>We also save a few settings in your browser, such as your accessibility options, only so that the site works the way you chose.</p>
+<p>Some features on our pages come from other companies, such as the Google map of our office, YouTube videos that you choose to play, and the security check in our booking form. Those companies may use their own cookies under their own privacy policies. You can control cookies through your browser settings.</p>
 <h2>Third-Party Links</h2>
 <p>Our website may contain links to third-party websites or services, which are not governed by this Privacy Policy. We recommend reviewing the privacy policies of any third-party sites before sharing personal information with them.</p>
 <h2>Changes to This Policy</h2>
 <p>We may update this Privacy Policy periodically. If significant changes are made, we will notify you through appropriate channels, such as email or by posting the updated policy on our website. Please check this policy regularly to stay informed of any updates.</p>
 <h2>Contact Information</h2>
 <p>If you have any questions or concerns about this Privacy Policy, please contact us at:</p>
-<p><strong>InterCredit Solution</strong><br/>13590 SW 134 Ave<br/>Suite 203<br/>Miami Fl 33186<br/>(786) 220-5838</p>
+<p><strong>InterCredit Solution</strong><br/>13590 SW 134 Ave<br/>Suite 203<br/>Miami Fl 33186<br/>(786) 220-5838<br/>intercreditsolutions@gmail.com</p>
 
 </div>
 </div>
@@ -343,12 +351,12 @@ if(s==='granted')ia.load();})();
 <button aria-controls="a11y-panel" aria-expanded="false" aria-label="Accessibility settings" class="fw-launcher fw-launcher-a11y" data-fw-toggle id="a11y-widget-toggle" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[26px]">accessibility_new</span></button>
 </div>
 <div class="fw-backdrop" data-fw-backdrop hidden></div>
-<script src="/assets/widgets.js?v=mxz4f0g7" defer></script>
+<script src="/assets/widgets.js?v=my08v9aa" defer></script>
 <!-- widgets:end -->
 <!-- consent:start -->
 <div class="consent-banner" data-consent-banner hidden role="region" aria-label="Cookie preferences">
-<p>We use Google Analytics cookies to understand how visitors use this site, only if you allow it. We do not use advertising cookies. <a href="/privacy-policy/">Privacy Policy</a></p>
-<div class="consent-actions"><button class="consent-btn consent-btn-primary" data-consent-accept type="button">Allow analytics</button><button class="consent-btn" data-consent-decline type="button">Decline</button></div>
+<p>We use Google Analytics cookies to understand how visitors use this site. You can turn them off here at any time. We do not use advertising cookies. <a href="/privacy-policy/">Privacy Policy</a></p>
+<div class="consent-actions"><button class="consent-btn consent-btn-primary" data-consent-accept type="button">Keep analytics on</button><button class="consent-btn" data-consent-decline type="button">Turn off</button></div>
 </div>
 <!-- consent:end -->
 </body></html>

@@ -453,6 +453,10 @@
     /* What the widget box shows until the widget mounts over it, and instead of it without JavaScript or if it fails
        to load. It fills the height .booking-mount-fallback reserves. */
     .booking-fallback {display:grid;place-content:center;justify-items:center;gap:8px;padding:24px;border-radius:16px;background:#FBF9F4;text-align:center;}
+    .booking-sms {max-width:56ch;margin-top:16px;padding-top:16px;border-top:1px solid rgba(16,37,49,.1);text-align:left;font-size:13px;line-height:1.6;color:#4B5B62;}
+    .booking-sms-intro {margin-bottom:8px;}
+    .booking-sms strong {color:#10212A;}
+    .booking-sms a {color:#1D766E;font-weight:700;text-decoration:underline;text-underline-offset:3px;}
     .booking-fallback-icon {display:grid;place-items:center;width:56px;height:56px;border-radius:9999px;background:#fff;border:1px solid rgba(16,37,49,.1);}
     /* BookingWidget (motor de citas): sus colores y fuentes son variables --bw-*, y por defecto valen los de CWS.
        Aquí van los de InterCredit (tokens de tailwind.config.js; spec del calendario §4.1). :root sube la
@@ -716,7 +720,7 @@
     @media (min-width:1024px) and (max-width:1279px) { .hero-rail-item {padding:16px 14px;} .hero-rail-icon {display:none;} }
     @media (min-width:1280px) { :root {--hero-top:103px;} }
 
-    /* Analytics consent (dist/assets/analytics.js); [hidden] until needed. It never covers the hero's Book a
+    /* Analytics choice (dist/assets/analytics.js); [hidden] until opened from «Cookie settings». It never covers the hero's Book a
        Consultation button: on phones it drops from the top over the header and the video (a bottom card would sit on
        the button on 360–375 px screens); from 640px it is a slim full-width bar at the bottom, over the trust rail. */
     .consent-banner {position:fixed;top:0;left:0;right:0;z-index:60;padding:12px 16px 14px;border-radius:0 0 16px 16px;background:#fff;color:#102531;border-bottom:1px solid rgba(16,37,49,.12);box-shadow:0 18px 40px -20px rgba(11,23,32,.45);font-size:13px;line-height:1.45;}

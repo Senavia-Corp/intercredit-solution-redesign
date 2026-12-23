@@ -1,5 +1,9 @@
 # 08 · Consentimiento y privacidad
 
+> **Cambio del 23-dic-2026 (Sebastian): Analytics activo desde que abre el sitio y sin barra al entrar (opt-out).** GTM carga salvo que
+> `ic_consent_v1` sea `denied`; el panel solo se abre con «Cookie settings» en el pie, donde se puede desactivar. Quien ya había
+> rechazado sigue sin analítica. Los anuncios siguen siempre denegados. Lo de abajo describe el modelo anterior (opt-in).
+
 ## Modelo implementado: opt-in (Consent Mode v2, modo básico). Aprobado por Sebastian el 19-dic-2026
 - Por defecto todo denegado salvo security_storage. **GTM no se descarga** hasta que el usuario pulsa «Allow analytics».
 - Banner fijo abajo («Allow analytics» / «Decline»), enlace a la política de privacidad, botón «Cookie settings» en el footer para cambiar de opinión.

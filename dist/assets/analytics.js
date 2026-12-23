@@ -8,7 +8,7 @@
  * Privacy rules (financial services, spec §15):
  * - Every event goes through trackEvent(), which drops any event or parameter that is not in ALLOWED and any value
  *   that is not a short snake_case token or a site path. Nothing typed by a visitor, no link text, no query string.
- * - GTM loads only after the visitor accepts analytics (opt-in), only on www.intercreditsolution.com (or a preview
+ * - GTM loads unless the visitor turned analytics off in «Cookie settings», only on www.intercreditsolution.com (or a preview
  *   with ?ic_analytics=preview), and never on /booking/manage/ (that page keeps a bearer token; it loads no
  *   third-party script at all and does not include this file).
  * - The booking widget pushes its own events (booking_started, booking_completed…) with an allowlist of its own;
@@ -53,10 +53,9 @@
   };
   ia.trackEvent = trackEvent;
 
-  // ---------- Consent (opt-in for analytics; advertising is always denied) ----------
+  // ---------- Consent (analytics is on until the visitor turns it off; advertising is always denied) ----------
   const KEY = 'ic_consent_v1';
-  const read = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
-  const write = (value) => { try { localStorage.setItem(KEY, value); } catch { /* private mode: ask again next visit */ } };
+  const write = (value) => { try { localStorage.setItem(KEY, value); } catch { /* private mode: the choice lasts this page only */ } };
   const gtag = function () { dataLayer.push(arguments); };
 
   const setConsent = (granted) => {
@@ -81,10 +80,10 @@
     banner.hidden = false;
     banner.querySelector('[data-consent-accept]')?.focus({ preventScroll: true });
   };
+  // The panel never opens by itself: only from «Cookie settings» in the footer.
   if (banner) {
     banner.querySelector('[data-consent-accept]')?.addEventListener('click', () => { banner.hidden = true; setConsent(true); });
     banner.querySelector('[data-consent-decline]')?.addEventListener('click', () => { banner.hidden = true; setConsent(false); });
-    if (!read() && ia.enabled) banner.hidden = false;
   }
   document.querySelectorAll('[data-consent-open]').forEach((button) => button.addEventListener('click', showBanner));
 

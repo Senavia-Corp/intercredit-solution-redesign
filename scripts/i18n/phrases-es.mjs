@@ -83,7 +83,7 @@ const chrome = {
   'Adjust how this site looks and moves for you.': 'Ajuste cómo se ve y se mueve este sitio.',
   'Reset settings': 'Restablecer opciones',
   'Saved on this device only. Need help with this site? Call ': 'Se guarda solo en este dispositivo. ¿Necesita ayuda con este sitio? Llame al ',
-  'We use Google Analytics cookies to understand how visitors use this site, only if you allow it. We do not use advertising cookies. ': 'Usamos cookies de Google Analytics para entender cómo se usa este sitio, solo si usted lo permite. No usamos cookies de publicidad. ',
+  'We use Google Analytics cookies to understand how visitors use this site. You can turn them off here at any time. We do not use advertising cookies. ': 'Usamos cookies de Google Analytics para entender cómo se usa este sitio. Puede desactivarlas aquí cuando quiera. No usamos cookies de publicidad. ',
   // Univision segments
   'On Despierta América (Univision) · 2019': 'En Despierta América (Univision) · 2019',
   'On Despierta América (Univision) · 2017': 'En Despierta América (Univision) · 2017',

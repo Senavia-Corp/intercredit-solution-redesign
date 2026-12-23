@@ -19,7 +19,7 @@
 | 15 | Política de privacidad menciona GA y cookies | PASS (añadido el 20-dic, aprobado por Sebastian) |
 | 16 | Modelo de consentimiento aprobado | PASS (opt-in, aprobado por Sebastian el 19-dic) |
 | 17 | GSC propietario y vínculo con GA4 | PASS (20-dic); sitemap tras el despliegue |
-| 18 | GTM publicado | PENDING (tras despliegue + Vista previa) |
+| 18 | GTM publicado | PASS (versión 2, 20-dic, tras Vista previa en www) |
 | 19 | booking_complete evento clave | PENDING (primer evento) |
-| 20 | DebugView / Tag Assistant | PENDING |
+| 20 | DebugView / Tag Assistant | PASS (Tag Assistant: Google tag 1 vez, Contact y Engagement; GA4 Tiempo real recibe eventos) |
 | 21 | Google Ads | NOT APPLICABLE (no activar) |

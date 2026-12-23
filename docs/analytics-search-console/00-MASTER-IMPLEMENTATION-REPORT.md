@@ -2,7 +2,10 @@
 
 InterCredit Solution · 19-dic-2026 · Rama `claude/project-thread-7vvhf7` (sobre `feat/booking-propio`, PR #2).
 
-## Recomendación: **CONDITIONAL GO**
+## Estado al 20-dic-2026: **EN PRODUCCIÓN**
+El sitio se publicó en www el 20-dic (PR #10, reservas con OnceHub provisional). GTM-MPLLV5F6 versión 2 publicada tras probarla con Vista previa en www; GA4 recibe datos (Tiempo real: page_view, booking_cta_click, faq_expand). Sitemap enviado (Correcto, 17 páginas) y pedida la indexación de 7 URL. Pendiente: booking_complete como evento clave cuando el widget nativo se publique y llegue la primera reserva.
+
+## Recomendación original (19-dic): CONDITIONAL GO
 El código puede fusionarse y desplegarse con el sitio: es inofensivo sin GTM publicado y no carga nada de Google sin consentimiento. **No publicar GTM** hasta cumplir las 3 condiciones que quedan:
 1. ~~Política de privacidad~~: párrafo de Google Analytics y cookies añadido el 20-dic (aprobado por Sebastian).
 2. ~~Modelo de consentimiento~~: opt-in aprobado por Sebastian el 19-dic.

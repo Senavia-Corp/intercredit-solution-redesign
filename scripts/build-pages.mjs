@@ -685,10 +685,11 @@ ${BAR_A11Y}
 // ---------- Analytics: GA4 through Google Tag Manager (docs/analytics-search-console/) ----------
 // One container, GTM-MPLLV5F6 (account «Intercredit Solution»); its Google tag sends to GA4 G-1G52C47BTK. Not installed:
 // GTM-PSCDNZ88, the Google-tag container GA4 created for that stream (installing both would double every page_view).
-// The snippet runs first in <head>: Consent Mode defaults (advertising always denied, analytics denied until the visitor
-// accepts), the page context, and a loader that fetches gtm.js only after consent, only on the production host (or a
-// preview with ?ic_analytics=preview, kept for the tab in sessionStorage). No <noscript> iframe: without JavaScript there
-// is no consent, so nothing loads. Pages that carry a module (the manage page keeps a bearer token) get none of this.
+// Opt-out since 23-dic-2026 (Sebastian: analytics on, no bar on arrival). The snippet runs first in <head>: Consent Mode
+// defaults (advertising always denied, analytics granted unless this visitor turned it off in «Cookie settings», which
+// opens the panel below), the page context, and a loader that fetches gtm.js, only on the production host (or a
+// preview with ?ic_analytics=preview, kept for the tab in sessionStorage). No <noscript> iframe: without JavaScript a
+// visitor could not turn it off, so nothing loads. Pages that carry a module (the manage page keeps a bearer token) get none of this.
 const SITE_ORIGIN = 'https://www.intercreditsolution.com';
 const GTM_ID = 'GTM-MPLLV5F6';
 const pageTypeOf = (file) => {
@@ -716,18 +717,18 @@ window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);
 (function(){var s=null;try{s=localStorage.getItem('ic_consent_v1')}catch(e){}
 var prod=location.hostname==='www.intercreditsolution.com',dbg=false;
 try{if(/[?&]ic_analytics=preview\\b/.test(location.search))sessionStorage.setItem('ic_analytics','preview');dbg=sessionStorage.getItem('ic_analytics')==='preview'}catch(e){}
-gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:s==='granted'?'granted':'denied',functionality_storage:'denied',personalization_storage:'denied',security_storage:'granted'});
+gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:s==='denied'?'denied':'granted',functionality_storage:'denied',personalization_storage:'denied',security_storage:'granted'});
 gtag('set','ads_data_redaction',true);
 dataLayer.push({page_type:'${pageTypeOf(path)}',language:document.documentElement.lang||'en',site_env:prod?'production':'preview'});
 var ia=window.icAnalytics={id:'${GTM_ID}',enabled:prod||dbg,loaded:false,load:function(){if(ia.loaded||!ia.enabled)return;ia.loaded=true;
 dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});var j=document.createElement('script');j.async=true;
 j.src='https://www.googletagmanager.com/gtm.js?id='+ia.id;document.head.appendChild(j)}};
-if(s==='granted')ia.load();})();
+if(s!=='denied')ia.load();})();
 </script>`;
 const CONSENT_BANNER = `<!-- consent:start -->
 <div class="consent-banner" data-consent-banner hidden role="region" aria-label="Cookie preferences">
-<p>We use Google Analytics cookies to understand how visitors use this site, only if you allow it. We do not use advertising cookies. <a href="/privacy-policy/">Privacy Policy</a></p>
-<div class="consent-actions"><button class="consent-btn consent-btn-primary" data-consent-accept type="button">Allow analytics</button><button class="consent-btn" data-consent-decline type="button">Decline</button></div>
+<p>We use Google Analytics cookies to understand how visitors use this site. You can turn them off here at any time. We do not use advertising cookies. <a href="/privacy-policy/">Privacy Policy</a></p>
+<div class="consent-actions"><button class="consent-btn consent-btn-primary" data-consent-accept type="button">Keep analytics on</button><button class="consent-btn" data-consent-decline type="button">Turn off</button></div>
 </div>
 <!-- consent:end -->`;
 // Indexable pages get a canonical URL on www (the host every other variant redirects to) and go in the sitemap.
@@ -740,7 +741,7 @@ const withAnalytics = (path, html) => {
   const alternates = indexable ? alternateLinks(urlPathOf(path), (lang, href) => `\n<link href="${href}" hreflang="${lang}" rel="alternate"/>`) : '';
   const locale = alternates ? `\n<meta content="${path.startsWith('es/') ? 'es_US' : 'en_US'}" property="og:locale"/>\n<meta content="${path.startsWith('es/') ? 'en_US' : 'es_US'}" property="og:locale:alternate"/>` : '';
   out = out.replace(/(<meta content="width=device-width, initial-scale=1\.0" name="viewport"\/>)/, `$1${canonical}${alternates}${locale}`);
-  // Module pages load no analytics, so their footer has no «Cookie settings» button to open a banner that is not there.
+  // Module pages load no analytics, so their footer has no «Cookie settings» button to open a panel that is not there.
   if (out.includes('type="module"')) return out.replace(BAR_A11Y, '').replace(/<li><button [^>]*data-consent-open[^>]*>Cookie settings<\/button><\/li>/, '');
   out = out.replace(/(<meta charset="utf-8"\/>\n)/, `$1${analyticsHead(path)}\n${A11Y_BOOT}\n`);
   out = out.replace(/(<script src="\.?\/assets\/site\.js[^"]*" defer><\/script>)/, `$1\n<script src="/assets/analytics.js?v=${ASSET_VERSION}" defer></script>`);

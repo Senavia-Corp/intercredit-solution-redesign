@@ -43,62 +43,48 @@ const dl = (page) => page.evaluate(() => JSON.parse(JSON.stringify(window.dataLa
 const events = async (page, name) => (await dl(page)).filter((e) => e && e.event === name);
 const settle = (page) => page.waitForFunction(() => window.icAnalytics && window.icAnalytics.trackEvent);
 
-test('first visit: consent denied by default, banner shown, GTM not loaded', async () => {
-  const { context, page, gtm } = await newPage();
-  await page.goto(`${PROD}/services/credit-repair/`);
-  await settle(page);
-  const layer = await dl(page);
-  const consent = layer.find((e) => Array.isArray(e) && e[0] === 'consent' && e[1] === 'default')[2];
-  assert.equal(consent.analytics_storage, 'denied');
-  for (const k of ['ad_storage', 'ad_user_data', 'ad_personalization']) assert.equal(consent[k], 'denied');
-  assert.deepEqual(layer.find((e) => e && e.page_type), { page_type: 'service', language: 'en', site_env: 'production' });
-  assert.equal(await page.locator('[data-consent-banner]').isVisible(), true);
-  assert.equal(gtm.loads, 0);
-  assert.equal(await page.locator('iframe[src*="googletagmanager"], noscript').count(), 0);
-  await context.close();
+test('first visit: analytics on, GTM loads once, no bar, advertising denied (EN and ES)', async () => {
+  for (const [path, page_type, language] of [['/', 'home', 'en'], ['/es/', 'home', 'es'], ['/services/credit-repair/', 'service', 'en'], ['/es/contacto/', 'contact', 'es']]) {
+    const { context, page, gtm } = await newPage();
+    await page.goto(`${PROD}${path}`);
+    await settle(page);
+    await page.waitForFunction(() => window.__gtmStub === 1);
+    const layer = await dl(page);
+    const consent = layer.find((e) => Array.isArray(e) && e[0] === 'consent' && e[1] === 'default')[2];
+    assert.equal(consent.analytics_storage, 'granted');
+    for (const k of ['ad_storage', 'ad_user_data', 'ad_personalization']) assert.equal(consent[k], 'denied');
+    assert.deepEqual(layer.find((e) => e && e.page_type), { page_type, language, site_env: 'production' });
+    assert.equal(await page.locator('[data-consent-banner]').isVisible(), false, path);
+    assert.equal(gtm.loads, 1);
+    assert.equal((await events(page, 'gtm.js')).length, 1);
+    assert.equal(await page.locator('iframe[src*="googletagmanager"], noscript').count(), 0);
+    await context.close();
+  }
 });
 
-test('accept: GTM loads once, consent update granted, remembered on the next page', async () => {
+test('Cookie settings: turning analytics off removes GA cookies and lasts; it can be turned on again', async () => {
   const { context, page, gtm } = await newPage();
   await page.goto(`${PROD}/`);
   await settle(page);
-  await page.click('[data-consent-accept]');
-  await page.waitForFunction(() => window.__gtmStub === 1);
-  const update = (await dl(page)).find((e) => Array.isArray(e) && e[0] === 'consent' && e[1] === 'update')[2];
-  assert.equal(update.analytics_storage, 'granted');
-  assert.equal(update.ad_storage, undefined);
-  assert.equal(await page.locator('[data-consent-banner]').isVisible(), false);
-  await page.goto(`${PROD}/about-us/`);
-  await page.waitForFunction(() => window.__gtmStub === 1);
-  assert.equal(await page.locator('[data-consent-banner]').isVisible(), false);
-  assert.equal(gtm.loads, 2, 'one gtm.js per page view');
-  assert.equal(await page.locator('script[src*="googletagmanager.com/gtm.js"]').count(), 1);
-  const consent = (await dl(page)).find((e) => Array.isArray(e) && e[0] === 'consent' && e[1] === 'default')[2];
-  assert.equal(consent.analytics_storage, 'granted');
-  assert.equal((await events(page, 'gtm.js')).length, 1);
-  await context.close();
-});
-
-test('decline and withdrawal: nothing loads; revoking removes GA cookies', async () => {
-  const { context, page, gtm } = await newPage();
-  await page.goto(`${PROD}/`);
-  await settle(page);
-  await page.click('[data-consent-decline]');
-  await page.reload();
-  await settle(page);
-  assert.equal(await page.locator('[data-consent-banner]').isVisible(), false);
-  assert.equal(gtm.loads, 0);
-  // Change of mind: allow, then withdraw from the footer.
-  await page.click('footer [data-consent-open]');
-  await page.click('[data-consent-accept]');
   await page.waitForFunction(() => window.__gtmStub === 1);
   await page.evaluate(() => { document.cookie = '_ga=GA1.1.123.456; path=/'; document.cookie = '_ga_1G52C47BTK=GS1.1.x; path=/'; });
   await page.click('footer [data-consent-open]');
+  assert.equal(await page.locator('[data-consent-banner]').isVisible(), true);
   await page.click('[data-consent-decline]');
-  const updates = (await dl(page)).filter((e) => Array.isArray(e) && e[0] === 'consent' && e[1] === 'update').map((e) => e[2].analytics_storage);
-  assert.deepEqual(updates, ['granted', 'denied'], 'the decline before the reload is in the previous page');
+  assert.equal(await page.locator('[data-consent-banner]').isVisible(), false);
+  const updates = async () => (await dl(page)).filter((e) => Array.isArray(e) && e[0] === 'consent' && e[1] === 'update').map((e) => e[2]);
+  assert.deepEqual(await updates(), [{ analytics_storage: 'denied' }]);
   assert.equal(await page.evaluate(() => /(^|; )_ga/.test(document.cookie)), false);
-  assert.equal(await page.evaluate(() => localStorage.getItem('ic_consent_v1')), 'denied');
+  await page.goto(`${PROD}/es/`);
+  await settle(page);
+  assert.equal(gtm.loads, 1, 'nothing loads after turning it off');
+  assert.equal((await dl(page)).find((e) => Array.isArray(e) && e[1] === 'default')[2].analytics_storage, 'denied');
+  assert.equal(await page.locator('[data-consent-banner]').isVisible(), false);
+  await page.click('footer [data-consent-open]');
+  await page.click('[data-consent-accept]');
+  await page.waitForFunction(() => window.__gtmStub === 1);
+  assert.deepEqual(await updates(), [{ analytics_storage: 'granted' }]);
+  assert.equal(await page.evaluate(() => localStorage.getItem('ic_consent_v1')), 'granted');
   await context.close();
 });
 
@@ -108,9 +94,6 @@ test('previews never load GTM unless ?ic_analytics=preview', async () => {
   await page.goto(`${host}/`);
   await settle(page);
   assert.equal(await page.locator('[data-consent-banner]').isVisible(), false);
-  await page.evaluate(() => localStorage.setItem('ic_consent_v1', 'granted'));
-  await page.reload();
-  await settle(page);
   assert.equal(gtm.loads, 0);
   await page.goto(`${host}/?ic_analytics=preview`);
   await page.waitForFunction(() => window.__gtmStub === 1);
@@ -122,11 +105,12 @@ test('manage page: no dataLayer, no GTM, no banner, even with consent', async ()
   const { context, page, gtm } = await newPage();
   await page.goto(`${PROD}/`);
   await page.evaluate(() => localStorage.setItem('ic_consent_v1', 'granted'));
+  await page.waitForFunction(() => window.__gtmStub === 1);
   await page.goto(`${PROD}/booking/manage/#t=secret-token-value`);
   await page.waitForLoadState('load');
   assert.equal(await page.evaluate(() => typeof window.dataLayer), 'undefined');
   assert.equal(await page.locator('[data-consent-banner], [data-consent-open]').count(), 0);
-  assert.equal(gtm.loads, 0);
+  assert.equal(gtm.loads, 1, 'only the home page loaded it');
   await context.close();
 });
 
@@ -135,7 +119,6 @@ test('site events: names, parameters and no personal data', async () => {
   const { context, page } = await newPage({ viewport: { width: 1024, height: 800 } });
   await page.goto(`${PROD}/`);
   await settle(page);
-  await page.click('[data-consent-decline]');
   // Clicks are measured on the way in; navigation is stopped so the dataLayer survives.
   await page.evaluate(() => document.addEventListener('click', (e) => { if (e.target.closest('a')) e.preventDefault(); }));
   await page.locator('header a[href^="tel:"]:visible').first().click();
@@ -163,7 +146,7 @@ test('site events: names, parameters and no personal data', async () => {
     if (Array.isArray(entry)) continue;
     for (const [key, value] of Object.entries(entry)) {
       assert.ok(ALLOWED_KEYS.has(key), `unexpected key ${key}`);
-      if (key === 'gtm.start') continue;
+      if (key === 'gtm.start' || value === 'gtm.js') continue; // the loader's own entry
       const ok = key === 'link_path' ? /^\/[a-z0-9\-/]*$/.test(value) : TOKEN.test(value);
       assert.ok(ok, `${key}=${value}`);
     }
@@ -182,7 +165,6 @@ test('floating widgets: contact and accessibility events, settings kept on this 
   const { context, page } = await newPage({ viewport: { width: 1280, height: 900 } });
   await page.goto(`${PROD}/about-us/`);
   await settle(page);
-  await page.click('[data-consent-decline]');
   await page.evaluate(() => document.addEventListener('click', (e) => { if (e.target.closest('a')) e.preventDefault(); }));
   // Contact panel: opens from its launcher, three options, each measured with cta_location contact_widget.
   await page.click('#contact-widget-toggle');
